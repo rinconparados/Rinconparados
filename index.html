@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Rincón Para Dos | Juegos & Momentos</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23141428' stroke='%23ff4d6d' stroke-width='3'/%3E%3Ctext x='50%25' y='56%25' font-size='36' text-anchor='middle' dominant-baseline='middle'%3E%F0%9F%92%9E%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23141428'/%3E%3Ctext x='50%25' y='56%25' font-size='36' text-anchor='middle' dominant-baseline='middle'%3E%F0%9F%92%9E%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="shared/theme.css" />
   <style>
     :root {
@@ -43,6 +45,41 @@
 
     .float-notif.show {
       transform: translateX(-50%) translateY(0);
+    }
+
+    /* Ventana flotante de invitación a partida */
+    .invite-popup {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-160%);
+      width: calc(100% - 28px);
+      max-width: 480px;
+      background: linear-gradient(145deg, #1e1b3a, #141428);
+      border: 1.5px solid #ff4d6d;
+      color: #fff;
+      padding: 14px;
+      border-radius: 16px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
+      z-index: 220;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .invite-popup.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .invite-popup-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .invite-popup-actions .btn-mini {
+      flex: 1;
+      justify-content: center;
+      padding: 8px 10px;
+      font-size: 0.78rem;
     }
 
     /* Barra superior fija */
@@ -720,7 +757,7 @@
         <button class="btn-mini btn-reject" onclick="toggleNotifications()">Cerrar</button>
       </div>
       <div id="notifList">
-        <div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">No tienes solicitudes pendientes.</div>
+        <div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">No tienes notificaciones pendientes.</div>
       </div>
     </div>
   </div>
@@ -743,6 +780,13 @@
 
   <div class="toast" id="toast"></div>
   <div class="float-notif" id="floatNotif"></div>
+  <div class="invite-popup" id="invitePopup">
+    <div id="invitePopupText" style="font-size:0.86rem;font-weight:700;line-height:1.35;"></div>
+    <div class="invite-popup-actions">
+      <button class="btn-mini btn-accept" id="inviteJoinBtn">🎮 Unirse ahora</button>
+      <button class="btn-mini btn-reject" onclick="dismissInvitePopup()">Después</button>
+    </div>
+  </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -751,8 +795,11 @@
 
   <script>
     let unsubSocial = null;
+    let unsubInvites = null;
     let friendListCache = [];
     let pendingCache = [];
+    let gameInvitesCache = [];
+    let activePopupInviteId = null;
     let presenceTimer = null;
 
     // Captura ?add= apenas carga la página y lo guarda por si el usuario debe iniciar sesión primero
@@ -825,6 +872,7 @@
 
     async function logoutUser() {
       if (unsubSocial) unsubSocial();
+      if (unsubInvites) unsubInvites();
       if (presenceTimer) clearInterval(presenceTimer);
       await RPD.auth.signOut();
     }
@@ -901,6 +949,7 @@
 
         RPD.toast(`¡Bienvenido @${raw}!`);
         listenSocial(RPD.currentUser.uid);
+        listenGameInvites(RPD.currentUser.uid);
         startPresence(RPD.currentUser.uid);
         renderUserUI();
         checkAutoAddParam();
@@ -1112,29 +1161,120 @@
         });
     }
 
+    // Enviar invitación en vivo a un amigo y abrir la sala
+    async function inviteFriendToGame(toUid, toName, toUsername, game = 'puente') {
+      if (!RPD.currentUser || !RPD.profile) return;
+      try {
+        await RPD.db.collection('game_invites').add({
+          fromUid: RPD.currentUser.uid,
+          fromUsername: RPD.profile.username,
+          fromName: RPD.profile.displayName || RPD.profile.username,
+          toUid,
+          toUsername,
+          toName,
+          game,
+          gameName: 'El Puente',
+          status: 'pending',
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      } catch (e) {
+        console.error('Error enviando invitación:', e);
+      }
+      window.location.href = `${game}/?mode=pair&friend=${toUid}`;
+    }
+
+    // Escuchar invitaciones a partida en tiempo real
+    function listenGameInvites(uid) {
+      if (unsubInvites) unsubInvites();
+      unsubInvites = RPD.db.collection('game_invites')
+        .where('toUid', '==', uid)
+        .onSnapshot(snap => {
+          gameInvitesCache = snap.docs
+            .map(d => ({ id: d.id, ...d.data() }))
+            .filter(i => i.status === 'pending')
+            .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+
+          renderNotifications();
+
+          if (gameInvitesCache.length > 0 && gameInvitesCache[0].id !== activePopupInviteId) {
+            showInvitePopup(gameInvitesCache[0]);
+          }
+        }, err => console.error('Error escuchando invitaciones:', err));
+    }
+
+    function showInvitePopup(inv) {
+      activePopupInviteId = inv.id;
+      const box = document.getElementById('invitePopup');
+      const txt = document.getElementById('invitePopupText');
+      const joinBtn = document.getElementById('inviteJoinBtn');
+
+      txt.innerHTML = `🎮 <strong>${inv.fromName}</strong> (@${inv.fromUsername}) te invita a jugar <strong>${inv.gameName || 'El Puente'}</strong> y ganar puntos ×3`;
+      joinBtn.onclick = () => acceptGameInvite(inv.id, inv.game || 'puente', inv.fromUid);
+      box.classList.add('show');
+    }
+
+    function dismissInvitePopup() {
+      document.getElementById('invitePopup').classList.remove('show');
+    }
+
+    async function acceptGameInvite(invId, game, fromUid) {
+      try {
+        await RPD.db.collection('game_invites').doc(invId).update({
+          status: 'accepted',
+          acceptedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      } catch (e) {}
+      dismissInvitePopup();
+      window.location.href = `${game}/?mode=pair&friend=${fromUid}`;
+    }
+
+    async function rejectGameInvite(invId) {
+      try {
+        await RPD.db.collection('game_invites').doc(invId).delete();
+      } catch (e) {}
+    }
+
     function renderNotifications() {
       const badge = document.getElementById('bellBadge');
       const list = document.getElementById('notifList');
+      const total = pendingCache.length + gameInvitesCache.length;
 
-      if (pendingCache.length > 0) {
-        badge.style.display = 'flex';
-        badge.textContent = pendingCache.length;
-        list.innerHTML = pendingCache.map(r => `
-          <div class="list-item">
-            <div>
-              <strong>${r.fromName || 'Jugador'}</strong>
-              <div style="font-size:0.72rem;color:var(--muted,#94a3b8);">@${r.fromUsername} quiere agregarte</div>
-            </div>
-            <div style="display:flex;gap:5px;">
-              <button class="btn-mini btn-accept" onclick="acceptRequest('${r.id}')">Aceptar</button>
-              <button class="btn-mini btn-reject" onclick="rejectRequest('${r.id}')">✕</button>
-            </div>
-          </div>
-        `).join('');
-      } else {
+      if (total === 0) {
         badge.style.display = 'none';
-        list.innerHTML = `<div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">No tienes solicitudes pendientes.</div>`;
+        list.innerHTML = `<div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">No tienes notificaciones pendientes.</div>`;
+        return;
       }
+
+      badge.style.display = 'flex';
+      badge.textContent = total;
+
+      const invHtml = gameInvitesCache.map(inv => `
+        <div class="list-item" style="border-color:rgba(255,77,109,0.45);">
+          <div>
+            <strong>🎮 ${inv.fromName}</strong>
+            <div style="font-size:0.72rem;color:#fda4af;">Te invitó a ${inv.gameName || 'El Puente'} (×3)</div>
+          </div>
+          <div style="display:flex;gap:5px;">
+            <button class="btn-mini btn-accept" onclick="acceptGameInvite('${inv.id}', '${inv.game || 'puente'}', '${inv.fromUid}')">Unirse</button>
+            <button class="btn-mini btn-reject" onclick="rejectGameInvite('${inv.id}')">✕</button>
+          </div>
+        </div>
+      `).join('');
+
+      const reqHtml = pendingCache.map(r => `
+        <div class="list-item">
+          <div>
+            <strong>${r.fromName || 'Jugador'}</strong>
+            <div style="font-size:0.72rem;color:var(--muted,#94a3b8);">@${r.fromUsername} quiere agregarte</div>
+          </div>
+          <div style="display:flex;gap:5px;">
+            <button class="btn-mini btn-accept" onclick="acceptRequest('${r.id}')">Aceptar</button>
+            <button class="btn-mini btn-reject" onclick="rejectRequest('${r.id}')">✕</button>
+          </div>
+        </div>
+      `).join('');
+
+      list.innerHTML = invHtml + reqHtml;
     }
 
     async function renderFriendsList() {
@@ -1179,7 +1319,7 @@
                 <span class="status-dot ${online ? 'online' : ''}"></span>${statusTxt}
               </div>
             </div>
-            <a class="btn-mini btn-play-friend" href="puente/?mode=pair&friend=${f.uid}">🎮 Jugar ×3</a>
+            <button class="btn-mini btn-play-friend" onclick="inviteFriendToGame('${f.uid}', '${f.displayName}', '${f.username}', 'puente')">🎮 Jugar ×3</button>
           </div>
         `;
       }));
@@ -1336,6 +1476,7 @@
           if (snap.exists && snap.data().username) {
             RPD.profile = snap.data();
             listenSocial(user.uid);
+            listenGameInvites(user.uid);
             startPresence(user.uid);
             checkAutoAddParam();
           } else {
