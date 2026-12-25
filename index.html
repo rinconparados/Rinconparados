@@ -2,35 +2,115 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Rincón Para Dos | Juegos & Momentos</title>
   <link rel="stylesheet" href="shared/theme.css" />
   <style>
+    :root {
+      --nav-h: 64px;
+    }
+
+    body {
+      padding-bottom: calc(var(--nav-h) + 20px);
+    }
+
     .wrap {
       max-width: 540px;
       margin: 0 auto;
-      padding: 14px 14px 50px;
+      padding: 12px 14px 24px;
     }
 
-    header.hero {
-      text-align: center;
-      padding: 18px 14px 14px;
+    /* Barra superior fija */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
       margin-bottom: 12px;
-      border-radius: 20px;
-      background: linear-gradient(145deg, rgba(255, 77, 109, 0.14), rgba(15, 15, 28, 0.9));
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(255, 77, 109, 0.16), rgba(15, 15, 28, 0.92));
       border: 1px solid rgba(255, 77, 109, 0.25);
     }
 
-    header.hero h1 {
-      font-size: 1.55rem;
-      font-weight: 800;
-      margin-bottom: 4px;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    header.hero p {
-      font-size: 0.82rem;
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin: 0;
+      line-height: 1.1;
+    }
+
+    .brand small {
+      display: block;
+      font-size: 0.68rem;
       color: var(--muted, #94a3b8);
-      line-height: 1.35;
+    }
+
+    .bell-btn {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(0, 0, 0, 0.35);
+      color: #fff;
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bell-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #ff4d6d;
+      color: #fff;
+      font-size: 0.66rem;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(255, 77, 109, 0.5);
+    }
+
+    /* Bandeja deslizable de notificaciones */
+    .notif-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 90;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 68px 14px 14px;
+    }
+
+    .notif-backdrop.open {
+      display: flex;
+    }
+
+    .notif-drawer {
+      width: 100%;
+      max-width: 500px;
+      max-height: 70vh;
+      overflow-y: auto;
+      background: #141428;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
     }
 
     .panel {
@@ -49,6 +129,38 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+    }
+
+    .tab-view {
+      display: none;
+    }
+
+    .tab-view.active {
+      display: block;
+    }
+
+    .sub-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .sub-tab {
+      flex: 1;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
+      background: rgba(0, 0, 0, 0.25);
+      color: var(--muted, #94a3b8);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sub-tab.active {
+      background: rgba(255, 77, 109, 0.2);
+      border-color: rgba(255, 77, 109, 0.5);
+      color: #fff;
     }
 
     .stats-grid {
@@ -110,21 +222,6 @@
       font-weight: 600;
     }
 
-    .req-box {
-      margin-top: 10px;
-      padding: 10px;
-      border-radius: 12px;
-      background: rgba(56, 189, 248, 0.08);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-    }
-
-    .req-title {
-      font-size: 0.76rem;
-      font-weight: 800;
-      color: #7dd3fc;
-      margin-bottom: 6px;
-    }
-
     .list-item {
       background: rgba(0, 0, 0, 0.24);
       border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
@@ -138,6 +235,20 @@
       font-size: 0.83rem;
     }
 
+    .status-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+      margin-right: 4px;
+    }
+
+    .status-dot.online {
+      background: #22c55e;
+      box-shadow: 0 0 6px #22c55e;
+    }
+
     .btn-mini {
       padding: 5px 9px;
       font-size: 0.72rem;
@@ -145,6 +256,10 @@
       border: none;
       font-weight: 700;
       cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .btn-accept {
@@ -156,6 +271,12 @@
       background: rgba(248, 113, 113, 0.2);
       color: #fca5a5;
       border: 1px solid rgba(248, 113, 113, 0.35);
+    }
+
+    .btn-play-friend {
+      background: rgba(255, 77, 109, 0.22);
+      color: #fda4af;
+      border: 1px solid rgba(255, 77, 109, 0.4);
     }
 
     .countdown-bar {
@@ -187,15 +308,6 @@
       border-radius: 18px;
       padding: 14px 12px;
       overflow: hidden;
-      backdrop-filter: blur(8px);
-      transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .game-tile:hover,
-    .game-tile:active {
-      transform: translateY(-2px);
-      border-color: rgba(255, 77, 109, 0.45);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
     }
 
     .game-tile::before {
@@ -267,17 +379,11 @@
       font-size: 0.73rem;
       font-weight: 700;
       text-decoration: none;
-      transition: transform 0.12s ease, opacity 0.15s ease;
-    }
-
-    .tile-btn:active {
-      transform: scale(0.97);
     }
 
     .tile-btn-main {
       background: linear-gradient(135deg, #ff4d6d, #e11d48);
       color: #fff;
-      box-shadow: 0 4px 12px rgba(255, 77, 109, 0.25);
     }
 
     .tile-btn-sub {
@@ -300,6 +406,48 @@
       margin-top: 12px;
     }
 
+    /* Navegación inferior fija */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-h);
+      background: rgba(15, 15, 28, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 80;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .nav-btn {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      background: none;
+      border: none;
+      color: var(--muted, #94a3b8);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn span.ico {
+      font-size: 1.2rem;
+    }
+
+    .nav-btn.active {
+      color: #ff4d6d;
+    }
+
     @media (max-width: 339px) {
       .games-grid {
         grid-template-columns: 1fr;
@@ -309,49 +457,198 @@
 </head>
 <body>
   <div class="wrap">
-    <!-- Encabezado -->
-    <header class="hero">
-      <h1>💞 Rincón Para Dos</h1>
-      <p>Juegos cooperativos, retos didácticos y ranking semanal en tiempo real (hora oficial de Colombia).</p>
+    <!-- Barra superior con campana de notificaciones -->
+    <header class="topbar">
+      <div class="brand">
+        <span style="font-size:1.5rem;">💞</span>
+        <div>
+          <h1>Rincón Para Dos</h1>
+          <small id="topUserLabel">Juegos & Momentos</small>
+        </div>
+      </div>
+      <button class="bell-btn" onclick="toggleNotifications()" aria-label="Notificaciones">
+        🔔
+        <span class="bell-badge" id="bellBadge">0</span>
+      </button>
     </header>
 
-    <!-- Sesión y Perfil -->
-    <section class="panel" id="authPanel">
-      <!-- 1. Vista sin sesión -->
-      <div id="loggedOutView" style="text-align:center;">
-        <p style="font-size:0.84rem;color:var(--muted,#94a3b8);margin-bottom:10px;">
-          Inicia sesión con Google para crear tu <strong>@usuario</strong> único, agregar amigos y sumar al Ranking Semanal.
-        </p>
-        <button class="btn btn-primary" style="width:100%;" onclick="loginGoogle()">🔑 Iniciar sesión con Google</button>
-      </div>
+    <!-- Aviso rápido para iniciar sesión o elegir @usuario -->
+    <section class="panel" id="authBanner" style="display:none; text-align:center;">
+      <p style="font-size:0.84rem;color:var(--muted,#94a3b8);margin-bottom:10px;">
+        Inicia sesión con Google para crear tu <strong>@usuario</strong>, agregar amigos y sumar al Ranking Semanal.
+      </p>
+      <button class="btn btn-primary" style="width:100%;" onclick="loginGoogle()">🔑 Iniciar sesión con Google</button>
+    </section>
 
-      <!-- 2. Vista para escoger @usuario único -->
-      <div id="chooseHandleView" style="display:none;">
-        <strong style="font-size:0.96rem;">✨ Elige tu @usuario único</strong>
-        <p style="font-size:0.78rem;color:var(--muted,#94a3b8);margin-top:3px;">
-          Este @usuario será permanente y no podrá cambiarse después. Solo letras, números y guion bajo.
+    <section class="panel" id="chooseHandleView" style="display:none;">
+      <strong style="font-size:0.96rem;">✨ Elige tu @usuario único</strong>
+      <p style="font-size:0.78rem;color:var(--muted,#94a3b8);margin-top:3px;">
+        Será permanente. Solo letras, números y guion bajo.
+      </p>
+      <div class="input-row">
+        <input type="text" id="newHandleInput" placeholder="Ej: angel_27" maxlength="20" />
+        <button class="btn btn-primary" id="saveHandleBtn" style="padding:8px 14px;font-size:0.78rem;" onclick="saveCustomHandle()">Guardar</button>
+      </div>
+      <div class="handle-msg" id="handleMsg"></div>
+    </section>
+
+    <!-- ==================== PESTAÑA 1: INICIO ==================== -->
+    <div id="tab-home" class="tab-view active">
+      <section class="panel">
+        <div class="section-title">
+          <span>🎮 Experiencias y Juegos</span>
+          <span class="badge badge-pink">Pareja ×3</span>
+        </div>
+
+        <div class="games-grid">
+          <article class="game-tile" style="--tile-accent: linear-gradient(90deg, #ff4d6d, #fb7185);">
+            <div>
+              <div class="tile-top">
+                <div class="tile-icon">🌉</div>
+                <span class="tile-tag">Co-op</span>
+              </div>
+              <div class="tile-title">El Puente</div>
+              <p class="tile-desc">Crucen niveles en equipo y sumen juntos al ranking.</p>
+            </div>
+            <div class="tile-actions">
+              <a class="tile-btn tile-btn-main" href="puente/?mode=pair">🤝 Pareja (×3)</a>
+              <a class="tile-btn tile-btn-sub" href="puente/?mode=solo">👤 Solitario (×1)</a>
+            </div>
+          </article>
+
+          <article class="game-tile" style="--tile-accent: linear-gradient(90deg, #f59e0b, #fbbf24);">
+            <div>
+              <div class="tile-top">
+                <div class="tile-icon">🏗️</div>
+                <span class="tile-tag">2D Canvas</span>
+              </div>
+              <div class="tile-title">Torre en Equilibrio</div>
+              <p class="tile-desc">Apila bloques exactos y logra combos perfectos.</p>
+            </div>
+            <div class="tile-actions">
+              <a class="tile-btn tile-btn-main" href="torre/?mode=pair">🤝 Pareja (×3)</a>
+              <a class="tile-btn tile-btn-sub" href="torre/?mode=solo">👤 Solitario (×1)</a>
+            </div>
+          </article>
+
+          <article class="game-tile" style="--tile-accent: linear-gradient(90deg, #a855f7, #ec4899);">
+            <div>
+              <div class="tile-top">
+                <div class="tile-icon">🧠</div>
+                <span class="tile-tag">Didáctico</span>
+              </div>
+              <div class="tile-title">Aventura de Trivia</div>
+              <p class="tile-desc">Colombia, ciencia, cine y lógica con rachas de fuego.</p>
+            </div>
+            <div class="tile-actions">
+              <a class="tile-btn tile-btn-main" href="trivia/?mode=pair">🤝 Pareja (×3)</a>
+              <a class="tile-btn tile-btn-sub" href="trivia/?mode=solo">👤 Solitario (×1)</a>
+            </div>
+          </article>
+
+          <article class="game-tile" style="--tile-accent: linear-gradient(90deg, #0ea5e9, #4ade80);">
+            <div>
+              <div class="tile-top">
+                <div class="tile-icon">⚡</div>
+                <span class="tile-tag">Neón</span>
+              </div>
+              <div class="tile-title">Laberinto de Energía</div>
+              <p class="tile-desc">Gira los circuitos luminosos y conecta la corriente.</p>
+            </div>
+            <div class="tile-actions">
+              <a class="tile-btn tile-btn-main" href="neon/?mode=pair">🤝 Pareja (×3)</a>
+              <a class="tile-btn tile-btn-sub" href="neon/?mode=solo">👤 Solitario (×1)</a>
+            </div>
+          </article>
+        </div>
+
+        <a class="map-card" href="mapa/">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="tile-icon" style="border-color:rgba(56,189,248,0.35);">🗺️</div>
+            <div>
+              <strong style="font-size:0.92rem;">Mapa de Momentos & Destinos</strong>
+              <div style="font-size:0.74rem;color:var(--muted,#94a3b8);">Destinos en Colombia, presupuesto, checklists y tarjetas.</div>
+            </div>
+          </div>
+          <span style="font-size:1.1rem;">→</span>
+        </a>
+      </section>
+    </div>
+
+    <!-- ==================== PESTAÑA 2: AMIGOS ==================== -->
+    <div id="tab-friends" class="tab-view">
+      <section class="panel">
+        <div class="section-title">
+          <span>👥 Agregar amigos</span>
+        </div>
+        <p style="font-size:0.76rem;color:var(--muted,#94a3b8);margin-bottom:8px;">
+          Busca a tu pareja o amigo por su <strong>@usuario</strong> o envíale tu enlace directo por WhatsApp:
         </p>
         <div class="input-row">
-          <input type="text" id="newHandleInput" placeholder="Ej: angel_27" maxlength="20" />
-          <button class="btn btn-primary" id="saveHandleBtn" style="padding:8px 14px;font-size:0.78rem;" onclick="saveCustomHandle()">Guardar</button>
+          <input type="text" id="friendInput" placeholder="Buscar por @usuario (ej: angel_27)" />
+          <button class="btn btn-primary" style="padding:8px 12px;font-size:0.78rem;" onclick="sendFriendRequest()">+ Agregar</button>
         </div>
-        <div class="handle-msg" id="handleMsg"></div>
-      </div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button class="btn btn-ghost" style="flex:1;font-size:0.76rem;padding:8px;" onclick="copyInviteLink()">🔗 Copiar mi enlace</button>
+          <a class="btn btn-green" id="waShareLink" href="#" target="_blank" style="flex:1;font-size:0.76rem;padding:8px;text-align:center;">📲 Enviar por WhatsApp</a>
+        </div>
+      </section>
 
-      <!-- 3. Vista con sesión iniciada -->
-      <div id="loggedInView" style="display:none;">
+      <section class="panel">
+        <div class="section-title">
+          <span>Mis amigos</span>
+          <span class="badge badge-green" id="friendsCountBadge">0</span>
+        </div>
+        <div id="friendsList">
+          <div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">Inicia sesión para ver tus amigos.</div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== PESTAÑA 3: RANKING & HISTORIAL ==================== -->
+    <div id="tab-ranking" class="tab-view">
+      <section class="panel">
+        <div class="sub-tabs">
+          <button class="sub-tab active" id="subRankingBtn" onclick="switchRankSub('rank')">🏆 Ranking Semanal</button>
+          <button class="sub-tab" id="subHistoryBtn" onclick="switchRankSub('hist')">📜 Mi Historial</button>
+        </div>
+
+        <div id="subRankingView">
+          <div class="section-title">
+            <span>Tabla de posiciones</span>
+            <span class="badge badge-amber" id="weekLabel">Semana</span>
+          </div>
+          <div class="countdown-bar">
+            <span>⏳ Cierre (Lunes 00:00 COL)</span>
+            <strong id="countdownText">--d --h --m --s</strong>
+          </div>
+          <div id="rankingList">
+            <div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">Cargando ranking...</div>
+          </div>
+        </div>
+
+        <div id="subHistoryView" style="display:none;">
+          <p style="font-size:0.76rem;color:var(--muted,#94a3b8);margin-bottom:8px;">
+            Tus últimas partidas registradas en <strong>Rincón Para Dos</strong>:
+          </p>
+          <div id="historyList">
+            <div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">Inicia sesión para ver tu historial.</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== PESTAÑA 4: PERFIL ==================== -->
+    <div id="tab-profile" class="tab-view">
+      <section class="panel" id="profileLoggedIn" style="display:none;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
-            <strong id="uName" style="font-size:0.98rem;">Usuario</strong>
-            <div style="font-size:0.78rem;color:var(--accent-soft,#fda4af);" id="uHandle">@usuario</div>
+            <strong id="uName" style="font-size:1.05rem;">Usuario</strong>
+            <div style="font-size:0.8rem;color:var(--accent-soft,#fda4af);" id="uHandle">@usuario</div>
           </div>
-          <div style="display:flex;gap:6px;">
-            <button class="btn btn-ghost" style="padding:6px 10px;font-size:0.74rem;" onclick="toggleEditName()">✏️ Nombre</button>
-            <button class="btn btn-ghost" style="padding:6px 10px;font-size:0.74rem;" onclick="logoutUser()">Salir</button>
-          </div>
+          <button class="btn btn-ghost" style="padding:6px 10px;font-size:0.74rem;" onclick="toggleEditName()">✏️ Nombre</button>
         </div>
 
-        <!-- Editor de nombre de jugador -->
         <div id="editNameBox" class="edit-name-box" style="display:none;">
           <div style="font-size:0.76rem;color:var(--muted,#94a3b8);">
             Cambia tu nombre visible de jugador. Tu <strong>@usuario</strong> no cambiará.
@@ -378,119 +675,46 @@
           </div>
         </div>
 
-        <!-- Enviar solicitud de amistad -->
-        <div class="input-row">
-          <input type="text" id="friendInput" placeholder="Buscar amigo por @usuario" />
-          <button class="btn btn-primary" style="padding:8px 12px;font-size:0.78rem;" onclick="sendFriendRequest()">+ Solicitud</button>
-        </div>
+        <button class="btn btn-ghost" style="width:100%;margin-top:8px;" onclick="logoutUser()">Cerrar sesión</button>
+      </section>
 
-        <!-- Bandeja de solicitudes recibidas -->
-        <div id="pendingRequestsBox" class="req-box" style="display:none;">
-          <div class="req-title">📩 Solicitudes de amistad</div>
-          <div id="pendingRequestsList"></div>
-        </div>
-
-        <!-- Lista de amigos mutuos -->
-        <div id="friendsList" style="margin-top:8px;"></div>
-      </div>
-    </section>
-
-    <!-- Experiencias y Juegos -->
-    <section class="panel">
-      <div class="section-title">
-        <span>🎮 Experiencias y Juegos</span>
-        <span class="badge badge-pink">Pareja ×3</span>
-      </div>
-
-      <div class="games-grid">
-        <article class="game-tile" style="--tile-accent: linear-gradient(90deg, #ff4d6d, #fb7185);">
-          <div>
-            <div class="tile-top">
-              <div class="tile-icon">🌉</div>
-              <span class="tile-tag">Co-op</span>
-            </div>
-            <div class="tile-title">El Puente</div>
-            <p class="tile-desc">Crucen niveles en equipo y sumen juntos al ranking.</p>
-          </div>
-          <div class="tile-actions">
-            <a class="tile-btn tile-btn-main" href="puente/?mode=pair">🤝 Pareja (×3)</a>
-            <a class="tile-btn tile-btn-sub" href="puente/?mode=solo">👤 Solitario (×1)</a>
-          </div>
-        </article>
-
-        <article class="game-tile" style="--tile-accent: linear-gradient(90deg, #f59e0b, #fbbf24);">
-          <div>
-            <div class="tile-top">
-              <div class="tile-icon">🏗️</div>
-              <span class="tile-tag">2D Canvas</span>
-            </div>
-            <div class="tile-title">Torre en Equilibrio</div>
-            <p class="tile-desc">Apila bloques exactos y logra combos perfectos.</p>
-          </div>
-          <div class="tile-actions">
-            <a class="tile-btn tile-btn-main" href="torre/?mode=pair">🤝 Pareja (×3)</a>
-            <a class="tile-btn tile-btn-sub" href="torre/?mode=solo">👤 Solitario (×1)</a>
-          </div>
-        </article>
-
-        <article class="game-tile" style="--tile-accent: linear-gradient(90deg, #a855f7, #ec4899);">
-          <div>
-            <div class="tile-top">
-              <div class="tile-icon">🧠</div>
-              <span class="tile-tag">Didáctico</span>
-            </div>
-            <div class="tile-title">Aventura de Trivia</div>
-            <p class="tile-desc">Colombia, ciencia, cine y lógica con rachas de fuego.</p>
-          </div>
-          <div class="tile-actions">
-            <a class="tile-btn tile-btn-main" href="trivia/?mode=pair">🤝 Pareja (×3)</a>
-            <a class="tile-btn tile-btn-sub" href="trivia/?mode=solo">👤 Solitario (×1)</a>
-          </div>
-        </article>
-
-        <article class="game-tile" style="--tile-accent: linear-gradient(90deg, #0ea5e9, #4ade80);">
-          <div>
-            <div class="tile-top">
-              <div class="tile-icon">⚡</div>
-              <span class="tile-tag">Neón</span>
-            </div>
-            <div class="tile-title">Laberinto de Energía</div>
-            <p class="tile-desc">Gira los circuitos luminosos y conecta la corriente.</p>
-          </div>
-          <div class="tile-actions">
-            <a class="tile-btn tile-btn-main" href="neon/?mode=pair">🤝 Pareja (×3)</a>
-            <a class="tile-btn tile-btn-sub" href="neon/?mode=solo">👤 Solitario (×1)</a>
-          </div>
-        </article>
-      </div>
-
-      <a class="map-card" href="mapa/">
-        <div style="display:flex;align-items:center;gap:10px;">
-          <div class="tile-icon" style="border-color:rgba(56,189,248,0.35);">🗺️</div>
-          <div>
-            <strong style="font-size:0.92rem;">Mapa de Momentos & Destinos</strong>
-            <div style="font-size:0.74rem;color:var(--muted,#94a3b8);">Destinos en Colombia, presupuesto, checklists y tarjetas.</div>
-          </div>
-        </div>
-        <span style="font-size:1.1rem;">→</span>
-      </a>
-    </section>
-
-    <!-- Ranking Semanal -->
-    <section class="panel">
-      <div class="section-title">
-        <span>🏆 Ranking Semanal</span>
-        <span class="badge badge-amber" id="weekLabel">Semana</span>
-      </div>
-      <div class="countdown-bar">
-        <span>⏳ Cierre (Lunes 00:00 COL)</span>
-        <strong id="countdownText">--d --h --m --s</strong>
-      </div>
-      <div id="rankingList">
-        <div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">Cargando ranking...</div>
-      </div>
-    </section>
+      <section class="panel" id="profileLoggedOut" style="text-align:center;">
+        <p style="font-size:0.84rem;color:var(--muted,#94a3b8);margin-bottom:10px;">
+          Aún no has iniciado sesión.
+        </p>
+        <button class="btn btn-primary" style="width:100%;" onclick="loginGoogle()">🔑 Iniciar sesión con Google</button>
+      </section>
+    </div>
   </div>
+
+  <!-- Bandeja deslizable de Notificaciones -->
+  <div class="notif-backdrop" id="notifBackdrop" onclick="if(event.target===this) toggleNotifications()">
+    <div class="notif-drawer">
+      <div class="section-title">
+        <span>🔔 Notificaciones</span>
+        <button class="btn-mini btn-reject" onclick="toggleNotifications()">Cerrar</button>
+      </div>
+      <div id="notifList">
+        <div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">No tienes solicitudes pendientes.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra de navegación inferior -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-home" onclick="switchTab('home')">
+      <span class="ico">🏠</span>Inicio
+    </button>
+    <button class="nav-btn" id="nav-friends" onclick="switchTab('friends')">
+      <span class="ico">👥</span>Amigos
+    </button>
+    <button class="nav-btn" id="nav-ranking" onclick="switchTab('ranking')">
+      <span class="ico">🏆</span>Ranking
+    </button>
+    <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')">
+      <span class="ico">👤</span>Perfil
+    </button>
+  </nav>
 
   <div class="toast" id="toast"></div>
 
@@ -500,9 +724,32 @@
   <script src="shared/firebase-core.js"></script>
 
   <script>
-    let unsubIncoming = null;
-    let unsubAccepted = null;
+    let unsubSocial = null;
     let friendListCache = [];
+    let pendingCache = [];
+    let presenceTimer = null;
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(`tab-${tab}`).classList.add('active');
+      document.getElementById(`nav-${tab}`).classList.add('active');
+      if (tab === 'ranking') loadMatchHistory();
+      if (tab === 'friends' && friendListCache.length) renderFriendsList();
+    }
+
+    function switchRankSub(sub) {
+      const isRank = sub === 'rank';
+      document.getElementById('subRankingBtn').classList.toggle('active', isRank);
+      document.getElementById('subHistoryBtn').classList.toggle('active', !isRank);
+      document.getElementById('subRankingView').style.display = isRank ? 'block' : 'none';
+      document.getElementById('subHistoryView').style.display = isRank ? 'none' : 'block';
+      if (!isRank) loadMatchHistory();
+    }
+
+    function toggleNotifications() {
+      document.getElementById('notifBackdrop').classList.toggle('open');
+    }
 
     function formatPoints(n) {
       return Number(n || 0).toLocaleString('es-CO');
@@ -520,7 +767,6 @@
       try {
         await RPD.auth.signInWithPopup(provider);
       } catch (e) {
-        console.error('Error en loginGoogle:', e);
         if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') {
           await RPD.auth.signInWithRedirect(provider);
         } else {
@@ -530,14 +776,26 @@
     }
 
     RPD.auth.getRedirectResult().catch(e => {
-      console.error('Error redirect:', e);
-      RPD.toast(`Error: ${e.code || e.message}`);
+      if (e) RPD.toast(`Error: ${e.code || e.message}`);
     });
 
     async function logoutUser() {
-      if (unsubIncoming) unsubIncoming();
-      if (unsubAccepted) unsubAccepted();
+      if (unsubSocial) unsubSocial();
+      if (presenceTimer) clearInterval(presenceTimer);
       await RPD.auth.signOut();
+    }
+
+    // Actualiza presencia ("en línea") del usuario cada 60 segundos
+    function startPresence(uid) {
+      if (presenceTimer) clearInterval(presenceTimer);
+      const ping = () => {
+        RPD.db.collection('profiles').doc(uid).set({
+          lastSeen: firebase.firestore.FieldValue.serverTimestamp(),
+          currentView: 'Inicio'
+        }, { merge: true }).catch(() => {});
+      };
+      ping();
+      presenceTimer = setInterval(ping, 60000);
     }
 
     async function saveCustomHandle() {
@@ -563,7 +821,7 @@
 
         if (uDoc.exists && uDoc.data().uid !== RPD.currentUser.uid) {
           msg.style.color = '#f87171';
-          msg.textContent = `❌ El usuario @${raw} ya está ocupado. Prueba con otro.`;
+          msg.textContent = `❌ @${raw} ya está ocupado. Prueba con otro.`;
           btn.disabled = false;
           return;
         }
@@ -598,11 +856,11 @@
           friends: (RPD.profile && RPD.profile.friends) || []
         };
 
-        msg.style.color = '#4ade80';
-        msg.textContent = `✅ ¡Listo! Ahora eres @${raw}`;
-        RPD.toast(`Bienvenido @${raw}`);
-        listenFriendsAndRequests(RPD.currentUser.uid);
+        RPD.toast(`¡Bienvenido @${raw}!`);
+        listenSocial(RPD.currentUser.uid);
+        startPresence(RPD.currentUser.uid);
         renderUserUI();
+        checkAutoAddParam();
       } catch (e) {
         console.error('Error guardando usuario:', e);
         msg.style.color = '#f87171';
@@ -634,7 +892,7 @@
       const newName = input.value.trim();
       if (newName.length < 2 || newName.length > 24) {
         msg.style.color = '#f87171';
-        msg.textContent = 'El nombre debe tener entre 2 y 24 caracteres.';
+        msg.textContent = 'Debe tener entre 2 y 24 caracteres.';
         return;
       }
 
@@ -675,24 +933,35 @@
           msg.textContent = '';
         }, 700);
       } catch (e) {
-        console.error('Error actualizando nombre:', e);
         msg.style.color = '#f87171';
-        msg.textContent = 'No se pudo actualizar el nombre.';
+        msg.textContent = 'No se pudo actualizar.';
       } finally {
         btn.disabled = false;
       }
     }
 
+    function getMyInviteUrl() {
+      const base = `${window.location.origin}${window.location.pathname}`;
+      return RPD.profile && RPD.profile.username ? `${base}?add=${RPD.profile.username}` : base;
+    }
+
+    function copyInviteLink() {
+      if (!RPD.profile || !RPD.profile.username) return RPD.toast('Inicia sesión primero.');
+      navigator.clipboard?.writeText(getMyInviteUrl());
+      RPD.toast('🔗 Enlace copiado. ¡Mándaselo a tu pareja!');
+    }
+
     // Enviar solicitud de amistad
-    async function sendFriendRequest() {
+    async function sendFriendRequest(forcedUsername = '') {
       if (!RPD.currentUser || !RPD.profile) return RPD.toast('Inicia sesión primero.');
-      const raw = document.getElementById('friendInput').value.trim().replace(/^@/, '').toLowerCase();
+      const input = document.getElementById('friendInput');
+      const raw = (forcedUsername || input.value).trim().replace(/^@/, '').toLowerCase();
       if (!raw) return RPD.toast('Escribe un @usuario.');
       if (raw === (RPD.profile.username || '').toLowerCase()) return RPD.toast('No puedes agregarte a ti mismo.');
 
       try {
         const doc = await RPD.db.collection('usernames').doc(raw).get();
-        if (!doc.exists) return RPD.toast('No se encontró ese @usuario.');
+        if (!doc.exists) return RPD.toast(`No existe el usuario @${raw}.`);
         const target = doc.data();
         const myUid = RPD.currentUser.uid;
         const reqId = [myUid, target.uid].sort().join('_');
@@ -703,7 +972,7 @@
         if (existing.exists) {
           const st = existing.data().status;
           if (st === 'accepted') return RPD.toast(`Ya eres amigo de @${raw}`);
-          if (st === 'pending') return RPD.toast('Ya hay una solicitud pendiente con ese usuario.');
+          if (st === 'pending') return RPD.toast('Ya hay una solicitud pendiente.');
         }
 
         await reqRef.set({
@@ -718,11 +987,11 @@
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
 
-        document.getElementById('friendInput').value = '';
+        input.value = '';
         RPD.toast(`📩 Solicitud enviada a @${raw}`);
       } catch (e) {
         console.error('Error enviando solicitud:', e);
-        RPD.toast('No se pudo enviar la solicitud.');
+        RPD.toast(`Error: ${e.code || 'No se pudo enviar la solicitud'}`);
       }
     }
 
@@ -744,111 +1013,218 @@
         await RPD.db.collection('friend_requests').doc(reqId).delete();
         RPD.toast('Solicitud eliminada.');
       } catch (e) {
-        console.error(e);
-        RPD.toast('Error al rechazar solicitud.');
+        RPD.toast('Error al rechazar.');
       }
     }
 
-    // Escuchar solicitudes pendientes y amigos aceptados en tiempo real
-    function listenFriendsAndRequests(uid) {
-      if (unsubIncoming) unsubIncoming();
-      if (unsubAccepted) unsubAccepted();
-
-      unsubIncoming = RPD.db.collection('friend_requests')
-        .where('toUid', '==', uid)
-        .where('status', '==', 'pending')
-        .onSnapshot(snap => {
-          const box = document.getElementById('pendingRequestsBox');
-          const list = document.getElementById('pendingRequestsList');
-          if (snap.empty) {
-            box.style.display = 'none';
-            list.innerHTML = '';
-            return;
-          }
-          box.style.display = 'block';
-          list.innerHTML = snap.docs.map(d => {
-            const r = d.data();
-            return `
-              <div class="list-item">
-                <div>
-                  <strong>${r.fromName || 'Jugador'}</strong>
-                  <div style="font-size:0.72rem;color:var(--muted,#94a3b8);">@${r.fromUsername}</div>
-                </div>
-                <div style="display:flex;gap:5px;">
-                  <button class="btn-mini btn-accept" onclick="acceptRequest('${d.id}')">Aceptar</button>
-                  <button class="btn-mini btn-reject" onclick="rejectRequest('${d.id}')">✕</button>
-                </div>
-              </div>
-            `;
-          }).join('');
-        });
-
-      unsubAccepted = RPD.db.collection('friend_requests')
+    // UNA sola consulta simple (no requiere índices compuestos en Firebase)
+    function listenSocial(uid) {
+      if (unsubSocial) unsubSocial();
+      unsubSocial = RPD.db.collection('friend_requests')
         .where('participants', 'array-contains', uid)
-        .where('status', '==', 'accepted')
         .onSnapshot(snap => {
-          friendListCache = snap.docs.map(d => {
+          pendingCache = [];
+          friendListCache = [];
+
+          snap.docs.forEach(d => {
             const r = d.data();
-            const isFromMe = r.fromUid === uid;
-            return {
-              uid: isFromMe ? r.toUid : r.fromUid,
-              username: isFromMe ? r.toUsername : r.fromUsername,
-              displayName: isFromMe ? r.toName : r.fromName
-            };
+            if (r.status === 'pending' && r.toUid === uid) {
+              pendingCache.push({ id: d.id, ...r });
+            } else if (r.status === 'accepted') {
+              const isFromMe = r.fromUid === uid;
+              friendListCache.push({
+                uid: isFromMe ? r.toUid : r.fromUid,
+                username: isFromMe ? r.toUsername : r.fromUsername,
+                displayName: isFromMe ? r.toName : r.fromName
+              });
+            }
           });
+
+          // Sincroniza profiles/{uid}.friends para que El Puente y demás juegos vean la lista
+          RPD.db.collection('profiles').doc(uid).set({
+            friends: friendListCache
+          }, { merge: true }).catch(() => {});
+          if (RPD.profile) RPD.profile.friends = friendListCache;
+
+          renderNotifications();
           renderFriendsList();
+        }, err => {
+          console.error('Error escuchando amigos/solicitudes:', err);
+          RPD.toast(`Permiso Firestore: ${err.code || err.message}`);
         });
     }
 
-    function renderFriendsList() {
+    function renderNotifications() {
+      const badge = document.getElementById('bellBadge');
+      const list = document.getElementById('notifList');
+
+      if (pendingCache.length > 0) {
+        badge.style.display = 'flex';
+        badge.textContent = pendingCache.length;
+        list.innerHTML = pendingCache.map(r => `
+          <div class="list-item">
+            <div>
+              <strong>${r.fromName || 'Jugador'}</strong>
+              <div style="font-size:0.72rem;color:var(--muted,#94a3b8);">@${r.fromUsername} quiere agregarte</div>
+            </div>
+            <div style="display:flex;gap:5px;">
+              <button class="btn-mini btn-accept" onclick="acceptRequest('${r.id}')">Aceptar</button>
+              <button class="btn-mini btn-reject" onclick="rejectRequest('${r.id}')">✕</button>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        badge.style.display = 'none';
+        list.innerHTML = `<div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">No tienes solicitudes pendientes.</div>`;
+      }
+    }
+
+    async function renderFriendsList() {
       const fWrap = document.getElementById('friendsList');
+      const countBadge = document.getElementById('friendsCountBadge');
       const stFriends = document.getElementById('stFriends');
+      if (countBadge) countBadge.textContent = friendListCache.length;
       if (stFriends) stFriends.textContent = friendListCache.length;
 
-      if (!friendListCache.length) {
-        fWrap.innerHTML = '';
+      if (!RPD.currentUser) {
+        fWrap.innerHTML = `<div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">Inicia sesión para ver tus amigos.</div>`;
         return;
       }
-      fWrap.innerHTML = friendListCache.map(f => `
-        <div class="list-item">
-          <div><strong>${f.displayName}</strong> <span style="color:var(--muted,#94a3b8)">@${f.username}</span></div>
-          <span class="badge badge-green">Amigo</span>
-        </div>
-      `).join('');
+      if (!friendListCache.length) {
+        fWrap.innerHTML = `<div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">Aún no tienes amigos. ¡Comparte tu enlace!</div>`;
+        return;
+      }
+
+      // Consulta ligera de estado ("En línea") por amigo
+      const htmlItems = await Promise.all(friendListCache.map(async f => {
+        let online = false;
+        let statusTxt = 'Desconectado';
+        try {
+          const pSnap = await RPD.db.collection('profiles').doc(f.uid).get();
+          if (pSnap.exists && pSnap.data().lastSeen) {
+            const diffMin = (Date.now() - pSnap.data().lastSeen.toDate().getTime()) / 60000;
+            if (diffMin < 3) {
+              online = true;
+              statusTxt = 'En línea';
+            } else if (diffMin < 60) {
+              statusTxt = `Hace ${Math.round(diffMin)} min`;
+            } else {
+              statusTxt = `Hace ${Math.round(diffMin / 60)} h`;
+            }
+          }
+        } catch (e) {}
+
+        return `
+          <div class="list-item">
+            <div>
+              <strong>${f.displayName}</strong> <span style="color:var(--muted,#94a3b8);font-size:0.74rem;">@${f.username}</span>
+              <div style="font-size:0.7rem;color:var(--muted,#94a3b8);margin-top:2px;">
+                <span class="status-dot ${online ? 'online' : ''}"></span>${statusTxt}
+              </div>
+            </div>
+            <a class="btn-mini btn-play-friend" href="puente/?mode=pair&friend=${f.uid}">🎮 Jugar ×3</a>
+          </div>
+        `;
+      }));
+
+      fWrap.innerHTML = htmlItems.join('');
+    }
+
+    async function loadMatchHistory() {
+      const wrap = document.getElementById('historyList');
+      if (!RPD.currentUser) {
+        wrap.innerHTML = `<div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">Inicia sesión para ver tu historial.</div>`;
+        return;
+      }
+      wrap.innerHTML = `<div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">Cargando partidas...</div>`;
+
+      try {
+        const uid = RPD.currentUser.uid;
+        const snap = await RPD.db.collection('match_logs')
+          .where('uid1', '==', uid)
+          .limit(15)
+          .get();
+
+        if (snap.empty) {
+          wrap.innerHTML = `<div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">Aún no hay partidas registradas.</div>`;
+          return;
+        }
+
+        const items = snap.docs
+          .map(d => d.data())
+          .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+
+        wrap.innerHTML = items.map(m => {
+          const pts = m.points || m.finalPoints || 0;
+          const isPair = m.mode === 'pair';
+          const fecha = m.createdAt?.toDate ? m.createdAt.toDate().toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }) : 'Reciente';
+          return `
+            <div class="list-item">
+              <div>
+                <strong>${m.game ? m.game : 'El Puente'}</strong>
+                <div style="font-size:0.7rem;color:var(--muted,#94a3b8);">${isPair ? '🤝 Pareja (×3)' : '👤 Solitario (×1)'} • ${fecha}</div>
+              </div>
+              <span class="badge badge-green">+${formatPoints(pts)} pts</span>
+            </div>
+          `;
+        }).join('');
+      } catch (e) {
+        wrap.innerHTML = `<div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">No se pudo cargar el historial.</div>`;
+      }
     }
 
     function renderUserUI() {
-      const loggedOut = document.getElementById('loggedOutView');
+      const authBanner = document.getElementById('authBanner');
       const chooseHandle = document.getElementById('chooseHandleView');
-      const loggedIn = document.getElementById('loggedInView');
+      const profIn = document.getElementById('profileLoggedIn');
+      const profOut = document.getElementById('profileLoggedOut');
+      const topLbl = document.getElementById('topUserLabel');
+      const waLink = document.getElementById('waShareLink');
 
       if (!RPD.currentUser) {
-        loggedOut.style.display = 'block';
+        authBanner.style.display = 'block';
         chooseHandle.style.display = 'none';
-        loggedIn.style.display = 'none';
+        profIn.style.display = 'none';
+        profOut.style.display = 'block';
+        topLbl.textContent = 'Juegos & Momentos';
         return;
       }
 
       if (!RPD.profile || !RPD.profile.username) {
-        loggedOut.style.display = 'none';
+        authBanner.style.display = 'none';
         chooseHandle.style.display = 'block';
-        loggedIn.style.display = 'none';
+        profIn.style.display = 'none';
+        profOut.style.display = 'none';
+        topLbl.textContent = 'Completa tu @usuario';
         return;
       }
 
-      loggedOut.style.display = 'none';
+      authBanner.style.display = 'none';
       chooseHandle.style.display = 'none';
-      loggedIn.style.display = 'block';
+      profIn.style.display = 'block';
+      profOut.style.display = 'none';
 
       const p = RPD.profile;
       const stats = p.stats || {};
       const pts = (stats.soloPoints || 0) + (stats.pairPoints || 0);
 
+      topLbl.textContent = `Hola, @${p.username}`;
       document.getElementById('uName').textContent = p.displayName || 'Jugador';
       document.getElementById('uHandle').textContent = '@' + p.username;
       document.getElementById('stPoints').textContent = `${formatCompact(pts)} pts`;
       document.getElementById('stGames').textContent = stats.gamesPlayed || 0;
+
+      const msg = `¡Agrégate a mí en Rincón Para Dos para jugar en pareja ×3! ${getMyInviteUrl()}`;
+      waLink.href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
       renderFriendsList();
+    }
+
+    function checkAutoAddParam() {
+      const addUser = new URLSearchParams(window.location.search).get('add');
+      if (addUser && RPD.currentUser && RPD.profile && RPD.profile.username) {
+        window.history.replaceState({}, '', window.location.pathname);
+        sendFriendRequest(addUser);
+      }
     }
 
     function renderRanking(items) {
@@ -876,43 +1252,9 @@
 
     function startCountdown() {
       const el = document.getElementById('countdownText');
-      const pad = n => String(Math.floor(n)).padStart(2, '0');
-
       const update = () => {
-        if (typeof RPD.getNextResetCountdown === 'function') {
-          const res = RPD.getNextResetCountdown();
-          if (typeof res === 'string') {
-            el.textContent = res;
-            return;
-          }
-          if (res && typeof res === 'object') {
-            if (res.text) {
-              el.textContent = res.text;
-              return;
-            }
-            if (res.days !== undefined) {
-              el.textContent = `${res.days}d ${pad(res.hours)}h ${pad(res.minutes ?? res.mins ?? 0)}m ${pad(res.seconds ?? res.secs ?? 0)}s`;
-              return;
-            }
-          }
-        }
-        const nowCol = new Date(Date.now() - 5 * 3600 * 1000);
-        const day = nowCol.getUTCDay();
-        const daysToMon = day === 0 ? 1 : (8 - day);
-        const nextMon = new Date(Date.UTC(
-          nowCol.getUTCFullYear(),
-          nowCol.getUTCMonth(),
-          nowCol.getUTCDate() + daysToMon,
-          0, 0, 0
-        ));
-        const diff = Math.max(0, nextMon - nowCol);
-        const d = Math.floor(diff / 86400000);
-        const h = Math.floor((diff % 86400000) / 3600000);
-        const m = Math.floor((diff % 3600000) / 60000);
-        const s = Math.floor((diff % 60000) / 1000);
-        el.textContent = `${d}d ${pad(h)}h ${pad(m)}m ${pad(s)}s`;
+        el.textContent = RPD.getNextResetCountdown();
       };
-
       update();
       setInterval(update, 1000);
     }
@@ -924,8 +1266,7 @@
         .orderBy('points', 'desc')
         .limit(20)
         .onSnapshot(snap => {
-          const list = snap.docs.map(d => d.data());
-          renderRanking(list);
+          renderRanking(snap.docs.map(d => d.data()));
         });
     }
 
@@ -936,7 +1277,9 @@
           const snap = await RPD.db.collection('profiles').doc(user.uid).get();
           if (snap.exists && snap.data().username) {
             RPD.profile = snap.data();
-            listenFriendsAndRequests(user.uid);
+            listenSocial(user.uid);
+            startPresence(user.uid);
+            checkAutoAddParam();
           } else {
             RPD.profile = null;
           }
