@@ -1,11 +1,10 @@
-// Reemplaza estos valores por los de tu firebaseConfig actual si son diferentes
-const firebaseConfig = window.RPD_FIREBASE_CONFIG || {
-  apiKey: "TU_API_KEY",
-  authDomain: "TU_PROYECTO.firebaseapp.com",
-  projectId: "TU_PROYECTO",
-  storageBucket: "TU_PROYECTO.appspot.com",
-  messagingSenderId: "TU_SENDER_ID",
-  appId: "TU_APP_ID"
+const firebaseConfig = {
+  apiKey: "AIzaSyDDS5fI1VZbzrYF7QV0u4Tra1BKZ7NYOlI",
+  authDomain: "rinconparados.firebaseapp.com",
+  projectId: "rinconparados",
+  storageBucket: "rinconparados.firebasestorage.app",
+  messagingSenderId: "627009376841",
+  appId: "1:627009376841:web:0512d5d7681b6458ac2598"
 };
 
 if (!firebase.apps.length) {
