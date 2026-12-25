@@ -431,13 +431,24 @@
     }
 
     async function loginGoogle() {
+      const provider = new firebase.auth.GoogleAuthProvider();
       try {
-        const provider = new firebase.auth.GoogleAuthProvider();
         await RPD.auth.signInWithPopup(provider);
       } catch (e) {
-        RPD.toast('No se pudo iniciar sesión.');
+        console.error('Error en loginGoogle:', e);
+        if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') {
+          await RPD.auth.signInWithRedirect(provider);
+        } else {
+          RPD.toast(`Error: ${e.code || e.message}`);
+        }
       }
     }
+
+    // Procesa el regreso si se usó redirect
+    RPD.auth.getRedirectResult().catch(e => {
+      console.error('Error redirect:', e);
+      RPD.toast(`Error: ${e.code || e.message}`);
+    });
 
     async function logoutUser() {
       await RPD.auth.signOut();
@@ -447,7 +458,8 @@
       const loggedOut = document.getElementById('loggedOutView');
       const loggedIn = document.getElementById('loggedInView');
 
-      if (!RPD.currentUser || !RPD.profile) {
+      // Solo mostramos la vista de login si NO hay usuario en Firebase
+      if (!RPD.currentUser) {
         loggedOut.style.display = 'block';
         loggedIn.style.display = 'none';
         return;
@@ -456,7 +468,14 @@
       loggedOut.style.display = 'none';
       loggedIn.style.display = 'block';
 
-      const p = RPD.profile;
+      // Si RPD.profile falló al cargar, usamos los datos básicos de Google para no sacarte
+      const p = RPD.profile || {
+        displayName: RPD.currentUser.displayName || 'Jugador',
+        username: (RPD.currentUser.email || 'usuario').split('@')[0],
+        stats: {},
+        friends: []
+      };
+
       const stats = p.stats || {};
       const pts = (stats.soloPoints || 0) + (stats.pairPoints || 0);
       const friends = p.friends || [];
@@ -590,7 +609,13 @@
     RPD.auth.onAuthStateChanged(async user => {
       RPD.currentUser = user;
       if (user) {
-        RPD.profile = await RPD.ensureProfile(user);
+        try {
+          const prof = await RPD.ensureProfile(user);
+          RPD.profile = prof || RPD.profile || null;
+        } catch (err) {
+          console.error('Error en ensureProfile:', err);
+          RPD.profile = null;
+        }
       } else {
         RPD.profile = null;
       }
