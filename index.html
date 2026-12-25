@@ -12,6 +12,7 @@
     body { padding-bottom: calc(var(--nav-h) + 20px); }
     .wrap { max-width: 540px; margin: 0 auto; padding: 12px 14px 24px; }
 
+    /* Notificaciones flotantes */
     .float-notif {
       position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-140%);
       width: calc(100% - 28px); max-width: 480px; background: linear-gradient(135deg, #16a34a, #15803d);
@@ -32,6 +33,7 @@
     .invite-popup-actions { display: flex; gap: 8px; margin-top: 10px; }
     .invite-popup-actions .btn-mini { flex: 1; justify-content: center; padding: 8px 10px; font-size: 0.78rem; }
 
+    /* Barra superior */
     .topbar {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       padding: 10px 14px; margin-bottom: 12px; border-radius: 18px;
@@ -39,7 +41,7 @@
       border: 1px solid rgba(255,77,109,0.25);
     }
     .brand { display: flex; align-items: center; gap: 8px; }
-    .brand h1 { font-size: 1.15rem; font-weight: 800; margin: 0; line-height: 1.1; }
+    .brand h1 { font-size: 1.12rem; font-weight: 800; margin: 0; line-height: 1.1; }
     .brand small { display: block; font-size: 0.68rem; color: var(--muted,#94a3b8); }
 
     .bell-btn {
@@ -53,9 +55,122 @@
       display: none; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(255,77,109,0.5);
     }
 
+    /* Accesos rápidos superiores en Inicio */
+    .quick-strip {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;
+    }
+    .quick-pill {
+      display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 14px;
+      text-decoration: none; color: #fff; font-size: 0.8rem; font-weight: 700;
+      border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.05);
+    }
+    .quick-pill.map {
+      background: linear-gradient(135deg, rgba(14,165,233,0.2), rgba(15,15,28,0.9));
+      border-color: rgba(56,189,248,0.35);
+    }
+    .quick-pill.tiktok {
+      background: linear-gradient(135deg, rgba(255,0,80,0.16), rgba(0,242,234,0.1));
+      border-color: rgba(255,255,255,0.18);
+    }
+
+    /* Hero card Conquista */
+    .hero-game {
+      border-radius: 20px; padding: 16px; margin-bottom: 14px;
+      background: linear-gradient(135deg, rgba(2,132,199,0.28), rgba(219,39,119,0.22), rgba(15,15,28,0.95));
+      border: 1px solid rgba(56,189,248,0.45);
+      box-shadow: 0 10px 26px rgba(0,0,0,0.32);
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .hero-title { font-size: 1.15rem; font-weight: 900; margin-bottom: 4px; color: #fff; }
+    .hero-desc { font-size: 0.78rem; color: #cbd5e1; line-height: 1.38; margin-bottom: 12px; }
+
+    /* Paneles */
+    .panel {
+      background: var(--panel, rgba(255,255,255,0.04)); border: 1px solid var(--border, rgba(255,255,255,0.1));
+      border-radius: 18px; padding: 14px; margin-bottom: 12px;
+    }
+    .section-title { font-size: 0.92rem; font-weight: 800; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+
+    /* Sub-pestañas */
+    .sub-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .sub-tab {
+      flex: 1; padding: 8px; border-radius: 10px; border: 1px solid var(--border, rgba(255,255,255,0.1));
+      background: rgba(0,0,0,0.25); color: var(--muted,#94a3b8); font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .sub-tab.active { background: rgba(255,77,109,0.2); border-color: rgba(255,77,109,0.5); color: #fff; }
+
+    /* Cuadrícula de juegos */
+    .games-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
+    .game-tile {
+      position: relative; display: flex; flex-direction: column; justify-content: space-between;
+      background: linear-gradient(145deg, rgba(255,255,255,0.06), rgba(15,15,28,0.85));
+      border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 12px; overflow: hidden;
+    }
+    .game-tile::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--tile-accent, #ff4d6d); }
+    .tile-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .tile-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); }
+    .tile-tag { font-size: 0.6rem; font-weight: 700; text-transform: uppercase; padding: 2px 6px; border-radius: 999px; background: rgba(255,255,255,0.08); color: #e2e8f0; }
+    .tile-title { font-size: 0.9rem; font-weight: 800; color: #fff; margin-bottom: 3px; line-height: 1.2; }
+    .tile-desc { font-size: 0.7rem; color: var(--muted,#94a3b8); line-height: 1.3; margin-bottom: 10px; }
+    .tile-actions { display: flex; flex-direction: column; gap: 5px; }
+    .tile-btn { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 7px 6px; border-radius: 10px; font-size: 0.72rem; font-weight: 700; text-decoration: none; }
+    .tile-btn-main { background: linear-gradient(135deg, #ff4d6d, #e11d48); color: #fff; }
+    .tile-btn-sub { background: rgba(255,255,255,0.06); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.1); }
+
+    /* Listas */
+    .list-item {
+      background: rgba(0,0,0,0.24); border: 1px solid var(--border, rgba(255,255,255,0.08));
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 6px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.83rem;
+    }
+    .chat-list-item {
+      cursor: pointer; transition: background 0.15s ease;
+    }
+    .chat-list-item:active { background: rgba(255,255,255,0.08); }
+    .avatar-circle {
+      width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, #0284c7, #db2777);
+      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.9rem; color: #fff;
+    }
+    .active-match-item {
+      background: linear-gradient(135deg, rgba(255,77,109,0.12), rgba(15,15,28,0.85));
+      border: 1px solid rgba(255,77,109,0.32); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #64748b; margin-right: 4px; }
+    .status-dot.online { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+
+    /* Botones mini */
+    .btn-mini { padding: 6px 10px; font-size: 0.72rem; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+    .btn-accept { background: #22c55e; color: #052e16; }
+    .btn-reject { background: rgba(248,113,113,0.2); color: #fca5a5; border: 1px solid rgba(248,113,113,0.35); }
+    .btn-play-friend { background: rgba(255,77,109,0.22); color: #fda4af; border: 1px solid rgba(255,77,109,0.4); }
+    .btn-chat-friend { background: rgba(56,189,248,0.2); color: #bae6fd; border: 1px solid rgba(56,189,248,0.4); }
+
+    /* Inputs y Perfil */
+    .input-row { display: flex; gap: 8px; margin-top: 8px; }
+    .input-row input {
+      flex: 1; background: rgba(0,0,0,0.35); border: 1px solid var(--border, rgba(255,255,255,0.14));
+      color: #fff; border-radius: 11px; padding: 9px 11px; font-size: 0.84rem; outline: none;
+    }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+    .stat-box { background: rgba(0,0,0,0.28); border: 1px solid var(--border, rgba(255,255,255,0.08)); border-radius: 12px; padding: 8px 6px; text-align: center; }
+    .stat-val { font-size: 0.98rem; font-weight: 800; color: #fff; }
+    .stat-lbl { font-size: 0.66rem; color: var(--muted,#94a3b8); margin-top: 2px; }
+    .edit-name-box { margin-top: 10px; padding: 10px; border-radius: 12px; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.1); }
+    .handle-msg { font-size: 0.78rem; margin-top: 6px; min-height: 18px; font-weight: 600; }
+    .countdown-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.3);
+      border-radius: 12px; padding: 8px 12px; font-size: 0.78rem; margin-bottom: 10px;
+    }
+
+    /* Modales */
     .notif-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 90;
-      display: none; align-items: flex-start; justify-content: center; padding: 64px 14px 14px;
+      position: fixed; inset: 0; background: rgba(0,0,0,0.68); z-index: 90;
+      display: none; align-items: flex-start; justify-content: center; padding: 54px 14px 14px;
     }
     .notif-backdrop.open { display: flex; }
     .notif-drawer {
@@ -64,25 +179,31 @@
       border-radius: 20px; padding: 14px; box-shadow: 0 18px 40px rgba(0,0,0,0.6);
     }
 
+    /* Chat Drawer */
     .chat-drawer {
-      width: 100%; max-width: 500px; height: 72vh; background: #141428;
+      width: 100%; max-width: 500px; height: 76vh; background: #141428;
       border: 1px solid rgba(255,255,255,0.14); border-radius: 20px; padding: 12px;
       display: flex; flex-direction: column; box-shadow: 0 18px 40px rgba(0,0,0,0.65);
     }
-    .chat-messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 8px 2px; margin: 6px 0; }
+    .chat-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .chat-messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 10px 2px; }
     .chat-bubble { max-width: 82%; padding: 8px 12px; border-radius: 14px; font-size: 0.82rem; line-height: 1.35; word-break: break-word; }
     .chat-bubble.me { align-self: flex-end; background: linear-gradient(135deg, #ff4d6d, #e11d48); color: #fff; border-bottom-right-radius: 4px; }
     .chat-bubble.them { align-self: flex-start; background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.1); border-bottom-left-radius: 4px; }
+    .chat-time { font-size: 0.62rem; opacity: 0.65; margin-top: 3px; text-align: right; }
     .chat-bubble.match-card {
       align-self: center; max-width: 96%; width: 100%;
       background: linear-gradient(135deg, rgba(14,165,233,0.16), rgba(255,77,109,0.16));
       border: 1px solid rgba(56,189,248,0.35); text-align: center; border-radius: 14px;
     }
-    .quick-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+    .quick-chips { display: flex; gap: 6px; overflow-x: auto; padding: 6px 0; scrollbar-width: none; }
     .quick-chips::-webkit-scrollbar { display: none; }
     .chip-btn {
       flex-shrink: 0; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14);
-      color: #e2e8f0; border-radius: 999px; padding: 5px 10px; font-size: 0.72rem; font-weight: 600; cursor: pointer;
+      color: #e2e8f0; border-radius: 999px; padding: 6px 11px; font-size: 0.72rem; font-weight: 600; cursor: pointer;
     }
 
     .picker-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
@@ -93,90 +214,7 @@
     }
     .picker-btn .ico { font-size: 1.5rem; }
 
-    .panel {
-      background: var(--panel, rgba(255,255,255,0.04)); border: 1px solid var(--border, rgba(255,255,255,0.1));
-      border-radius: 18px; padding: 14px; margin-bottom: 12px;
-    }
-    .section-title { font-size: 0.95rem; font-weight: 800; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .tab-view { display: none; }
-    .tab-view.active { display: block; }
-
-    .sub-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
-    .sub-tab {
-      flex: 1; padding: 8px; border-radius: 10px; border: 1px solid var(--border, rgba(255,255,255,0.1));
-      background: rgba(0,0,0,0.25); color: var(--muted,#94a3b8); font-size: 0.78rem; font-weight: 700; cursor: pointer;
-    }
-    .sub-tab.active { background: rgba(255,77,109,0.2); border-color: rgba(255,77,109,0.5); color: #fff; }
-
-    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
-    .stat-box { background: rgba(0,0,0,0.28); border: 1px solid var(--border, rgba(255,255,255,0.08)); border-radius: 12px; padding: 8px 6px; text-align: center; }
-    .stat-val { font-size: 0.98rem; font-weight: 800; color: #fff; }
-    .stat-lbl { font-size: 0.66rem; color: var(--muted,#94a3b8); margin-top: 2px; }
-
-    .input-row { display: flex; gap: 8px; margin-top: 8px; }
-    .input-row input {
-      flex: 1; background: rgba(0,0,0,0.35); border: 1px solid var(--border, rgba(255,255,255,0.14));
-      color: #fff; border-radius: 11px; padding: 9px 11px; font-size: 0.84rem; outline: none;
-    }
-    .edit-name-box { margin-top: 10px; padding: 10px; border-radius: 12px; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.1); }
-    .handle-msg { font-size: 0.78rem; margin-top: 6px; min-height: 18px; font-weight: 600; }
-
-    .list-item {
-      background: rgba(0,0,0,0.24); border: 1px solid var(--border, rgba(255,255,255,0.08));
-      border-radius: 12px; padding: 9px 11px; margin-bottom: 6px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.83rem;
-    }
-    .active-match-item {
-      background: linear-gradient(135deg, rgba(255,77,109,0.1), rgba(15,15,28,0.85));
-      border: 1px solid rgba(255,77,109,0.32); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    }
-    .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #64748b; margin-right: 4px; }
-    .status-dot.online { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
-
-    .btn-mini { padding: 5px 9px; font-size: 0.72rem; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
-    .btn-accept { background: #22c55e; color: #052e16; }
-    .btn-reject { background: rgba(248,113,113,0.2); color: #fca5a5; border: 1px solid rgba(248,113,113,0.35); }
-    .btn-play-friend { background: rgba(255,77,109,0.22); color: #fda4af; border: 1px solid rgba(255,77,109,0.4); }
-    .btn-chat-friend { background: rgba(56,189,248,0.2); color: #bae6fd; border: 1px solid rgba(56,189,248,0.4); }
-
-    .countdown-bar {
-      display: flex; align-items: center; justify-content: space-between;
-      background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.3);
-      border-radius: 12px; padding: 8px 12px; font-size: 0.78rem; margin-bottom: 10px;
-    }
-    .map-card {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px; text-decoration: none; color: inherit;
-      background: linear-gradient(135deg, rgba(14,165,233,0.18), rgba(15,15,28,0.9));
-      border: 1px solid rgba(56,189,248,0.4); border-radius: 16px; padding: 13px 14px; margin-bottom: 14px;
-    }
-    .tiktok-card {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px; text-decoration: none; color: inherit;
-      background: linear-gradient(135deg, rgba(255,0,80,0.14), rgba(0,242,234,0.1));
-      border: 1px solid rgba(255,255,255,0.16); border-radius: 16px; padding: 12px 14px; margin-top: 12px;
-    }
-
-    .games-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 10px; }
-    .game-tile {
-      position: relative; display: flex; flex-direction: column; justify-content: space-between;
-      background: linear-gradient(145deg, rgba(255,255,255,0.06), rgba(15,15,28,0.85));
-      border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; padding: 14px 12px; overflow: hidden;
-    }
-    .game-tile.featured {
-      grid-column: 1 / -1; border-color: rgba(56,189,248,0.35);
-      background: linear-gradient(135deg, rgba(2,132,199,0.18), rgba(219,39,119,0.16), rgba(15,15,28,0.92));
-    }
-    .game-tile::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--tile-accent, #ff4d6d); }
-    .tile-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-    .tile-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); }
-    .tile-tag { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; padding: 3px 7px; border-radius: 999px; background: rgba(255,255,255,0.08); color: #e2e8f0; }
-    .tile-title { font-size: 0.94rem; font-weight: 800; color: #fff; margin-bottom: 4px; line-height: 1.2; }
-    .tile-desc { font-size: 0.72rem; color: var(--muted,#94a3b8); line-height: 1.35; margin-bottom: 12px; }
-    .tile-actions { display: flex; flex-direction: column; gap: 6px; }
-    .tile-btn { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 8px 6px; border-radius: 11px; font-size: 0.73rem; font-weight: 700; text-decoration: none; }
-    .tile-btn-main { background: linear-gradient(135deg, #ff4d6d, #e11d48); color: #fff; }
-    .tile-btn-sub { background: rgba(255,255,255,0.06); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.1); }
-
+    /* Barra inferior fija */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; height: var(--nav-h);
       background: rgba(15,15,28,0.96); backdrop-filter: blur(12px);
@@ -191,14 +229,15 @@
     }
     .nav-btn span.ico { font-size: 1.2rem; }
     .nav-btn.active { color: #ff4d6d; }
-    @media (max-width: 339px) { .games-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 339px) { .games-grid, .quick-strip { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
   <div class="wrap">
+    <!-- Barra superior -->
     <header class="topbar">
       <div class="brand">
-        <span style="font-size:1.5rem;">💞</span>
+        <span style="font-size:1.45rem;">💞</span>
         <div>
           <h1>Rincón Para Dos</h1>
           <small id="topUserLabel">Juegos & Momentos</small>
@@ -210,13 +249,32 @@
       </button>
     </header>
 
+    <!-- Acceso: Google o Invitado -->
     <section class="panel" id="authBanner" style="display:none; text-align:center;">
-      <p style="font-size:0.84rem;color:var(--muted,#94a3b8);margin-bottom:10px;">
-        Inicia sesión con Google para crear tu <strong>@usuario</strong>, agregar amigos y sumar al Ranking Semanal.
+      <strong style="font-size:0.95rem;">¡Bienvenido! Elige cómo entrar</strong>
+      <p style="font-size:0.78rem;color:var(--muted,#94a3b8);margin:4px 0 12px;">
+        Juega en pareja, chatea y suma puntos al Ranking Semanal.
       </p>
-      <button class="btn btn-primary" style="width:100%;" onclick="loginGoogle()">🔑 Iniciar sesión con Google</button>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn btn-primary" style="width:100%;" onclick="loginGoogle()">🔑 Entrar con Google</button>
+        <button class="btn btn-ghost" style="width:100%;" onclick="openGuestBox()">⚡ Entrar como Invitado (sin Google)</button>
+      </div>
+      <div id="guestBox" style="display:none;text-align:left;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.1);">
+        <div style="font-size:0.76rem;color:var(--muted,#94a3b8);margin-bottom:6px;">
+          Solo pon tu nombre y un <strong>@usuario</strong> para empezar de una vez:
+        </div>
+        <div class="input-row" style="margin-top:0;">
+          <input type="text" id="guestNameInput" placeholder="Tu nombre (ej: Ángel)" maxlength="24" />
+        </div>
+        <div class="input-row">
+          <input type="text" id="guestHandleInput" placeholder="@usuario (ej: angel_27)" maxlength="20" />
+          <button class="btn btn-primary" id="guestStartBtn" style="padding:8px 14px;font-size:0.78rem;" onclick="loginAsGuest()">Entrar</button>
+        </div>
+        <div class="handle-msg" id="guestMsg"></div>
+      </div>
     </section>
 
+    <!-- Si entró con Google y le falta @usuario -->
     <section class="panel" id="chooseHandleView" style="display:none;">
       <strong style="font-size:0.96rem;">✨ Elige tu @usuario único</strong>
       <p style="font-size:0.78rem;color:var(--muted,#94a3b8);margin-top:3px;">
@@ -229,48 +287,54 @@
       <div class="handle-msg" id="handleMsg"></div>
     </section>
 
-    <!-- INICIO -->
+    <!-- ==================== PESTAÑA 1: INICIO ==================== -->
     <div id="tab-home" class="tab-view active">
-      <section class="panel">
-        <a class="map-card" href="mapa/">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <div class="tile-icon" style="border-color:rgba(56,189,248,0.35);">🗺️</div>
-            <div>
-              <strong style="font-size:0.94rem;">Mapa de Momentos & Destinos</strong>
-              <div style="font-size:0.74rem;color:var(--muted,#94a3b8);">Destinos en Colombia, presupuesto, checklists y tarjetas.</div>
-            </div>
-          </div>
-          <span style="font-size:1.1rem;">→</span>
-        </a>
-
+      <!-- Partidas en curso arriba cuando existen -->
+      <section class="panel" id="activeMatchesPanel" style="display:none;">
         <div class="section-title">
-          <span>⚔️ Versus & Pareja (×3)</span>
-          <span class="badge badge-pink">3 juegos</span>
+          <span>⏳ Partidas en curso</span>
+          <span class="badge badge-amber" id="activeMatchesCount">0</span>
         </div>
+        <div id="activeMatchesList"></div>
+      </section>
 
+      <!-- Accesos rápidos compactos -->
+      <div class="quick-strip">
+        <a class="quick-pill map" href="mapa/">
+          <span style="font-size:1.15rem;">🗺️</span>
+          <span>Mapa de Destinos</span>
+        </a>
+        <a class="quick-pill tiktok" href="https://www.tiktok.com/@rinconparados" target="_blank" rel="noopener noreferrer">
+          <span style="font-size:1.15rem;">🎵</span>
+          <span>@rinconparados</span>
+        </a>
+      </div>
+
+      <!-- Hero principal: Conquista el Territorio -->
+      <section class="hero-game">
+        <div class="hero-top">
+          <span class="badge badge-blue">⚔️ Destacado · 1 vs 1</span>
+          <span class="badge badge-amber">Versus ×3</span>
+        </div>
+        <div class="hero-title">Conquista el Territorio</div>
+        <p class="hero-desc">
+          Pelea en vivo por 36 casillas en 30 segundos. ¡Atrapa el rayo dorado para pintar una cruz de 3×3 y domina el ranking semanal!
+        </p>
+        <a class="tile-btn tile-btn-main" href="conquista/" style="padding:10px;font-size:0.84rem;">⚔️ Jugar Ahora (×3)</a>
+      </section>
+
+      <!-- Otros juegos en pareja -->
+      <section class="panel">
+        <div class="section-title">
+          <span>🤝 Pareja & Versus (×3)</span>
+          <span class="badge badge-pink">Co-op</span>
+        </div>
         <div class="games-grid">
-          <article class="game-tile featured" style="--tile-accent: linear-gradient(90deg, #38bdf8, #f472b6);">
-            <div>
-              <div class="tile-top">
-                <div class="tile-icon">⚔️</div>
-                <span class="tile-tag">Nuevo · 1 vs 1</span>
-              </div>
-              <div class="tile-title">Conquista el Territorio</div>
-              <p class="tile-desc">Pelea en vivo por 36 casillas en 30 segundos. ¡Toca el rayo dorado para pintar una cruz de 3×3 y suma ×3 al ranking!</p>
-            </div>
-            <div class="tile-actions">
-              <a class="tile-btn tile-btn-main" href="conquista/">⚔️ Jugar Versus (×3)</a>
-            </div>
-          </article>
-
           <article class="game-tile" style="--tile-accent: linear-gradient(90deg, #ff4d6d, #fb7185);">
             <div>
-              <div class="tile-top">
-                <div class="tile-icon">🌉</div>
-                <span class="tile-tag">Co-op</span>
-              </div>
+              <div class="tile-top"><div class="tile-icon">🌉</div><span class="tile-tag">Co-op</span></div>
               <div class="tile-title">El Puente</div>
-              <p class="tile-desc">Crucen niveles en equipo y sumen juntos al ranking.</p>
+              <p class="tile-desc">Crucen niveles en equipo y sumen juntos.</p>
             </div>
             <div class="tile-actions">
               <a class="tile-btn tile-btn-main" href="puente/?mode=pair">🤝 Pareja (×3)</a>
@@ -280,12 +344,9 @@
 
           <article class="game-tile" style="--tile-accent: linear-gradient(90deg, #f59e0b, #fbbf24);">
             <div>
-              <div class="tile-top">
-                <div class="tile-icon">🏗️</div>
-                <span class="tile-tag">2D Canvas</span>
-              </div>
+              <div class="tile-top"><div class="tile-icon">🏗️</div><span class="tile-tag">Arcade</span></div>
               <div class="tile-title">Torre en Equilibrio</div>
-              <p class="tile-desc">Apila bloques exactos y logra combos perfectos.</p>
+              <p class="tile-desc">Apila bloques exactos y logra combos.</p>
             </div>
             <div class="tile-actions">
               <a class="tile-btn tile-btn-main" href="torre/?mode=pair">🤝 Pareja (×3)</a>
@@ -293,95 +354,76 @@
             </div>
           </article>
         </div>
+      </section>
 
-        <div class="section-title" style="margin-top:16px;">
-          <span>👤 Juegos Solitarios (×1)</span>
+      <!-- Juegos solitarios -->
+      <section class="panel">
+        <div class="section-title">
+          <span>👤 Solitarios (×1)</span>
           <span class="badge badge-amber">2 juegos</span>
         </div>
-
         <div class="games-grid">
           <article class="game-tile" style="--tile-accent: linear-gradient(90deg, #a855f7, #ec4899);">
             <div>
-              <div class="tile-top">
-                <div class="tile-icon">🧠</div>
-                <span class="tile-tag">Didáctico</span>
-              </div>
+              <div class="tile-top"><div class="tile-icon">🧠</div><span class="tile-tag">Didáctico</span></div>
               <div class="tile-title">Aventura de Trivia</div>
-              <p class="tile-desc">Colombia, ciencia, cine y lógica con rachas de fuego.</p>
+              <p class="tile-desc">Colombia, ciencia, cine y lógica.</p>
             </div>
             <div class="tile-actions">
-              <a class="tile-btn tile-btn-sub" href="trivia/?mode=solo">👤 Solitario (×1)</a>
+              <a class="tile-btn tile-btn-sub" href="trivia/?mode=solo">👤 Jugar (×1)</a>
             </div>
           </article>
 
           <article class="game-tile" style="--tile-accent: linear-gradient(90deg, #0ea5e9, #4ade80);">
             <div>
-              <div class="tile-top">
-                <div class="tile-icon">⚡</div>
-                <span class="tile-tag">Neón</span>
-              </div>
+              <div class="tile-top"><div class="tile-icon">⚡</div><span class="tile-tag">Neón</span></div>
               <div class="tile-title">Laberinto de Energía</div>
-              <p class="tile-desc">Gira los circuitos luminosos y conecta la corriente.</p>
+              <p class="tile-desc">Gira los circuitos y conecta la corriente.</p>
             </div>
             <div class="tile-actions">
-              <a class="tile-btn tile-btn-sub" href="neon/?mode=solo">👤 Solitario (×1)</a>
+              <a class="tile-btn tile-btn-sub" href="neon/?mode=solo">👤 Jugar (×1)</a>
             </div>
           </article>
         </div>
+      </section>
+    </div>
 
-        <a class="tiktok-card" href="https://www.tiktok.com/@rinconparados" target="_blank" rel="noopener noreferrer">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <div class="tile-icon" style="border-color:rgba(255,255,255,0.2);">🎵</div>
-            <div>
-              <strong style="font-size:0.9rem;">Síguenos en TikTok</strong>
-              <div style="font-size:0.74rem;color:var(--muted,#94a3b8);">@rinconparados</div>
-            </div>
+    <!-- ==================== PESTAÑA 2: SOCIAL (CHATS + AMIGOS) ==================== -->
+    <div id="tab-social" class="tab-view">
+      <section class="panel">
+        <div class="sub-tabs">
+          <button class="sub-tab active" id="subChatsBtn" onclick="switchSocialSub('chats')">💬 Chats</button>
+          <button class="sub-tab" id="subFriendsBtn" onclick="switchSocialSub('friends')">👥 Amigos (<span id="friendsCountTab">0</span>)</button>
+        </div>
+
+        <!-- Sub-vista Chats -->
+        <div id="subChatsView">
+          <div id="chatsList">
+            <div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">Inicia sesión para ver tus chats.</div>
           </div>
-          <span style="font-size:0.8rem;font-weight:700;color:#fff;">Ver →</span>
-        </a>
-      </section>
+        </div>
 
-      <section class="panel" id="activeMatchesPanel" style="display:none;">
-        <div class="section-title">
-          <span>⏳ Partidas en curso</span>
-          <span class="badge badge-amber" id="activeMatchesCount">0</span>
-        </div>
-        <p style="font-size:0.73rem;color:var(--muted,#94a3b8);margin-bottom:8px;">
-          Tu progreso con cada amigo se guarda hasta <strong>15 minutos</strong> desde la última jugada.
-        </p>
-        <div id="activeMatchesList"></div>
-      </section>
-    </div>
-
-    <!-- AMIGOS -->
-    <div id="tab-friends" class="tab-view">
-      <section class="panel">
-        <div class="section-title"><span>👥 Agregar amigos</span></div>
-        <p style="font-size:0.76rem;color:var(--muted,#94a3b8);margin-bottom:8px;">
-          Busca a tu pareja o amigo por su <strong>@usuario</strong> o envíale tu enlace directo por WhatsApp:
-        </p>
-        <div class="input-row">
-          <input type="text" id="friendInput" placeholder="Buscar por @usuario (ej: angel_27)" />
-          <button class="btn btn-primary" style="padding:8px 12px;font-size:0.78rem;" onclick="sendFriendRequest()">+ Agregar</button>
-        </div>
-        <div style="display:flex;gap:8px;margin-top:10px;">
-          <button class="btn btn-ghost" style="flex:1;font-size:0.76rem;padding:8px;" onclick="copyInviteLink()">🔗 Copiar mi enlace</button>
-          <a class="btn btn-green" id="waShareLink" href="#" target="_blank" style="flex:1;font-size:0.76rem;padding:8px;text-align:center;">📲 Enviar por WhatsApp</a>
-        </div>
-      </section>
-
-      <section class="panel">
-        <div class="section-title">
-          <span>Mis amigos</span>
-          <span class="badge badge-green" id="friendsCountBadge">0</span>
-        </div>
-        <div id="friendsList">
-          <div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">Inicia sesión para ver tus amigos.</div>
+        <!-- Sub-vista Amigos -->
+        <div id="subFriendsView" style="display:none;">
+          <p style="font-size:0.75rem;color:var(--muted,#94a3b8);margin:0 0 6px;">
+            Agrega por <strong>@usuario</strong> o comparte tu enlace:
+          </p>
+          <div class="input-row">
+            <input type="text" id="friendInput" placeholder="Buscar por @usuario (ej: angel_27)" />
+            <button class="btn btn-primary" style="padding:8px 12px;font-size:0.78rem;" onclick="sendFriendRequest()">+ Agregar</button>
+          </div>
+          <div style="display:flex;gap:8px;margin:10px 0 14px;">
+            <button class="btn btn-ghost" style="flex:1;font-size:0.75rem;padding:8px;" onclick="copyInviteLink()">🔗 Copiar enlace</button>
+            <a class="btn btn-green" id="waShareLink" href="#" target="_blank" style="flex:1;font-size:0.75rem;padding:8px;text-align:center;">📲 WhatsApp</a>
+          </div>
+          <div id="friendsList">
+            <div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">Inicia sesión para ver tus amigos.</div>
+          </div>
         </div>
       </section>
     </div>
 
-    <!-- RANKING & HISTORIAL -->
+    <!-- ==================== PESTAÑA 3: RANKING & HISTORIAL ==================== -->
     <div id="tab-ranking" class="tab-view">
       <section class="panel">
         <div class="sub-tabs">
@@ -405,7 +447,7 @@
 
         <div id="subHistoryView" style="display:none;">
           <p style="font-size:0.76rem;color:var(--muted,#94a3b8);margin-bottom:8px;">
-            Tus últimas partidas registradas en <strong>Rincón Para Dos</strong>:
+            Tus últimas partidas registradas:
           </p>
           <div id="historyList">
             <div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">Inicia sesión para ver tu historial.</div>
@@ -414,20 +456,23 @@
       </section>
     </div>
 
-    <!-- PERFIL -->
+    <!-- ==================== PESTAÑA 4: PERFIL ==================== -->
     <div id="tab-profile" class="tab-view">
       <section class="panel" id="profileLoggedIn" style="display:none;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
             <strong id="uName" style="font-size:1.05rem;">Usuario</strong>
             <div style="font-size:0.8rem;color:var(--accent-soft,#fda4af);" id="uHandle">@usuario</div>
+            <div id="guestBadgeWrap" style="margin-top:4px;display:none;">
+              <span class="badge badge-amber">Cuenta de Invitado</span>
+            </div>
           </div>
           <button class="btn btn-ghost" style="padding:6px 10px;font-size:0.74rem;" onclick="toggleEditName()">✏️ Nombre</button>
         </div>
 
         <div id="editNameBox" class="edit-name-box" style="display:none;">
           <div style="font-size:0.76rem;color:var(--muted,#94a3b8);">
-            Cambia tu nombre visible de jugador. Tu <strong>@usuario</strong> no cambiará.
+            Cambia tu nombre visible. Tu <strong>@usuario</strong> no cambiará.
           </div>
           <div class="input-row">
             <input type="text" id="editNameInput" placeholder="Nuevo nombre de jugador" maxlength="24" />
@@ -437,27 +482,14 @@
         </div>
 
         <div class="stats-grid">
-          <div class="stat-box">
-            <div class="stat-val" id="stPoints">0 pts</div>
-            <div class="stat-lbl">Histórico</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-val" id="stGames">0</div>
-            <div class="stat-lbl">Partidas</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-val" id="stFriends">0</div>
-            <div class="stat-lbl">Amigos</div>
-          </div>
+          <div class="stat-box"><div class="stat-val" id="stPoints">0 pts</div><div class="stat-lbl">Histórico</div></div>
+          <div class="stat-box"><div class="stat-val" id="stGames">0</div><div class="stat-lbl">Partidas</div></div>
+          <div class="stat-box"><div class="stat-val" id="stFriends">0</div><div class="stat-lbl">Amigos</div></div>
         </div>
 
-        <a class="tiktok-card" href="https://www.tiktok.com/@rinconparados" target="_blank" rel="noopener noreferrer" style="margin-bottom:10px;">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <span style="font-size:1.25rem;">🎵</span>
-            <strong style="font-size:0.85rem;">TikTok @rinconparados</strong>
-          </div>
-          <span style="font-size:0.78rem;color:var(--muted,#94a3b8);">Abrir →</span>
-        </a>
+        <button class="btn btn-primary" id="linkGoogleBtn" style="width:100%;margin-bottom:8px;display:none;" onclick="linkGuestWithGoogle()">
+          🔗 Vincular con Google (no perder puntos)
+        </button>
 
         <button class="btn btn-ghost" style="width:100%;" onclick="logoutUser()">Cerrar sesión</button>
       </section>
@@ -466,7 +498,10 @@
         <p style="font-size:0.84rem;color:var(--muted,#94a3b8);margin-bottom:10px;">
           Aún no has iniciado sesión.
         </p>
-        <button class="btn btn-primary" style="width:100%;" onclick="loginGoogle()">🔑 Iniciar sesión con Google</button>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button class="btn btn-primary" style="width:100%;" onclick="loginGoogle()">🔑 Entrar con Google</button>
+          <button class="btn btn-ghost" style="width:100%;" onclick="switchTab('home');openGuestBox();">⚡ Entrar como Invitado</button>
+        </div>
       </section>
     </div>
   </div>
@@ -493,37 +528,33 @@
       </div>
       <div class="picker-grid">
         <button class="picker-btn" onclick="confirmInviteGame('conquista', 'Conquista el Territorio')" style="grid-column:1 / -1;border-color:rgba(56,189,248,0.4);">
-          <span class="ico">⚔️</span>
-          Conquista el Territorio (Versus 1v1)
+          <span class="ico">⚔️</span>Conquista el Territorio (Versus 1v1)
         </button>
         <button class="picker-btn" onclick="confirmInviteGame('puente', 'El Puente')">
-          <span class="ico">🌉</span>
-          El Puente
+          <span class="ico">🌉</span>El Puente
         </button>
         <button class="picker-btn" onclick="confirmInviteGame('torre', 'Torre en Equilibrio')">
-          <span class="ico">🏗️</span>
-          Torre en Equilibrio
+          <span class="ico">🏗️</span>Torre en Equilibrio
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Chat -->
+  <!-- Chat inteligente -->
   <div class="notif-backdrop" id="chatBackdrop" onclick="if(event.target===this) closeChat()">
     <div class="chat-drawer">
-      <div class="section-title" style="margin-bottom:4px;">
-        <span id="chatHeaderTitle">💬 Chat</span>
-        <button class="btn-mini btn-reject" onclick="closeChat()">Cerrar</button>
+      <div class="chat-head">
+        <div style="min-width:0;">
+          <strong id="chatHeaderTitle" style="font-size:0.9rem;">💬 Chat</strong>
+          <div id="chatHeaderSub" style="font-size:0.68rem;color:var(--muted,#94a3b8);"></div>
+        </div>
+        <div style="display:flex;gap:5px;flex-shrink:0;">
+          <button class="btn-mini btn-play-friend" id="chatChallengeBtn">⚔️ Retar</button>
+          <button class="btn-mini btn-reject" onclick="closeChat()">✕</button>
+        </div>
       </div>
-      <div class="chat-messages" id="chatMessages">
-        <div style="text-align:center;color:var(--muted,#94a3b8);font-size:0.78rem;margin-top:20px;">Cargando conversación...</div>
-      </div>
-      <div class="quick-chips">
-        <button class="chip-btn" onclick="sendQuickChat('🔥 ¡Revancha!')">🔥 ¡Revancha!</button>
-        <button class="chip-btn" onclick="sendQuickChat('🤝 ¿Jugamos?')">🤝 ¿Jugamos?</button>
-        <button class="chip-btn" onclick="sendQuickChat('😂 Buena partida')">😂 Buena partida</button>
-        <button class="chip-btn" onclick="sendQuickChat('⚡ Voy ganando')">⚡ Voy ganando</button>
-      </div>
+      <div class="chat-messages" id="chatMessages"></div>
+      <div class="quick-chips" id="chatQuickChips"></div>
       <div class="input-row" style="margin-top:2px;">
         <input type="text" id="chatInput" placeholder="Escribe un mensaje..." maxlength="240" onkeydown="if(event.key==='Enter') sendChatMessage()" />
         <button class="btn btn-primary" style="padding:8px 14px;font-size:0.78rem;" onclick="sendChatMessage()">Enviar</button>
@@ -531,9 +562,10 @@
     </div>
   </div>
 
+  <!-- Menú inferior (4 íconos limpios) -->
   <nav class="bottom-nav">
     <button class="nav-btn active" id="nav-home" onclick="switchTab('home')"><span class="ico">🏠</span>Inicio</button>
-    <button class="nav-btn" id="nav-friends" onclick="switchTab('friends')"><span class="ico">👥</span>Amigos</button>
+    <button class="nav-btn" id="nav-social" onclick="switchTab('social')"><span class="ico">💬</span>Social</button>
     <button class="nav-btn" id="nav-ranking" onclick="switchTab('ranking')"><span class="ico">🏆</span>Ranking</button>
     <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')"><span class="ico">👤</span>Perfil</button>
   </nav>
@@ -575,15 +607,7 @@
       trivia: 'Aventura de Trivia',
       neon: 'Laberinto de Energía'
     };
-
-    const GAME_ICONS = {
-      conquista: '⚔️',
-      puente: '🌉',
-      torre: '🏗️',
-      trivia: '🧠',
-      neon: '⚡'
-    };
-
+    const GAME_ICONS = { conquista: '⚔️', puente: '🌉', torre: '🏗️', trivia: '🧠', neon: '⚡' };
     const PAIR_GAMES = new Set(['conquista', 'puente', 'torre']);
 
     (function captureAddParam() {
@@ -609,7 +633,15 @@
       document.getElementById(`tab-${tab}`).classList.add('active');
       document.getElementById(`nav-${tab}`).classList.add('active');
       if (tab === 'ranking') loadMatchHistory();
-      if (tab === 'friends' && friendListCache.length) renderFriendsList();
+      if (tab === 'social') renderSocialViews();
+    }
+
+    function switchSocialSub(sub) {
+      const isChats = sub === 'chats';
+      document.getElementById('subChatsBtn').classList.toggle('active', isChats);
+      document.getElementById('subFriendsBtn').classList.toggle('active', !isChats);
+      document.getElementById('subChatsView').style.display = isChats ? 'block' : 'none';
+      document.getElementById('subFriendsView').style.display = isChats ? 'none' : 'block';
     }
 
     function switchRankSub(sub) {
@@ -623,14 +655,110 @@
 
     function toggleNotifications() { document.getElementById('notifBackdrop').classList.toggle('open'); }
 
+    function openGuestBox() {
+      const box = document.getElementById('guestBox');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    }
+
+    async function loginGoogle() {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      try {
+        await RPD.auth.signInWithPopup(provider);
+      } catch (e) {
+        if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') {
+          await RPD.auth.signInWithRedirect(provider);
+        } else { RPD.toast(`Error: ${e.code || e.message}`); }
+      }
+    }
+    RPD.auth.getRedirectResult().catch(e => { if (e) RPD.toast(`Error: ${e.code || e.message}`); });
+
+    async function loginAsGuest() {
+      const nameInput = document.getElementById('guestNameInput');
+      const handleInput = document.getElementById('guestHandleInput');
+      const msg = document.getElementById('guestMsg');
+      const btn = document.getElementById('guestStartBtn');
+
+      const displayName = nameInput.value.trim();
+      const raw = handleInput.value.trim().replace(/^@/, '').toLowerCase();
+
+      if (displayName.length < 2) {
+        msg.style.color = '#f87171';
+        msg.textContent = 'Escribe tu nombre (mínimo 2 letras).';
+        return;
+      }
+      if (!/^[a-z0-9_]{3,20}$/.test(raw)) {
+        msg.style.color = '#f87171';
+        msg.textContent = 'Usa de 3 a 20 caracteres en tu @usuario (letras, números o _).';
+        return;
+      }
+
+      btn.disabled = true;
+      msg.style.color = '#fbbf24';
+      msg.textContent = 'Creando tu cuenta de invitado...';
+
+      try {
+        const uDoc = await RPD.db.collection('usernames').doc(raw).get();
+        if (uDoc.exists) {
+          msg.style.color = '#f87171';
+          msg.textContent = `❌ @${raw} ya está ocupado. Prueba con otro.`;
+          btn.disabled = false;
+          return;
+        }
+
+        const cred = await RPD.auth.signInAnonymously();
+        const uid = cred.user.uid;
+        const batch = RPD.db.batch();
+        batch.set(RPD.db.collection('usernames').doc(raw), {
+          uid, username: raw, displayName, isGuest: true,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        batch.set(RPD.db.collection('profiles').doc(uid), {
+          uid, username: raw, displayName, isGuest: true,
+          stats: { soloPoints: 0, pairPoints: 0, gamesPlayed: 0 },
+          friends: [],
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        await batch.commit();
+
+        RPD.profile = { uid, username: raw, displayName, isGuest: true, stats: {}, friends: [] };
+        RPD.toast(`¡Bienvenido @${raw}!`);
+        listenSocial(uid);
+        listenGameInvites(uid);
+        listenActiveMatches(uid);
+        startPresence(uid);
+        renderUserUI();
+        checkAutoAddParam();
+      } catch (e) {
+        console.error('Error invitado:', e);
+        msg.style.color = '#f87171';
+        msg.textContent = e.code === 'auth/admin-restricted-operation'
+          ? 'Activa "Anonymous" en Firebase Authentication.'
+          : `Error: ${e.code || e.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function linkGuestWithGoogle() {
+      if (!RPD.currentUser) return;
+      const provider = new firebase.auth.GoogleAuthProvider();
+      try {
+        await RPD.currentUser.linkWithPopup(provider);
+        await RPD.db.collection('profiles').doc(RPD.currentUser.uid).update({ isGuest: false });
+        if (RPD.profile) RPD.profile.isGuest = false;
+        RPD.toast('✅ ¡Cuenta vinculada con Google!');
+        renderUserUI();
+      } catch (e) {
+        RPD.toast(`Error al vincular: ${e.code || e.message}`);
+      }
+    }
+
     function openGamePicker(toUid, toName, toUsername) {
       selectedFriendForInvite = { toUid, toName, toUsername };
       document.getElementById('pickerTitle').textContent = `🎮 Invitar a @${toUsername} (×3)`;
       document.getElementById('gamePickerBackdrop').classList.add('open');
     }
-
     function closeGamePicker() { document.getElementById('gamePickerBackdrop').classList.remove('open'); }
-
     async function confirmInviteGame(game, gameName) {
       if (!selectedFriendForInvite) return;
       const { toUid, toName, toUsername } = selectedFriendForInvite;
@@ -638,13 +766,41 @@
       await inviteFriendToGame(toUid, toName, toUsername, game, gameName);
     }
 
+    /* ==================== CHAT INTELIGENTE ==================== */
+    function renderQuickChips(hasPlayed) {
+      const wrap = document.getElementById('chatQuickChips');
+      if (hasPlayed) {
+        wrap.innerHTML = `
+          <button class="chip-btn" onclick="sendQuickChat('🔥 ¡Revancha!')">🔥 ¡Revancha!</button>
+          <button class="chip-btn" onclick="sendQuickChat('😂 Buena partida')">😂 Buena partida</button>
+          <button class="chip-btn" onclick="sendQuickChat('🤝 ¿Otra?')">🤝 ¿Otra?</button>
+          <button class="chip-btn" onclick="sendQuickChat('⚡ Voy ganando')">⚡ Voy ganando</button>
+        `;
+      } else {
+        wrap.innerHTML = `
+          <button class="chip-btn" onclick="sendQuickChat('👋 ¡Hola!')">👋 ¡Hola!</button>
+          <button class="chip-btn" onclick="sendQuickChat('🤝 ¿Jugamos una?')">🤝 ¿Jugamos una?</button>
+          <button class="chip-btn" onclick="openGamePicker('${activeChatFriend.uid}', '${activeChatFriend.displayName.replace(/'/g, "\\'")}', '${activeChatFriend.username}')">⚔️ Retar ahora</button>
+        `;
+      }
+    }
+
+    function formatTime(ts) {
+      if (!ts || !ts.toDate) return '';
+      return ts.toDate().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
+    }
+
     function openChat(uid, displayName, username) {
       if (!RPD.currentUser || !RPD.profile) return RPD.toast('Inicia sesión primero.');
       activeChatFriend = { uid, displayName, username };
-      document.getElementById('chatHeaderTitle').textContent = `💬 ${displayName} (@${username})`;
+      document.getElementById('chatHeaderTitle').textContent = displayName;
+      document.getElementById('chatHeaderSub').textContent = `@${username}`;
+      document.getElementById('chatChallengeBtn').onclick = () => openGamePicker(uid, displayName, username);
       document.getElementById('chatBackdrop').classList.add('open');
+
       const wrap = document.getElementById('chatMessages');
       wrap.innerHTML = `<div style="text-align:center;color:var(--muted,#94a3b8);font-size:0.78rem;margin-top:20px;">Cargando conversación...</div>`;
+      renderQuickChips(false);
 
       const chatId = RPD.pairId(RPD.currentUser.uid, uid);
       if (unsubChat) unsubChat();
@@ -653,22 +809,39 @@
         .limit(60)
         .onSnapshot(snap => {
           if (snap.empty) {
-            wrap.innerHTML = `<div style="text-align:center;color:var(--muted,#94a3b8);font-size:0.78rem;margin-top:20px;">Aún no hay mensajes. ¡Saluda o reta a @${username}!</div>`;
+            renderQuickChips(false);
+            wrap.innerHTML = `
+              <div style="text-align:center;margin:auto 12px;color:var(--muted,#94a3b8);font-size:0.8rem;">
+                <div style="font-size:2rem;margin-bottom:6px;">👋</div>
+                <strong style="color:#fff;">¡Saluda a ${displayName}!</strong>
+                <p style="margin:6px 0 0;font-size:0.74rem;">Aún no han hablado ni jugado juntos. Envíale un mensaje o rétenlo en una partida ×3.</p>
+              </div>
+            `;
             return;
           }
+
+          const hasMatch = snap.docs.some(d => d.data().type === 'match_result');
+          renderQuickChips(hasMatch);
+
           wrap.innerHTML = snap.docs.map(doc => {
             const m = doc.data();
             if (m.type === 'match_result') {
               return `
                 <div class="chat-bubble match-card">
-                  <div style="font-weight:800;margin-bottom:4px;">${m.text || 'Resultado de partida'}</div>
+                  <div style="font-weight:800;margin-bottom:3px;">${m.text || 'Resultado de partida'}</div>
                   <div style="font-size:0.7rem;color:#cbd5e1;margin-bottom:6px;">${m.gameName || m.game}</div>
                   <a href="${m.game}/?friend=${uid}" class="btn-mini btn-play-friend" style="text-decoration:none;">🔥 Revancha</a>
                 </div>
               `;
             }
             const isMe = m.senderUid === RPD.currentUser.uid;
-            return `<div class="chat-bubble ${isMe ? 'me' : 'them'}">${(m.text || '').replace(/</g, '&lt;')}</div>`;
+            const timeStr = formatTime(m.createdAt);
+            return `
+              <div class="chat-bubble ${isMe ? 'me' : 'them'}">
+                <div>${(m.text || '').replace(/</g, '&lt;')}</div>
+                ${timeStr ? `<div class="chat-time">${timeStr}</div>` : ''}
+              </div>
+            `;
           }).join('');
           wrap.scrollTop = wrap.scrollHeight;
         }, () => {
@@ -699,7 +872,6 @@
         });
       } catch (e) { RPD.toast('No se pudo enviar el mensaje.'); }
     }
-
     function sendQuickChat(text) { sendChatMessage(text); }
 
     function formatPoints(n) { return Number(n || 0).toLocaleString('es-CO'); }
@@ -709,20 +881,6 @@
       if (num >= 100000) return (num / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
       return num.toLocaleString('es-CO');
     }
-
-    async function loginGoogle() {
-      const provider = new firebase.auth.GoogleAuthProvider();
-      try {
-        await RPD.auth.signInWithPopup(provider);
-      } catch (e) {
-        if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') {
-          await RPD.auth.signInWithRedirect(provider);
-        } else {
-          RPD.toast(`Error: ${e.code || e.message}`);
-        }
-      }
-    }
-    RPD.auth.getRedirectResult().catch(e => { if (e) RPD.toast(`Error: ${e.code || e.message}`); });
 
     async function logoutUser() {
       if (unsubSocial) unsubSocial();
@@ -773,9 +931,9 @@
         const pRef = RPD.db.collection('profiles').doc(RPD.currentUser.uid);
         const batch = RPD.db.batch();
         batch.set(uRef, { uid: RPD.currentUser.uid, username: raw, displayName, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
-        batch.set(pRef, { uid: RPD.currentUser.uid, username: raw, displayName, email: RPD.currentUser.email || '', updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+        batch.set(pRef, { uid: RPD.currentUser.uid, username: raw, displayName, email: RPD.currentUser.email || '', isGuest: false, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
         await batch.commit();
-        RPD.profile = { ...(RPD.profile || {}), uid: RPD.currentUser.uid, username: raw, displayName, stats: (RPD.profile && RPD.profile.stats) || {}, friends: (RPD.profile && RPD.profile.friends) || [] };
+        RPD.profile = { ...(RPD.profile || {}), uid: RPD.currentUser.uid, username: raw, displayName, isGuest: false, stats: (RPD.profile && RPD.profile.stats) || {}, friends: (RPD.profile && RPD.profile.friends) || [] };
         RPD.toast(`¡Bienvenido @${raw}!`);
         listenSocial(RPD.currentUser.uid);
         listenGameInvites(RPD.currentUser.uid);
@@ -840,11 +998,10 @@
       const base = `${window.location.origin}${window.location.pathname}`;
       return RPD.profile && RPD.profile.username ? `${base}?add=${RPD.profile.username}` : base;
     }
-
     function copyInviteLink() {
       if (!RPD.profile || !RPD.profile.username) return RPD.toast('Inicia sesión primero.');
       navigator.clipboard?.writeText(getMyInviteUrl());
-      RPD.toast('🔗 Enlace copiado. ¡Mándaselo a tu pareja!');
+      RPD.toast('🔗 Enlace copiado.');
     }
 
     async function sendFriendRequest(forcedUsername = '', fromLink = false) {
@@ -866,7 +1023,7 @@
           if (st === 'accepted') return showFloatNotif(`Ya eres amigo de ${target.displayName || raw} (@${raw})`);
           if (st === 'pending' && fromLink) {
             await reqRef.update({ status: 'accepted', acceptedAt: firebase.firestore.FieldValue.serverTimestamp() });
-            return showFloatNotif(`🤝 ¡Agregaste a tu amigo ${target.displayName || raw} (@${raw})!`);
+            return showFloatNotif(`🤝 ¡Agregaste a ${target.displayName || raw} (@${raw})!`);
           }
           if (st === 'pending') return RPD.toast(`Ya hay una solicitud pendiente con @${raw}.`);
         }
@@ -877,7 +1034,7 @@
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
         if (input) input.value = '';
-        if (fromLink) showFloatNotif(`🤝 ¡Agregaste a tu amigo ${target.displayName || raw} (@${raw})!`);
+        if (fromLink) showFloatNotif(`🤝 ¡Agregaste a ${target.displayName || raw} (@${raw})!`);
         else RPD.toast(`📩 Solicitud enviada a @${raw}`);
       } catch (e) { showFloatNotif(`Error de Firebase: ${e.code || e.message}`); }
     }
@@ -888,7 +1045,6 @@
         showFloatNotif('✅ ¡Ahora son amigos!');
       } catch (e) { RPD.toast('Error al aceptar solicitud.'); }
     }
-
     async function rejectRequest(reqId) {
       try { await RPD.db.collection('friend_requests').doc(reqId).delete(); RPD.toast('Solicitud eliminada.'); }
       catch (e) { RPD.toast('Error al rechazar.'); }
@@ -916,8 +1072,71 @@
           RPD.db.collection('profiles').doc(uid).set({ friends: friendListCache }, { merge: true }).catch(() => {});
           if (RPD.profile) RPD.profile.friends = friendListCache;
           renderNotifications();
-          renderFriendsList();
+          renderSocialViews();
         }, err => showFloatNotif(`Permiso Firestore: ${err.code || err.message}`));
+    }
+
+    async function renderSocialViews() {
+      const fWrap = document.getElementById('friendsList');
+      const cWrap = document.getElementById('chatsList');
+      document.getElementById('friendsCountTab').textContent = friendListCache.length;
+      document.getElementById('stFriends').textContent = friendListCache.length;
+
+      if (!RPD.currentUser) {
+        const msg = `<div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">Inicia sesión para ver tus chats y amigos.</div>`;
+        fWrap.innerHTML = msg;
+        cWrap.innerHTML = msg;
+        return;
+      }
+      if (!friendListCache.length) {
+        const msg = `<div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">Aún no tienes amigos. ¡Agrega a alguien por @usuario!</div>`;
+        fWrap.innerHTML = msg;
+        cWrap.innerHTML = msg;
+        return;
+      }
+
+      const enriched = await Promise.all(friendListCache.map(async f => {
+        let online = false;
+        let statusTxt = 'Desconectado';
+        try {
+          const pSnap = await RPD.db.collection('profiles').doc(f.uid).get();
+          if (pSnap.exists && pSnap.data().lastSeen) {
+            const diffMin = (Date.now() - pSnap.data().lastSeen.toDate().getTime()) / 60000;
+            if (diffMin < 3) { online = true; statusTxt = 'En línea'; }
+            else if (diffMin < 60) statusTxt = `Hace ${Math.round(diffMin)} min`;
+            else statusTxt = `Hace ${Math.round(diffMin / 60)} h`;
+          }
+        } catch (e) {}
+        return { ...f, online, statusTxt };
+      }));
+
+      cWrap.innerHTML = enriched.map(f => `
+        <div class="list-item chat-list-item" onclick="openChat('${f.uid}', '${f.displayName.replace(/'/g, "\\'")}', '${f.username}')">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            <div class="avatar-circle">${(f.displayName || 'A').charAt(0).toUpperCase()}</div>
+            <div style="min-width:0;">
+              <strong>${f.displayName}</strong> <span style="color:var(--muted,#94a3b8);font-size:0.72rem;">@${f.username}</span>
+              <div style="font-size:0.7rem;color:var(--muted,#94a3b8);margin-top:2px;">
+                <span class="status-dot ${f.online ? 'online' : ''}"></span>${f.statusTxt} • Toca para chatear
+              </div>
+            </div>
+          </div>
+          <span style="color:#38bdf8;font-size:1.1rem;">💬</span>
+        </div>
+      `).join('');
+
+      fWrap.innerHTML = enriched.map(f => `
+        <div class="list-item">
+          <div>
+            <strong>${f.displayName}</strong> <span style="color:var(--muted,#94a3b8);font-size:0.74rem;">@${f.username}</span>
+            <div style="font-size:0.7rem;color:var(--muted,#94a3b8);margin-top:2px;"><span class="status-dot ${f.online ? 'online' : ''}"></span>${f.statusTxt}</div>
+          </div>
+          <div style="display:flex;gap:5px;">
+            <button class="btn-mini btn-chat-friend" onclick="openChat('${f.uid}', '${f.displayName.replace(/'/g, "\\'")}', '${f.username}')">💬</button>
+            <button class="btn-mini btn-play-friend" onclick="openGamePicker('${f.uid}', '${f.displayName.replace(/'/g, "\\'")}', '${f.username}')">🎮 ×3</button>
+          </div>
+        </div>
+      `).join('');
     }
 
     function listenActiveMatches(uid) {
@@ -948,45 +1167,36 @@
         const remMin = RPD.getRemainingMinutes(m);
         const icon = GAME_ICONS[m.game] || '🎮';
         const gName = m.gameName || GAME_NAMES[m.game] || m.game;
-        const extra = m.label ? ` • ${m.label}` : '';
         const href = m.game === 'conquista' ? `conquista/?friend=${otherUid}` : `${m.game}/?mode=pair&friend=${otherUid}`;
         return `
           <div class="active-match-item">
             <div style="min-width:0;">
-              <strong style="font-size:0.86rem;">${icon} ${gName}</strong>
-              <div style="font-size:0.74rem;color:var(--muted,#94a3b8);margin-top:2px;">Con <strong>@${other.username}</strong>${extra}</div>
-              <div style="font-size:0.68rem;color:#fbbf24;margin-top:2px;">⏱️ Expira en ${remMin} min • ${formatPoints(m.score)} pts</div>
+              <strong style="font-size:0.84rem;">${icon} ${gName}</strong>
+              <div style="font-size:0.72rem;color:var(--muted,#94a3b8);">Con <strong>@${other.username}</strong> • ⏱️ ${remMin} min</div>
             </div>
             <div style="display:flex;gap:5px;flex-shrink:0;">
               <a class="btn-mini btn-accept" href="${href}">Continuar</a>
-              <button class="btn-mini btn-reject" title="Reiniciar / cerrar" onclick="removeActiveMatch('${m.game}', '${otherUid}')">🔄</button>
+              <button class="btn-mini btn-reject" onclick="removeActiveMatch('${m.game}', '${otherUid}')">🔄</button>
             </div>
           </div>
         `;
       }).join('');
     }
-
     async function removeActiveMatch(game, friendUid) {
       await RPD.clearMatchState(game, friendUid);
-      RPD.toast('Partida cerrada. La próxima empezará de cero.');
+      RPD.toast('Partida cerrada.');
     }
 
-    // Invitación con createdAtMs para ordenamiento inmediato y confiable
     async function inviteFriendToGame(toUid, toName, toUsername, game, gameName) {
       if (!RPD.currentUser || !RPD.profile) return;
       const finalName = gameName || GAME_NAMES[game] || 'Conquista el Territorio';
       try {
         await RPD.db.collection('game_invites').add({
-          fromUid: RPD.currentUser.uid,
-          fromUsername: RPD.profile.username,
-          fromName: RPD.profile.displayName || RPD.profile.username,
-          toUid, toUsername, toName,
-          game, gameName: finalName,
-          status: 'pending',
-          createdAtMs: Date.now(),
-          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          fromUid: RPD.currentUser.uid, fromUsername: RPD.profile.username, fromName: RPD.profile.displayName || RPD.profile.username,
+          toUid, toUsername, toName, game, gameName: finalName, status: 'pending',
+          createdAtMs: Date.now(), createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
-      } catch (e) { console.error('Error enviando invitación:', e); }
+      } catch (e) {}
       window.location.href = game === 'conquista' ? `conquista/?friend=${toUid}` : `${game}/?mode=pair&friend=${toUid}`;
     }
 
@@ -1001,46 +1211,32 @@
             .filter(i => {
               if (i.status !== 'pending') return false;
               const ts = i.createdAtMs || (i.createdAt?.toMillis ? i.createdAt.toMillis() : now);
-              return (now - ts) < 10 * 60 * 1000; // últimos 10 minutos
+              return (now - ts) < 10 * 60 * 1000;
             })
-            .sort((a, b) => {
-              const ta = a.createdAtMs || (a.createdAt?.toMillis ? a.createdAt.toMillis() : 0);
-              const tb = b.createdAtMs || (b.createdAt?.toMillis ? b.createdAt.toMillis() : 0);
-              return tb - ta;
-            });
-
+            .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
           renderNotifications();
           if (gameInvitesCache.length > 0 && gameInvitesCache[0].id !== activePopupInviteId) {
             showInvitePopup(gameInvitesCache[0]);
           }
-        }, err => console.error('Error escuchando invitaciones:', err));
+        });
     }
 
     function showInvitePopup(inv) {
       activePopupInviteId = inv.id;
       const box = document.getElementById('invitePopup');
-      const txt = document.getElementById('invitePopupText');
-      const joinBtn = document.getElementById('inviteJoinBtn');
       const targetGame = inv.game || 'conquista';
       const targetGameName = inv.gameName || GAME_NAMES[targetGame] || 'Conquista el Territorio';
-      txt.innerHTML = `🎮 <strong>${inv.fromName}</strong> (@${inv.fromUsername}) te invita a jugar <strong>${targetGameName}</strong> y ganar puntos ×3`;
-      joinBtn.onclick = () => acceptGameInvite(inv.id, targetGame, inv.fromUid);
+      document.getElementById('invitePopupText').innerHTML = `🎮 <strong>${inv.fromName}</strong> (@${inv.fromUsername}) te invita a jugar <strong>${targetGameName}</strong> (×3)`;
+      document.getElementById('inviteJoinBtn').onclick = () => acceptGameInvite(inv.id, targetGame, inv.fromUid);
       box.classList.add('show');
     }
-
     function dismissInvitePopup() { document.getElementById('invitePopup').classList.remove('show'); }
 
     async function acceptGameInvite(invId, game, fromUid) {
-      try {
-        await RPD.db.collection('game_invites').doc(invId).update({
-          status: 'accepted',
-          acceptedAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
-      } catch (e) {}
+      try { await RPD.db.collection('game_invites').doc(invId).update({ status: 'accepted', acceptedAt: firebase.firestore.FieldValue.serverTimestamp() }); } catch (e) {}
       dismissInvitePopup();
       window.location.href = game === 'conquista' ? `conquista/?friend=${fromUid}` : `${game}/?mode=pair&friend=${fromUid}`;
     }
-
     async function rejectGameInvite(invId) {
       try { await RPD.db.collection('game_invites').doc(invId).delete(); } catch (e) {}
     }
@@ -1081,48 +1277,6 @@
       list.innerHTML = invHtml + reqHtml;
     }
 
-    async function renderFriendsList() {
-      const fWrap = document.getElementById('friendsList');
-      const countBadge = document.getElementById('friendsCountBadge');
-      const stFriends = document.getElementById('stFriends');
-      if (countBadge) countBadge.textContent = friendListCache.length;
-      if (stFriends) stFriends.textContent = friendListCache.length;
-      if (!RPD.currentUser) {
-        fWrap.innerHTML = `<div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">Inicia sesión para ver tus amigos.</div>`;
-        return;
-      }
-      if (!friendListCache.length) {
-        fWrap.innerHTML = `<div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">Aún no tienes amigos. ¡Comparte tu enlace!</div>`;
-        return;
-      }
-      const htmlItems = await Promise.all(friendListCache.map(async f => {
-        let online = false;
-        let statusTxt = 'Desconectado';
-        try {
-          const pSnap = await RPD.db.collection('profiles').doc(f.uid).get();
-          if (pSnap.exists && pSnap.data().lastSeen) {
-            const diffMin = (Date.now() - pSnap.data().lastSeen.toDate().getTime()) / 60000;
-            if (diffMin < 3) { online = true; statusTxt = 'En línea'; }
-            else if (diffMin < 60) statusTxt = `Hace ${Math.round(diffMin)} min`;
-            else statusTxt = `Hace ${Math.round(diffMin / 60)} h`;
-          }
-        } catch (e) {}
-        return `
-          <div class="list-item">
-            <div>
-              <strong>${f.displayName}</strong> <span style="color:var(--muted,#94a3b8);font-size:0.74rem;">@${f.username}</span>
-              <div style="font-size:0.7rem;color:var(--muted,#94a3b8);margin-top:2px;"><span class="status-dot ${online ? 'online' : ''}"></span>${statusTxt}</div>
-            </div>
-            <div style="display:flex;gap:5px;">
-              <button class="btn-mini btn-chat-friend" onclick="openChat('${f.uid}', '${f.displayName.replace(/'/g, "\\'")}', '${f.username}')">💬</button>
-              <button class="btn-mini btn-play-friend" onclick="openGamePicker('${f.uid}', '${f.displayName.replace(/'/g, "\\'")}', '${f.username}')">🎮 ×3</button>
-            </div>
-          </div>
-        `;
-      }));
-      fWrap.innerHTML = htmlItems.join('');
-    }
-
     async function loadMatchHistory() {
       const wrap = document.getElementById('historyList');
       if (!RPD.currentUser) {
@@ -1131,8 +1285,7 @@
       }
       wrap.innerHTML = `<div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">Cargando partidas...</div>`;
       try {
-        const uid = RPD.currentUser.uid;
-        const snap = await RPD.db.collection('match_logs').where('uid1', '==', uid).limit(15).get();
+        const snap = await RPD.db.collection('match_logs').where('uid1', '==', RPD.currentUser.uid).limit(15).get();
         if (snap.empty) {
           wrap.innerHTML = `<div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">Aún no hay partidas registradas.</div>`;
           return;
@@ -1192,8 +1345,13 @@
       document.getElementById('uHandle').textContent = '@' + p.username;
       document.getElementById('stPoints').textContent = `${formatCompact(pts)} pts`;
       document.getElementById('stGames').textContent = stats.gamesPlayed || 0;
-      waLink.href = `https://wa.me/?text=${encodeURIComponent(`¡Agrégate a mí en Rincón Para Dos para jugar en juegos en pareja y ganar puntos por tres! ${getMyInviteUrl()}`)}`;
-      renderFriendsList();
+
+      const isGuest = Boolean(p.isGuest || RPD.currentUser.isAnonymous);
+      document.getElementById('guestBadgeWrap').style.display = isGuest ? 'block' : 'none';
+      document.getElementById('linkGoogleBtn').style.display = isGuest ? 'block' : 'none';
+
+      waLink.href = `https://wa.me/?text=${encodeURIComponent(`¡Agrégate a mí en Rincón Para Dos! ${getMyInviteUrl()}`)}`;
+      renderSocialViews();
     }
 
     function checkAutoAddParam() {
