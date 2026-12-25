@@ -532,11 +532,45 @@
     }
 
     function startCountdown() {
+      const el = document.getElementById('countdownText');
+      const pad = n => String(Math.floor(n)).padStart(2, '0');
+
       const update = () => {
         if (typeof RPD.getNextResetCountdown === 'function') {
-          document.getElementById('countdownText').textContent = RPD.getNextResetCountdown();
+          const res = RPD.getNextResetCountdown();
+          if (typeof res === 'string') {
+            el.textContent = res;
+            return;
+          }
+          if (res && typeof res === 'object') {
+            if (res.text) {
+              el.textContent = res.text;
+              return;
+            }
+            if (res.days !== undefined) {
+              el.textContent = `${res.days}d ${pad(res.hours)}h ${pad(res.minutes ?? res.mins ?? 0)}m ${pad(res.seconds ?? res.secs ?? 0)}s`;
+              return;
+            }
+          }
         }
+        // Respaldo exacto en hora de Colombia (UTC-5, lunes 00:00)
+        const nowCol = new Date(Date.now() - 5 * 3600 * 1000);
+        const day = nowCol.getUTCDay(); // 0=dom, 1=lun
+        const daysToMon = day === 0 ? 1 : (8 - day);
+        const nextMon = new Date(Date.UTC(
+          nowCol.getUTCFullYear(),
+          nowCol.getUTCMonth(),
+          nowCol.getUTCDate() + daysToMon,
+          0, 0, 0
+        ));
+        const diff = Math.max(0, nextMon - nowCol);
+        const d = Math.floor(diff / 86400000);
+        const h = Math.floor((diff % 86400000) / 3600000);
+        const m = Math.floor((diff % 3600000) / 60000);
+        const s = Math.floor((diff % 60000) / 1000);
+        el.textContent = `${d}d ${pad(h)}h ${pad(m)}m ${pad(s)}s`;
       };
+
       update();
       setInterval(update, 1000);
     }
