@@ -6,7 +6,7 @@
   <title>Rincón Para Dos | Minijuegos en Pareja</title>
   <link rel="stylesheet" href="shared/theme.css" />
   <style>
-    .wrap { max-width: 540px; margin: 0 auto; padding: 16px 14px 48px; }
+    .wrap { max-width: 540px; margin: 0 auto; padding: 14px 14px 92px; }
     header {
       display: flex; align-items: center; justify-content: space-between;
       gap: 10px; margin-bottom: 14px;
@@ -23,6 +23,10 @@
       font-size: 0.9rem; font-weight: 800; margin-bottom: 8px;
       display: flex; align-items: center; justify-content: space-between;
     }
+
+    /* Pestañas / Vistas */
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
 
     /* Tarjetas de Juegos */
     .games-grid {
@@ -59,6 +63,35 @@
       flex: 1; background: var(--bg); border: 1px solid var(--border);
       color: var(--text); border-radius: 11px; padding: 9px 12px; font-size: 0.84rem;
     }
+
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px;
+    }
+    .stat-box {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 8px; text-align: center;
+    }
+    .stat-val { font-size: 1.05rem; font-weight: 800; color: var(--text); }
+    .stat-lbl { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+
+    /* Menú inferior fijo */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; align-items: center;
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      max-width: 540px; margin: 0 auto;
+    }
+    .nav-btn {
+      flex: 1; background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 0.68rem; font-weight: 700; cursor: pointer; padding: 4px 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .nav-btn .ico { font-size: 1.2rem; line-height: 1; }
+    .nav-btn.active { color: #38bdf8; }
   </style>
 </head>
 <body>
@@ -73,106 +106,156 @@
       </div>
     </header>
 
-    <!-- Acceso al Mapa -->
-    <a href="mapa/" class="map-banner">
-      <div>
-        <strong style="font-size:0.9rem;">🗺️ Mapa de Recuerdos</strong>
-        <div style="font-size:0.73rem;color:var(--muted);">Lugares especiales, metas y recuerdos juntos</div>
+    <!-- VISTA 1: JUEGOS -->
+    <div class="tab-view active" id="tab-juegos">
+      <a href="mapa/" class="map-banner">
+        <div>
+          <strong style="font-size:0.9rem;">🗺️ Mapa de Recuerdos</strong>
+          <div style="font-size:0.73rem;color:var(--muted);">Lugares especiales, metas y recuerdos juntos</div>
+        </div>
+        <span class="badge badge-blue">Abrir →</span>
+      </a>
+
+      <!-- Partidas en curso (solo pareja) -->
+      <div class="panel" id="activeMatchesPanel" style="display:none;">
+        <div class="section-title">
+          <span>⏳ Partidas en curso</span>
+          <span class="badge badge-green">15 min</span>
+        </div>
+        <div id="activeMatchesList"></div>
       </div>
-      <span class="badge badge-blue">Abrir →</span>
-    </a>
 
-    <!-- Juegos Disponibles (4) -->
-    <div class="panel">
-      <div class="section-title">
-        <span>🎮 Juegos disponibles</span>
-        <span class="badge badge-amber">4 juegos</span>
-      </div>
-      <div class="games-grid">
-        <!-- Torre en Equilibrio (Pareja + Solo) -->
-        <div class="game-card">
-          <div>
-            <div class="game-icon">🏗️</div>
-            <div class="game-name">Torre en Equilibrio</div>
-            <div class="game-desc">Apila bloques con precisión antes de que caiga.</div>
-          </div>
-          <div class="game-actions">
-            <a href="torre/?mode=pair" class="btn btn-primary">🤝 Pareja (×3)</a>
-            <a href="torre/?mode=solo" class="btn btn-ghost">👤 Solitario (×1)</a>
-          </div>
+      <!-- Juegos Disponibles (4) -->
+      <div class="panel">
+        <div class="section-title">
+          <span>🎮 Juegos disponibles</span>
+          <span class="badge badge-amber">4 juegos</span>
         </div>
+        <div class="games-grid">
+          <!-- Torre en Equilibrio (Pareja + Solo) -->
+          <div class="game-card">
+            <div>
+              <div class="game-icon">🏗️</div>
+              <div class="game-name">Torre en Equilibrio</div>
+              <div class="game-desc">Apila bloques con precisión antes de que caiga.</div>
+            </div>
+            <div class="game-actions">
+              <a href="torre/?mode=pair" class="btn btn-primary">🤝 Pareja (×3)</a>
+              <a href="torre/?mode=solo" class="btn btn-ghost">👤 Solitario (×1)</a>
+            </div>
+          </div>
 
-        <!-- El Puente (Pareja + Solo) -->
-        <div class="game-card">
-          <div>
-            <div class="game-icon">🌉</div>
-            <div class="game-name">El Puente</div>
-            <div class="game-desc">Calcula el largo exacto y cruza cada plataforma.</div>
+          <!-- El Puente (Pareja + Solo) -->
+          <div class="game-card">
+            <div>
+              <div class="game-icon">🌉</div>
+              <div class="game-name">El Puente</div>
+              <div class="game-desc">Calcula el largo exacto y cruza cada plataforma.</div>
+            </div>
+            <div class="game-actions">
+              <a href="puente/?mode=pair" class="btn btn-primary">🤝 Pareja (×3)</a>
+              <a href="puente/?mode=solo" class="btn btn-ghost">👤 Solitario (×1)</a>
+            </div>
           </div>
-          <div class="game-actions">
-            <a href="puente/?mode=pair" class="btn btn-primary">🤝 Pareja (×3)</a>
-            <a href="puente/?mode=solo" class="btn btn-ghost">👤 Solitario (×1)</a>
-          </div>
-        </div>
 
-        <!-- Aventura de Trivia (Solo) -->
-        <div class="game-card">
-          <div>
-            <div class="game-icon">🧠</div>
-            <div class="game-name">Aventura de Trivia</div>
-            <div class="game-desc">Pon a prueba tus conocimientos y suma puntos.</div>
+          <!-- Aventura de Trivia (Solo) -->
+          <div class="game-card">
+            <div>
+              <div class="game-icon">🧠</div>
+              <div class="game-name">Aventura de Trivia</div>
+              <div class="game-desc">Pon a prueba tus conocimientos y suma puntos.</div>
+            </div>
+            <div class="game-actions">
+              <a href="trivia/?mode=solo" class="btn btn-ghost">👤 Solitario (×1)</a>
+            </div>
           </div>
-          <div class="game-actions">
-            <a href="trivia/?mode=solo" class="btn btn-ghost">👤 Solitario (×1)</a>
-          </div>
-        </div>
 
-        <!-- Laberinto de Energía (Solo) -->
-        <div class="game-card">
-          <div>
-            <div class="game-icon">⚡</div>
-            <div class="game-name">Laberinto de Energía</div>
-            <div class="game-desc">Conecta el circuito desde el rayo hasta la batería.</div>
-          </div>
-          <div class="game-actions">
-            <a href="neon/?mode=solo" class="btn btn-ghost">👤 Solitario (×1)</a>
+          <!-- Laberinto de Energía (Solo) -->
+          <div class="game-card">
+            <div>
+              <div class="game-icon">⚡</div>
+              <div class="game-name">Laberinto de Energía</div>
+              <div class="game-desc">Conecta el circuito desde el rayo hasta la batería.</div>
+            </div>
+            <div class="game-actions">
+              <a href="neon/?mode=solo" class="btn btn-ghost">👤 Solitario (×1)</a>
+            </div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Partidas en curso (solo pareja) -->
-    <div class="panel" id="activeMatchesPanel" style="display:none;">
-      <div class="section-title">
-        <span>⏳ Partidas en curso</span>
-        <span class="badge badge-green">15 min</span>
+    <!-- VISTA 2: AMIGOS -->
+    <div class="tab-view" id="tab-amigos">
+      <div class="panel">
+        <div class="section-title">
+          <span>👥 Tus amigos</span>
+          <span class="badge badge-blue">Modo ×3</span>
+        </div>
+        <div id="friendsAuthNotice" style="display:none;">
+          <div class="list-item">
+            <span>Inicia sesión con Google para agregar amigos.</span>
+            <button class="badge badge-pink" style="border:none;cursor:pointer;" onclick="loginGoogle()">Entrar</button>
+          </div>
+        </div>
+        <div id="friendsControls" style="display:none;">
+          <div class="row" style="margin-bottom:8px;">
+            <input type="text" class="input" id="friendInput" placeholder="Buscar por @usuario..." />
+            <button class="btn btn-primary" style="padding:8px 12px;font-size:0.78rem;" onclick="addFriendByUsername()">Agregar</button>
+          </div>
+          <div id="friendsList"></div>
+        </div>
       </div>
-      <div id="activeMatchesList"></div>
     </div>
 
-    <!-- Amigos -->
-    <div class="panel" id="friendsPanel" style="display:none;">
-      <div class="section-title">
-        <span>👥 Tus amigos</span>
+    <!-- VISTA 3: RANKING -->
+    <div class="tab-view" id="tab-ranking">
+      <div class="panel">
+        <div class="section-title">
+          <span>🏆 Ranking semanal</span>
+          <span class="badge badge-pink" id="weekBadge">Esta semana</span>
+        </div>
+        <div id="rankingList">
+          <div class="list-item"><span style="color:var(--muted);">Cargando clasificación...</span></div>
+        </div>
       </div>
-      <div class="row" style="margin-bottom:8px;">
-        <input type="text" class="input" id="friendInput" placeholder="Buscar por @usuario..." />
-        <button class="btn btn-primary" style="padding:8px 12px;font-size:0.78rem;" onclick="addFriendByUsername()">Agregar</button>
-      </div>
-      <div id="friendsList"></div>
     </div>
 
-    <!-- Ranking Semanal -->
-    <div class="panel">
-      <div class="section-title">
-        <span>🏆 Ranking semanal</span>
-        <span class="badge badge-pink" id="weekBadge">Esta semana</span>
-      </div>
-      <div id="rankingList">
-        <div class="list-item"><span style="color:var(--muted);">Cargando clasificación...</span></div>
+    <!-- VISTA 4: PERFIL -->
+    <div class="tab-view" id="tab-perfil">
+      <div class="panel">
+        <div class="section-title">
+          <span>👤 Tu perfil</span>
+        </div>
+        <div id="profileContent">
+          <div class="list-item">
+            <span>Inicia sesión con Google para guardar tus puntos.</span>
+            <button class="badge badge-pink" style="border:none;cursor:pointer;" onclick="loginGoogle()">Entrar</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
+
+  <!-- Menú inferior de navegación -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="juegos" onclick="switchTab('juegos')">
+      <span class="ico">🎮</span>
+      <span>Juegos</span>
+    </button>
+    <button class="nav-btn" data-tab="amigos" onclick="switchTab('amigos')">
+      <span class="ico">👥</span>
+      <span>Amigos</span>
+    </button>
+    <button class="nav-btn" data-tab="ranking" onclick="switchTab('ranking')">
+      <span class="ico">🏆</span>
+      <span>Ranking</span>
+    </button>
+    <button class="nav-btn" data-tab="perfil" onclick="switchTab('perfil')">
+      <span class="ico">👤</span>
+      <span>Perfil</span>
+    </button>
+  </nav>
 
   <div class="toast" id="toast"></div>
 
@@ -184,11 +267,39 @@
   <script>
     const PAIR_GAMES = new Set(['torre', 'puente']);
 
+    function switchTab(name) {
+      document.querySelectorAll('.tab-view').forEach(el => {
+        el.classList.toggle('active', el.id === `tab-${name}`);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === name);
+      });
+      if (name === 'ranking') loadRanking();
+      if (name === 'amigos') renderFriends();
+      if (name === 'perfil') renderProfile();
+    }
+
     async function loginGoogle() {
       try {
-        await RPD.signInWithGoogle();
+        if (typeof RPD.signIn === 'function') {
+          await RPD.signIn();
+          return;
+        }
+        if (typeof RPD.signInWithGoogle === 'function') {
+          await RPD.signInWithGoogle();
+          return;
+        }
+        const provider = new firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        await RPD.auth.signInWithPopup(provider);
       } catch (e) {
-        RPD.toast('No se pudo iniciar sesión');
+        if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) {
+          const provider = new firebase.auth.GoogleAuthProvider();
+          await RPD.auth.signInWithRedirect(provider);
+        } else {
+          console.error(e);
+          RPD.toast('Error al iniciar sesión con Google');
+        }
       }
     }
 
@@ -211,8 +322,19 @@
     }
 
     function renderFriends() {
+      const notice = document.getElementById('friendsAuthNotice');
+      const controls = document.getElementById('friendsControls');
       const list = document.getElementById('friendsList');
-      const friends = (RPD.profile && RPD.profile.friends) || [];
+
+      if (!RPD.currentUser || !RPD.profile) {
+        notice.style.display = 'block';
+        controls.style.display = 'none';
+        return;
+      }
+      notice.style.display = 'none';
+      controls.style.display = 'block';
+
+      const friends = RPD.profile.friends || [];
       if (!friends.length) {
         list.innerHTML = `<div class="list-item"><span style="color:var(--muted);">Aún no tienes amigos agregados.</span></div>`;
         return;
@@ -220,9 +342,50 @@
       list.innerHTML = friends.map(f => `
         <div class="list-item">
           <div><strong>${f.displayName}</strong> <span style="color:var(--muted);">@${f.username}</span></div>
-          <a href="torre/?mode=pair&friend=${f.uid}" class="badge badge-blue" style="text-decoration:none;">Jugar</a>
+          <div style="display:flex;gap:4px;">
+            <a href="torre/?mode=pair&friend=${f.uid}" class="badge badge-blue" style="text-decoration:none;">Torre</a>
+            <a href="puente/?mode=pair&friend=${f.uid}" class="badge badge-green" style="text-decoration:none;">Puente</a>
+          </div>
         </div>
       `).join('');
+    }
+
+    function renderProfile() {
+      const wrap = document.getElementById('profileContent');
+      if (!RPD.currentUser || !RPD.profile) {
+        wrap.innerHTML = `
+          <div class="list-item">
+            <span>Inicia sesión con Google para guardar tus puntos.</span>
+            <button class="badge badge-pink" style="border:none;cursor:pointer;" onclick="loginGoogle()">Entrar</button>
+          </div>
+        `;
+        return;
+      }
+      const p = RPD.profile;
+      const stats = p.stats || {};
+      wrap.innerHTML = `
+        <div class="list-item">
+          <div>
+            <strong>${p.displayName || 'Jugador'}</strong>
+            <div style="font-size:0.74rem;color:var(--muted);">@${p.username || 'sin_usuario'}</div>
+          </div>
+          <button class="btn btn-ghost" style="padding:6px 10px;font-size:0.72rem;" onclick="logout()">Salir</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-val">${stats.pairPoints || 0}</div>
+            <div class="stat-lbl">Pts Pareja</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">${stats.soloPoints || 0}</div>
+            <div class="stat-lbl">Pts Solo</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val">${stats.gamesPlayed || 0}</div>
+            <div class="stat-lbl">Partidas</div>
+          </div>
+        </div>
+      `;
     }
 
     async function loadActiveMatches() {
@@ -237,7 +400,7 @@
         const items = [];
         snap.forEach(doc => {
           const d = doc.data();
-          if (!PAIR_GAMES.has(d.game)) return; // Solo partidas en pareja
+          if (!PAIR_GAMES.has(d.game)) return;
           const exp = d.expiresAt ? (d.expiresAt.toMillis ? d.expiresAt.toMillis() : d.expiresAt) : 0;
           if (exp && exp < now) return;
           items.push({ id: doc.id, ...d });
@@ -301,13 +464,14 @@
             <button class="btn btn-ghost" style="padding:6px 10px;font-size:0.72rem;" onclick="logout()">Salir</button>
           </div>
         `;
-        document.getElementById('friendsPanel').style.display = 'block';
         renderFriends();
+        renderProfile();
         loadActiveMatches();
       } else {
         authArea.innerHTML = `<button class="btn btn-primary" style="font-size:0.78rem;padding:8px 12px;" onclick="loginGoogle()">Entrar con Google</button>`;
-        document.getElementById('friendsPanel').style.display = 'none';
         document.getElementById('activeMatchesPanel').style.display = 'none';
+        renderFriends();
+        renderProfile();
       }
       loadRanking();
     });
