@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aventura de Trivia | Rincón Para Dos</title>
+  <link rel="stylesheet" href="../shared/theme.css" />
+  <style>
+    .wrap { max-width: 520px; margin: 0 auto; padding: 12px 14px 40px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .mode-switch { display: flex; gap: 6px; margin-bottom: 10px; }
+    .mode-btn {
+      flex: 1; padding: 9px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--muted); font-weight: 700; font-size: 0.8rem; cursor: pointer;
+    }
+    .mode-btn.active { background: rgba(255,77,109,0.2); border-color: var(--accent); color: var(--accent-soft); }
+
+    .hud { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    .hud-box { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 8px; text-align: center; }
+    .hud-val { font-size: 1rem; font-weight: 800; color: var(--text); }
+    .hud-lbl { font-size: 0.68rem; color: var(--muted); }
+
+    .panel {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 18px; padding: 16px; margin-bottom: 10px;
+    }
+    .timer-bg { width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 999px; overflow: hidden; margin-bottom: 12px; }
+    .timer-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #4ade80, #fbbf24, #ff4d6d); transition: width 0.2s linear; }
+
+    .q-cat { display: inline-block; margin-bottom: 8px; }
+    .q-text { font-size: 1.08rem; font-weight: 700; line-height: 1.4; margin-bottom: 14px; }
+
+    .opts { display: flex; flex-direction: column; gap: 8px; }
+    .opt-btn {
+      width: 100%; text-align: left; padding: 13px 14px; border-radius: 13px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: transform 0.12s ease, background 0.2s ease;
+    }
+    .opt-btn:active { transform: scale(0.98); }
+    .opt-btn.correct { background: rgba(74, 222, 128, 0.25); border-color: #4ade80; color: #bbf7d0; }
+    .opt-btn.wrong { background: rgba(239, 68, 68, 0.25); border-color: #ef4444; color: #fecaca; }
+
+    .list-item {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 6px;
+      display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a href="../" class="btn btn-ghost" style="padding:6px 10px;font-size:0.76rem;">← Inicio</a>
+      <strong style="font-size:0.96rem;">🧠 Aventura de Trivia</strong>
+      <span class="badge badge-amber" id="multBadge">×1</span>
+    </header>
+
+    <div class="mode-switch">
+      <button class="mode-btn active" id="btnModeSolo" onclick="switchMode('solo')">👤 Solitario (×1)</button>
+      <button class="mode-btn" id="btnModePair" onclick="switchMode('pair')">🤝 Pareja (×3)</button>
+    </div>
+
+    <div class="panel" id="pairLobby" style="display:none;">
+      <strong style="font-size:0.88rem;">Desafío en Pareja</strong>
+      <p style="font-size:0.76rem;color:var(--muted);margin:3px 0 8px;">Responde junto a tu pareja por turnos en tiempo real para ganar <strong>puntos ×3</strong>.</p>
+      <div id="friendsPicker"></div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <a class="btn btn-green" id="waInviteBtn" href="#" target="_blank" style="display:none;flex:1;font-size:0.78rem;">📲 Avisar por WhatsApp</a>
+        <button class="btn btn-ghost" id="leavePairBtn" onclick="leavePairRoom()" style="display:none;flex:1;font-size:0.78rem;">Cambiar amigo</button>
+      </div>
+    </div>
+
+    <div class="hud">
+      <div class="hud-box">
+        <div class="hud-val" id="hudStep">0 / 5</div>
+        <div class="hud-lbl">Pregunta</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-val" id="hudStreak">0 🔥</div>
+        <div class="hud-lbl">Racha</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-val" id="hudScore">0</div>
+        <div class="hud-lbl">Puntos ronda</div>
+      </div>
+    </div>
+
+    <div class="panel" id="startPanel" style="text-align:center;">
+      <h2 style="margin-bottom:6px;">¿Listo para el reto?</h2>
+      <p style="font-size:0.84rem;color:var(--muted);margin-bottom:14px;line-height:1.4;">
+        Responde 5 preguntas rápidas sobre Colombia, ciencia, música y cultura. Mientras más rápido respondas y más racha hagas, ¡más puntos sumas!
+      </p>
+      <button class="btn btn-primary" style="width:100%;" onclick="startRound()">▶️ Empezar ronda</button>
+    </div>
+
+    <div class="panel" id="gamePanel" style="display:none;">
+      <div class="timer-bg"><div class="timer-fill" id="timerFill"></div></div>
+      <span class="badge badge-blue q-cat" id="qCat">Categoría</span>
+      <div class="q-text" id="qText">Pregunta...</div>
+      <div class="opts" id="optsWrap"></div>
+    </div>
+
+    <div class="panel" id="endPanel" style="display:none;text-align:center;">
+      <h2 id="endTitle" style="margin-bottom:6px;">¡Ronda terminada!</h2>
+      <p id="endDesc" style="font-size:0.86rem;color:var(--muted);margin-bottom:14px;"></p>
+      <button class="btn btn-primary" style="width:100%;" onclick="startRound()">🔄 Jugar otra ronda</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="../shared/firebase-core.js"></script>
+
+  <script>
+    const QUESTIONS = [
+      { cat: '🇨🇴 Colombia', q: '¿Cuál es el río conocido como el "Río de los Cinco Colores"?', opts: ['Río Magdalena', 'Caño Cristales', 'Río Cauca', 'Río Atrato'], a: 1 },
+      { cat: '🇨🇴 Colombia', q: '¿En qué departamento se encuentra el Valle del Cocora?', opts: ['Risaralda', 'Caldas', 'Quindío', 'Antioquia'], a: 2 },
+      { cat: '🇨🇴 Colombia', q: '¿Qué ciudad de Colombia es llamada la "Ciudad Blanca"?', opts: ['Tunja', 'Popayán', 'Pasto', 'Villa de Leyva'], a: 1 },
+      { cat: '🇨🇴 Colombia', q: '¿Cuál es el árbol nacional de Colombia?', opts: ['Guayacán', 'Palma de cera del Quindío', 'Ceiba', 'Roble'], a: 1 },
+      { cat: '🇨🇴 Colombia', q: '¿En qué departamento está el Desierto de la Tatacoa?', opts: ['Tolima', 'Huila', 'La Guajira', 'Meta'], a: 1 },
+      { cat: '🇨🇴 Colombia', q: '¿Qué santuario gótico está construido sobre el cañón del río Guáitara?', opts: ['Monserrate', 'Las Lajas', 'Buga', 'Chiquinquirá'], a: 1 },
+      { cat: '🌍 Cultura', q: '¿Cuál es el océano más grande del planeta Tierra?', opts: ['Atlántico', 'Índico', 'Pacífico', 'Ártico'], a: 2 },
+      { cat: '🌍 Cultura', q: '¿En qué país se encuentran las pirámides de Giza?', opts: ['Egipto', 'México', 'Perú', 'Jordania'], a: 0 },
+      { cat: '🌍 Cultura', q: '¿Cuántos continentes tiene la Tierra?', opts: ['5', '6 o 7 según modelo', '4', '8'], a: 1 },
+      { cat: '🚀 Ciencia', q: '¿Cuál es el planeta más cercano al Sol?', opts: ['Venus', 'Marte', 'Mercurio', 'Tierra'], a: 2 },
+      { cat: '🚀 Ciencia', q: '¿Qué gas necesitan los humanos para respirar?', opts: ['Nitrógeno', 'Oxígeno', 'Helio', 'Hidrógeno'], a: 1 },
+      { cat: '🚀 Ciencia', q: '¿Cuántos huesos tiene aproximadamente el cuerpo humano adulto?', opts: ['150', '206', '305', '180'], a: 1 },
+      { cat: '🎬 Cine y Música', q: '¿Qué artista colombiano canta "Según Quién" y "Hawái"?', opts: ['Feid', 'Maluma', 'J Balvin', 'Camilo'], a: 1 },
+      { cat: '🎬 Cine y Música', q: '¿Cuál es el nombre del barco pirata de Luffy en One Piece?', opts: ['Perla Negra', 'Thousand Sunny', 'Moby Dick', 'Titanic'], a: 1 },
+      { cat: '🧩 Lógica', q: 'Si un tren eléctrico viaja hacia el norte, ¿hacia dónde va el humo?', opts: ['Al sur', 'Al norte', 'No echa humo', 'Al oeste'], a: 2 },
+      { cat: '🧩 Lógica', q: '¿Qué mes del año tiene 28 días?', opts: ['Solo febrero', 'Todos los meses', 'Noviembre', 'Ninguno'], a: 1 }
+    ];
+
+    const ROUND_SIZE = 5;
+    let mode = new URLSearchParams(window.location.search).get('mode') === 'pair' ? 'pair' : 'solo';
+    let roundQs = [];
+    let idx = 0;
+    let score = 0;
+    let streak = 0;
+    let timer = null;
+    let timeLeft = 15;
+    let locked = false;
+
+    let activePairId = null;
+    let activeFriend = null;
+
+    function shuffle(arr) {
+      return [...arr].sort(() => Math.random() - 0.5);
+    }
+
+    function startRound() {
+      roundQs = shuffle(QUESTIONS).slice(0, ROUND_SIZE);
+      idx = 0;
+      score = 0;
+      streak = 0;
+      document.getElementById('startPanel').style.display = 'none';
+      document.getElementById('endPanel').style.display = 'none';
+      document.getElementById('gamePanel').style.display = 'block';
+      updateHud();
+      showQuestion();
+    }
+
+    function updateHud() {
+      document.getElementById('hudStep').textContent = `${Math.min(idx + 1, ROUND_SIZE)} / ${ROUND_SIZE}`;
+      document.getElementById('hudStreak').textContent = `${streak} 🔥`;
+      document.getElementById('hudScore').textContent = score;
+    }
+
+    function showQuestion() {
+      locked = false;
+      const q = roundQs[idx];
+      document.getElementById('qCat').textContent = q.cat;
+      document.getElementById('qText').textContent = q.q;
+      document.getElementById('optsWrap').innerHTML = q.opts.map((opt, i) => `
+        <button class="opt-btn" id="opt_${i}" onclick="answer(${i})">${opt}</button>
+      `).join('');
+
+      timeLeft = 15;
+      document.getElementById('timerFill').style.width = '100%';
+      clearInterval(timer);
+      timer = setInterval(() => {
+        timeLeft -= 0.2;
+        const pct = Math.max(0, (timeLeft / 15) * 100);
+        document.getElementById('timerFill').style.width = pct + '%';
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          answer(-1);
+        }
+      }, 200);
+      updateHud();
+    }
+
+    function answer(choice) {
+      if (locked) return;
+      locked = true;
+      clearInterval(timer);
+
+      const q = roundQs[idx];
+      const isCorrect = choice === q.a;
+      const mult = mode === 'pair' ? 3 : 1;
+
+      if (choice >= 0) {
+        document.getElementById(`opt_${choice}`).classList.add(isCorrect ? 'correct' : 'wrong');
+      }
+      document.getElementById(`opt_${q.a}`).classList.add('correct');
+
+      if (isCorrect) {
+        streak++;
+        const speedBonus = Math.round(Math.max(0, timeLeft));
+        const earned = (20 + speedBonus + (streak >= 2 ? 10 : 0)) * mult;
+        score += earned;
+        RPD.toast(`✅ +${earned} pts`);
+      } else {
+        streak = 0;
+        RPD.toast(choice === -1 ? '⏰ ¡Se acabó el tiempo!' : '❌ Incorrecta');
+      }
+      updateHud();
+
+      setTimeout(() => {
+        idx++;
+        if (idx >= ROUND_SIZE) finishRound();
+        else showQuestion();
+      }, 950);
+    }
+
+    async function finishRound() {
+      document.getElementById('gamePanel').style.display = 'none';
+      document.getElementById('endPanel').style.display = 'block';
+      document.getElementById('endTitle').textContent = score > 0 ? '¡Excelente ronda!' : '¡Sigue intentando!';
+      document.getElementById('endDesc').innerHTML = `Sumaste <strong>+${score} pts</strong> (${mode === 'pair' ? '×3 Pareja' : '×1 Solo'}) al Ranking Semanal.`;
+
+      if (score > 0 && RPD.currentUser && RPD.profile) {
+        const weekId = RPD.getWeekId();
+        const playersRef = RPD.db.collection('ranking').doc(weekId).collection('players');
+        const updateOne = async (uid, displayName, username) => {
+          await playersRef.doc(uid).set({
+            uid, displayName, username,
+            points: firebase.firestore.FieldValue.increment(score),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+        };
+        await updateOne(RPD.currentUser.uid, RPD.profile.displayName, RPD.profile.username);
+        if (mode === 'pair' && activeFriend) {
+          await updateOne(activeFriend.uid, activeFriend.displayName, activeFriend.username);
+        }
+        await RPD.db.collection('match_logs').add({
+          game: 'trivia',
+          uid1: RPD.currentUser.uid,
+          uid2: mode === 'pair' && activeFriend ? activeFriend.uid : null,
+          mode,
+          level: ROUND_SIZE,
+          points: score,
+          weekId,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        const field = mode === 'pair' ? 'stats.pairPoints' : 'stats.soloPoints';
+        await RPD.db.collection('profiles').doc(RPD.currentUser.uid).update({
+          [field]: firebase.firestore.FieldValue.increment(score),
+          'stats.gamesPlayed': firebase.firestore.FieldValue.increment(1)
+        }).catch(() => {});
+      }
+    }
+
+    function switchMode(newMode) {
+      mode = newMode;
+      document.getElementById('btnModeSolo').classList.toggle('active', mode === 'solo');
+      document.getElementById('btnModePair').classList.toggle('active', mode === 'pair');
+      document.getElementById('multBadge').textContent = mode === 'pair' ? '×3' : '×1';
+      document.getElementById('pairLobby').style.display = mode === 'pair' ? 'block' : 'none';
+      document.getElementById('startPanel').style.display = mode === 'solo' ? 'block' : 'none';
+      document.getElementById('gamePanel').style.display = 'none';
+      document.getElementById('endPanel').style.display = 'none';
+      if (mode === 'pair') renderFriendsPicker();
+    }
+
+    function renderFriendsPicker() {
+      const wrap = document.getElementById('friendsPicker');
+      if (!RPD.currentUser || !RPD.profile) {
+        wrap.innerHTML = `<div class="list-item"><span>Inicia sesión con Google en el Inicio.</span><a class="badge badge-pink" href="../">Ir</a></div>`;
+        return;
+      }
+      const friends = RPD.profile.friends || [];
+      if (!friends.length) {
+        wrap.innerHTML = `<div class="list-item"><span>Agrega un amigo por @usuario en el Inicio.</span><a class="badge badge-blue" href="../">Ir</a></div>`;
+        return;
+      }
+      wrap.innerHTML = friends.map(f => `
+        <div class="list-item">
+          <div><strong>${f.displayName}</strong> <span style="color:var(--muted)">@${f.username}</span></div>
+          <button class="badge badge-pink" style="border:none;cursor:pointer;" onclick="selectFriend('${f.uid}', '${f.displayName}', '${f.username}')">Jugar</button>
+        </div>
+      `).join('');
+    }
+
+    function selectFriend(uid, displayName, username) {
+      activeFriend = { uid, displayName, username };
+      activePairId = RPD.pairId(RPD.currentUser.uid, uid);
+      document.getElementById('friendsPicker').style.display = 'none';
+      document.getElementById('leavePairBtn').style.display = 'inline-flex';
+      const wa = document.getElementById('waInviteBtn');
+      wa.style.display = 'inline-flex';
+      wa.href = `https://wa.me/?text=${encodeURIComponent(`¡Juguemos Aventura de Trivia (×3 puntos)! ${window.location.origin}${window.location.pathname}?mode=pair`)}`;
+      document.getElementById('startPanel').style.display = 'block';
+    }
+
+    function leavePairRoom() {
+      activeFriend = null; activePairId = null;
+      document.getElementById('friendsPicker').style.display = 'block';
+      document.getElementById('leavePairBtn').style.display = 'none';
+      document.getElementById('waInviteBtn').style.display = 'none';
+      document.getElementById('startPanel').style.display = 'none';
+    }
+
+    RPD.auth.onAuthStateChanged(async user => {
+      RPD.currentUser = user;
+      if (user) await RPD.ensureProfile(user);
+      if (mode === 'pair') renderFriendsPicker();
+    });
+  </script>
+</body>
+</html>
