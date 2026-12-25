@@ -45,6 +45,16 @@
       border-radius: 12px; padding: 10px 12px; margin-bottom: 6px;
       display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem;
     }
+
+    .countdown-overlay {
+      position: fixed; inset: 0; background: rgba(10,10,20,0.72);
+      backdrop-filter: blur(4px); display: none; flex-direction: column;
+      align-items: center; justify-content: center; z-index: 999;
+    }
+    .countdown-num {
+      font-size: 5rem; font-weight: 900; color: #ff4d6d;
+      text-shadow: 0 0 28px rgba(255, 77, 109, 0.75); line-height: 1;
+    }
   </style>
 </head>
 <body>
@@ -62,7 +72,7 @@
 
     <div class="panel" id="pairLobby" style="display:none;">
       <strong style="font-size:0.88rem;">Desafío en Pareja</strong>
-      <p style="font-size:0.76rem;color:var(--muted);margin:3px 0 8px;">Responde junto a tu pareja por turnos en tiempo real para ganar <strong>puntos ×3</strong>.</p>
+      <p style="font-size:0.76rem;color:var(--muted);margin:3px 0 8px;">Responde junto a tu pareja para ganar <strong>puntos ×3</strong>. Tu progreso se guarda 15 min.</p>
       <div id="friendsPicker"></div>
       <div style="display:flex;gap:8px;margin-top:8px;">
         <a class="btn btn-green" id="waInviteBtn" href="#" target="_blank" style="display:none;flex:1;font-size:0.78rem;">📲 Avisar por WhatsApp</a>
@@ -107,6 +117,10 @@
     </div>
   </div>
 
+  <div class="countdown-overlay" id="countdownOverlay">
+    <div class="countdown-num" id="countdownNum">3</div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -135,7 +149,10 @@
     ];
 
     const ROUND_SIZE = 5;
-    let mode = new URLSearchParams(window.location.search).get('mode') === 'pair' ? 'pair' : 'solo';
+    const urlParams = new URLSearchParams(window.location.search);
+    let mode = urlParams.get('mode') === 'pair' ? 'pair' : 'solo';
+    const initialFriendUid = urlParams.get('friend') || '';
+
     let roundQs = [];
     let idx = 0;
     let score = 0;
@@ -151,16 +168,62 @@
       return [...arr].sort(() => Math.random() - 0.5);
     }
 
-    function startRound() {
-      roundQs = shuffle(QUESTIONS).slice(0, ROUND_SIZE);
-      idx = 0;
-      score = 0;
-      streak = 0;
+    function runCountdown(callback) {
+      const ov = document.getElementById('countdownOverlay');
+      const numEl = document.getElementById('countdownNum');
+      let count = 3;
+      numEl.textContent = count;
+      ov.style.display = 'flex';
+      const t = setInterval(() => {
+        count--;
+        if (count > 0) {
+          numEl.textContent = count;
+        } else {
+          clearInterval(t);
+          ov.style.display = 'none';
+          if (callback) callback();
+        }
+      }, 650);
+    }
+
+    async function syncActiveMatch() {
+      if (mode !== 'pair' || !activeFriend) return;
+      await RPD.saveMatchState({
+        game: 'trivia',
+        gameName: 'Aventura de Trivia',
+        friendUid: activeFriend.uid,
+        friendName: activeFriend.displayName,
+        friendUsername: activeFriend.username,
+        score,
+        label: `Pregunta ${Math.min(idx + 1, ROUND_SIZE)}/${ROUND_SIZE}`,
+        state: { roundQs, idx, score, streak }
+      });
+    }
+
+    async function startRound(restored = false) {
+      if (mode === 'pair') {
+        const user = await RPD.waitForAuth();
+        if (!user) { RPD.toast('Primero debes iniciar sesión'); return; }
+      }
+      if (!restored) {
+        roundQs = shuffle(QUESTIONS).slice(0, ROUND_SIZE);
+        idx = 0;
+        score = 0;
+        streak = 0;
+      }
       document.getElementById('startPanel').style.display = 'none';
       document.getElementById('endPanel').style.display = 'none';
-      document.getElementById('gamePanel').style.display = 'block';
+      document.getElementById('gamePanel').style.display = 'none';
       updateHud();
-      showQuestion();
+
+      if (mode === 'pair' && activeFriend) {
+        await syncActiveMatch();
+      }
+
+      runCountdown(() => {
+        document.getElementById('gamePanel').style.display = 'block';
+        showQuestion();
+      });
     }
 
     function updateHud() {
@@ -172,6 +235,7 @@
     function showQuestion() {
       locked = false;
       const q = roundQs[idx];
+      if (!q) { finishRound(); return; }
       document.getElementById('qCat').textContent = q.cat;
       document.getElementById('qText').textContent = q.q;
       document.getElementById('optsWrap').innerHTML = q.opts.map((opt, i) => `
@@ -193,7 +257,7 @@
       updateHud();
     }
 
-    function answer(choice) {
+    async function answer(choice) {
       if (locked) return;
       locked = true;
       clearInterval(timer);
@@ -219,6 +283,10 @@
       }
       updateHud();
 
+      if (mode === 'pair' && activeFriend && idx + 1 < ROUND_SIZE) {
+        await syncActiveMatch();
+      }
+
       setTimeout(() => {
         idx++;
         if (idx >= ROUND_SIZE) finishRound();
@@ -232,7 +300,12 @@
       document.getElementById('endTitle').textContent = score > 0 ? '¡Excelente ronda!' : '¡Sigue intentando!';
       document.getElementById('endDesc').innerHTML = `Sumaste <strong>+${score} pts</strong> (${mode === 'pair' ? '×3 Pareja' : '×1 Solo'}) al Ranking Semanal.`;
 
-      if (score > 0 && RPD.currentUser && RPD.profile) {
+      const user = await RPD.waitForAuth();
+      if (mode === 'pair' && activeFriend) {
+        await RPD.clearMatchState('trivia', activeFriend.uid);
+      }
+
+      if (score > 0 && user && RPD.profile) {
         const weekId = RPD.getWeekId();
         const playersRef = RPD.db.collection('ranking').doc(weekId).collection('players');
         const updateOne = async (uid, displayName, username) => {
@@ -242,13 +315,13 @@
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
           }, { merge: true });
         };
-        await updateOne(RPD.currentUser.uid, RPD.profile.displayName, RPD.profile.username);
+        await updateOne(user.uid, RPD.profile.displayName, RPD.profile.username);
         if (mode === 'pair' && activeFriend) {
           await updateOne(activeFriend.uid, activeFriend.displayName, activeFriend.username);
         }
         await RPD.db.collection('match_logs').add({
           game: 'trivia',
-          uid1: RPD.currentUser.uid,
+          uid1: user.uid,
           uid2: mode === 'pair' && activeFriend ? activeFriend.uid : null,
           mode,
           level: ROUND_SIZE,
@@ -257,15 +330,16 @@
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
         const field = mode === 'pair' ? 'stats.pairPoints' : 'stats.soloPoints';
-        await RPD.db.collection('profiles').doc(RPD.currentUser.uid).update({
+        await RPD.db.collection('profiles').doc(user.uid).update({
           [field]: firebase.firestore.FieldValue.increment(score),
           'stats.gamesPlayed': firebase.firestore.FieldValue.increment(1)
         }).catch(() => {});
       }
     }
 
-    function switchMode(newMode) {
+    async function switchMode(newMode) {
       mode = newMode;
+      clearInterval(timer);
       document.getElementById('btnModeSolo').classList.toggle('active', mode === 'solo');
       document.getElementById('btnModePair').classList.toggle('active', mode === 'pair');
       document.getElementById('multBadge').textContent = mode === 'pair' ? '×3' : '×1';
@@ -273,12 +347,14 @@
       document.getElementById('startPanel').style.display = mode === 'solo' ? 'block' : 'none';
       document.getElementById('gamePanel').style.display = 'none';
       document.getElementById('endPanel').style.display = 'none';
-      if (mode === 'pair') renderFriendsPicker();
+      if (mode === 'pair') await renderFriendsPicker();
     }
 
-    function renderFriendsPicker() {
+    async function renderFriendsPicker() {
       const wrap = document.getElementById('friendsPicker');
-      if (!RPD.currentUser || !RPD.profile) {
+      wrap.innerHTML = `<div class="list-item"><span>Verificando sesión...</span></div>`;
+      const user = await RPD.waitForAuth();
+      if (!user || !RPD.profile) {
         wrap.innerHTML = `<div class="list-item"><span>Inicia sesión con Google en el Inicio.</span><a class="badge badge-pink" href="../">Ir</a></div>`;
         return;
       }
@@ -295,30 +371,57 @@
       `).join('');
     }
 
-    function selectFriend(uid, displayName, username) {
+    async function selectFriend(uid, displayName, username) {
+      const user = await RPD.waitForAuth();
+      if (!user) { RPD.toast('Primero debes iniciar sesión'); return; }
+
       activeFriend = { uid, displayName, username };
-      activePairId = RPD.pairId(RPD.currentUser.uid, uid);
+      activePairId = RPD.pairId(user.uid, uid);
       document.getElementById('friendsPicker').style.display = 'none';
       document.getElementById('leavePairBtn').style.display = 'inline-flex';
       const wa = document.getElementById('waInviteBtn');
       wa.style.display = 'inline-flex';
-      wa.href = `https://wa.me/?text=${encodeURIComponent(`¡Juguemos Aventura de Trivia (×3 puntos)! ${window.location.origin}${window.location.pathname}?mode=pair`)}`;
-      document.getElementById('startPanel').style.display = 'block';
+      wa.href = `https://wa.me/?text=${encodeURIComponent(`¡Juguemos Aventura de Trivia (×3 puntos)! ${window.location.origin}${window.location.pathname}?mode=pair&friend=${user.uid}`)}`;
+
+      // Intentar restaurar estado guardado de 15 min
+      const saved = await RPD.loadMatchState('trivia', uid);
+      if (saved && saved.state && Array.isArray(saved.state.roundQs) && saved.state.roundQs.length) {
+        roundQs = saved.state.roundQs;
+        idx = Number(saved.state.idx || 0);
+        score = Number(saved.state.score || 0);
+        streak = Number(saved.state.streak || 0);
+        RPD.toast('Ronda en curso restaurada');
+        startRound(true);
+      } else {
+        document.getElementById('startPanel').style.display = 'block';
+      }
     }
 
     function leavePairRoom() {
+      clearInterval(timer);
       activeFriend = null; activePairId = null;
       document.getElementById('friendsPicker').style.display = 'block';
       document.getElementById('leavePairBtn').style.display = 'none';
       document.getElementById('waInviteBtn').style.display = 'none';
       document.getElementById('startPanel').style.display = 'none';
+      document.getElementById('gamePanel').style.display = 'none';
     }
 
-    RPD.auth.onAuthStateChanged(async user => {
-      RPD.currentUser = user;
-      if (user) await RPD.ensureProfile(user);
-      if (mode === 'pair') renderFriendsPicker();
-    });
+    (async () => {
+      const user = await RPD.waitForAuth();
+      document.getElementById('btnModeSolo').classList.toggle('active', mode === 'solo');
+      document.getElementById('btnModePair').classList.toggle('active', mode === 'pair');
+      document.getElementById('multBadge').textContent = mode === 'pair' ? '×3' : '×1';
+      document.getElementById('pairLobby').style.display = mode === 'pair' ? 'block' : 'none';
+      document.getElementById('startPanel').style.display = mode === 'solo' ? 'block' : 'none';
+      if (mode === 'pair') {
+        await renderFriendsPicker();
+        if (user && initialFriendUid && RPD.profile && Array.isArray(RPD.profile.friends)) {
+          const f = RPD.profile.friends.find(x => x.uid === initialFriendUid);
+          if (f) selectFriend(f.uid, f.displayName, f.username);
+        }
+      }
+    })();
   </script>
 </body>
 </html>
