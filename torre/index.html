@@ -34,6 +34,13 @@
     }
     .overlay h2 { font-size: 1.5rem; margin-bottom: 6px; }
     .overlay p { font-size: 0.84rem; color: var(--muted); margin-bottom: 14px; max-width: 280px; line-height: 1.4; }
+    .countdown-num {
+      font-size: 4.5rem;
+      font-weight: 900;
+      color: #ff4d6d;
+      text-shadow: 0 0 24px rgba(255, 77, 109, 0.7);
+      line-height: 1;
+    }
     .turn-pill {
       position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
       background: rgba(15,15,26,0.82); border: 1px solid var(--border);
@@ -99,6 +106,10 @@
         <p id="ovDesc">Toca la pantalla para soltar cada bloque exactamente encima del anterior. Si aciertas al centro haces combo <strong>¡Perfecto!</strong></p>
         <button class="btn btn-primary" id="ovBtn" onclick="startGame()" style="min-width:180px;">▶️ Jugar ahora</button>
       </div>
+
+      <div class="overlay" id="countdownOverlay" style="display:none;z-index:20;">
+        <div class="countdown-num" id="countdownNum">3</div>
+      </div>
     </div>
   </div>
 
@@ -126,7 +137,10 @@
     window.addEventListener('resize', resize);
 
     // Estado del juego
-    let mode = new URLSearchParams(window.location.search).get('mode') === 'pair' ? 'pair' : 'solo';
+    const urlParams = new URLSearchParams(window.location.search);
+    let mode = urlParams.get('mode') === 'pair' ? 'pair' : 'solo';
+    const initialFriendUid = urlParams.get('friend') || '';
+
     let blocks = [];
     let debris = [];
     let particles = [];
@@ -135,6 +149,7 @@
     let cameraY = 0;
     let targetCamY = 0;
     let playing = false;
+    let countingDown = false;
     let combo = 0;
     let perfectCount = 0;
     let rafId = null;
@@ -149,6 +164,26 @@
 
     let bestScore = parseInt(localStorage.getItem('rpd_torre_best') || '0', 10);
     document.getElementById('hudBest').textContent = bestScore;
+
+    function runCountdown(callback) {
+      countingDown = true;
+      const ov = document.getElementById('countdownOverlay');
+      const numEl = document.getElementById('countdownNum');
+      let count = 3;
+      numEl.textContent = count;
+      ov.style.display = 'flex';
+      const timer = setInterval(() => {
+        count--;
+        if (count > 0) {
+          numEl.textContent = count;
+        } else {
+          clearInterval(timer);
+          ov.style.display = 'none';
+          countingDown = false;
+          if (callback) callback();
+        }
+      }, 700);
+    }
 
     function blockColor(idx) {
       const hue = (330 + idx * 14) % 360;
@@ -227,7 +262,6 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, W, H);
 
-      // Estrellas con parallax suave
       ctx.fillStyle = 'rgba(255,255,255,0.75)';
       for (const st of stars) {
         const sy = ((st.y * H + cameraY * st.s * 0.25) % H + H) % H;
@@ -240,13 +274,10 @@
     function drawBlock(b) {
       const c = blockColor(b.idx || 0);
       const y = b.y + cameraY;
-      // Sombra lateral 3D
       ctx.fillStyle = c.side;
       ctx.fillRect(b.x, y + 4, b.w, b.h - 4);
-      // Cara frontal
       ctx.fillStyle = c.main;
       ctx.fillRect(b.x, y, b.w, b.h - 4);
-      // Brillo superior
       ctx.fillStyle = c.top;
       ctx.fillRect(b.x, y, b.w, 4);
     }
@@ -255,7 +286,7 @@
       drawBackground();
       cameraY += (targetCamY - cameraY) * 0.1;
 
-      if (playing && current) {
+      if (playing && !countingDown && current) {
         const myTurn = mode === 'solo' || (pairData && pairData.turnUid === RPD.currentUser?.uid);
         if (myTurn) {
           current.x += current.dir * current.speed;
@@ -265,11 +296,10 @@
       }
 
       blocks.forEach(drawBlock);
-      if (playing && current && (mode === 'solo' || (pairData && pairData.turnUid === RPD.currentUser?.uid))) {
+      if (playing && !countingDown && current && (mode === 'solo' || (pairData && pairData.turnUid === RPD.currentUser?.uid))) {
         drawBlock(current);
       }
 
-      // Pedazos recortados cayendo
       for (let i = debris.length - 1; i >= 0; i--) {
         const d = debris[i];
         d.vy += 0.38;
@@ -285,7 +315,6 @@
         if (d.y + cameraY > H + 120) debris.splice(i, 1);
       }
 
-      // Partículas de combo
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.x += p.vx;
@@ -305,14 +334,13 @@
     }
 
     async function dropBlock() {
-      if (!playing || !current) return;
+      if (!playing || countingDown || !current) return;
       if (mode === 'pair' && (!pairData || pairData.turnUid !== RPD.currentUser?.uid)) return;
 
       const prev = blocks[blocks.length - 1];
       const diff = current.x - prev.x;
       const absDiff = Math.abs(diff);
 
-      // ¿Falló completamente?
       if (absDiff >= prev.w) {
         debris.push({ x: current.x, y: current.y, w: current.w, h: BH, vx: current.dir * 2, vy: 1, rot: 0, vr: 0.08, idx: current.idx });
         current = null;
@@ -324,7 +352,6 @@
       let newW = prev.w - absDiff;
 
       if (absDiff <= PERFECT_TOL) {
-        // ¡PERFECTO!
         newX = prev.x;
         newW = prev.w;
         combo++;
@@ -345,15 +372,26 @@
       blocks.push(placed);
       updateHud();
 
-      if (mode === 'pair' && activePairId && pairData) {
+      if (mode === 'pair' && activePairId && pairData && activeFriend) {
         const uids = pairData.uids || [];
         const nextTurn = uids.find(u => u !== RPD.currentUser.uid) || uids[0];
+        const floors = blocks.length - 1;
         await RPD.db.collection('pairs_torre').doc(activePairId).update({
           blocks: blocks.slice(-12),
           turnUid: nextTurn,
-          floors: blocks.length - 1,
+          floors,
           status: 'playing',
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        await RPD.saveMatchState({
+          game: 'torre',
+          gameName: 'Torre en Equilibrio',
+          friendUid: activeFriend.uid,
+          friendName: activeFriend.displayName,
+          friendUsername: activeFriend.username,
+          score: floors,
+          label: `Piso ${floors}`,
+          state: { blocks: blocks.slice(-12), turnUid: nextTurn, floors }
         });
       }
 
@@ -409,13 +447,14 @@
       const isPair = mode === 'pair';
       const pts = calcEarnedPoints(floors, isPair);
 
-      if (isPair && activePairId) {
+      if (isPair && activePairId && activeFriend) {
         await RPD.db.collection('pairs_torre').doc(activePairId).update({
           status: 'gameover',
           lastFloors: floors,
           lastPoints: pts,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }).catch(() => {});
+        await RPD.clearMatchState('torre', activeFriend.uid);
       }
 
       await recordScore(pts, floors, isPair);
@@ -429,22 +468,39 @@
       document.getElementById('turnPill').style.display = 'none';
     }
 
-    function startGame() {
-      if (mode === 'pair' && activePairId) {
-        const baseW = Math.min(200, W * 0.56);
-        const firstBlock = [{ x: (W - baseW) / 2, y: H - 60, w: baseW, h: BH, idx: 0 }];
-        RPD.db.collection('pairs_torre').doc(activePairId).set({
-          uids: [RPD.currentUser.uid, activeFriend.uid].sort(),
-          blocks: firstBlock,
-          turnUid: RPD.currentUser.uid,
-          floors: 0,
-          status: 'playing',
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
+    async function startGame() {
+      if (mode === 'pair') {
+        const user = await RPD.waitForAuth();
+        if (!user) {
+          RPD.toast('Primero debes iniciar sesión');
+          return;
+        }
+        if (activePairId && activeFriend) {
+          const baseW = Math.min(200, W * 0.56);
+          const firstBlock = [{ x: (W - baseW) / 2, y: H - 60, w: baseW, h: BH, idx: 0 }];
+          await RPD.db.collection('pairs_torre').doc(activePairId).set({
+            uids: [user.uid, activeFriend.uid].sort(),
+            blocks: firstBlock,
+            turnUid: user.uid,
+            floors: 0,
+            status: 'playing',
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          await RPD.saveMatchState({
+            game: 'torre',
+            gameName: 'Torre en Equilibrio',
+            friendUid: activeFriend.uid,
+            friendName: activeFriend.displayName,
+            friendUsername: activeFriend.username,
+            score: 0,
+            label: 'Piso 0',
+            state: { blocks: firstBlock, turnUid: user.uid, floors: 0 }
+          });
+        }
       }
       resetTower();
-      playing = true;
       document.getElementById('overlay').style.display = 'none';
+      runCountdown(() => { playing = true; });
     }
 
     canvas.addEventListener('pointerdown', e => {
@@ -453,7 +509,7 @@
     });
 
     // ======= MODO PAREJA =======
-    function switchMode(newMode) {
+    async function switchMode(newMode) {
       mode = newMode;
       playing = false;
       if (unsubPair) { unsubPair(); unsubPair = null; }
@@ -466,13 +522,15 @@
       document.getElementById('overlay').style.display = 'flex';
       document.getElementById('ovTitle').textContent = 'Torre en Equilibrio';
       document.getElementById('ovBtn').textContent = '▶️ Jugar ahora';
-      if (mode === 'pair') renderFriendsPicker();
+      if (mode === 'pair') await renderFriendsPicker();
       resetTower();
     }
 
-    function renderFriendsPicker() {
+    async function renderFriendsPicker() {
       const wrap = document.getElementById('friendsPicker');
-      if (!RPD.currentUser || !RPD.profile) {
+      wrap.innerHTML = `<div class="list-item"><span>Cargando sesión...</span></div>`;
+      const user = await RPD.waitForAuth();
+      if (!user || !RPD.profile) {
         wrap.innerHTML = `<div class="list-item"><span>Inicia sesión con Google en el Inicio.</span><a class="badge badge-pink" href="../">Ir</a></div>`;
         return;
       }
@@ -489,15 +547,26 @@
       `).join('');
     }
 
-    function openPairRoom(uid, displayName, username) {
+    async function openPairRoom(uid, displayName, username) {
+      const user = await RPD.waitForAuth();
+      if (!user) { RPD.toast('Primero debes iniciar sesión'); return; }
+
       activeFriend = { uid, displayName, username };
-      activePairId = RPD.pairId(RPD.currentUser.uid, uid);
+      activePairId = RPD.pairId(user.uid, uid);
       document.getElementById('friendsPicker').style.display = 'none';
       document.getElementById('leavePairBtn').style.display = 'inline-flex';
       const wa = document.getElementById('waInviteBtn');
       wa.style.display = 'inline-flex';
-      const url = `${window.location.origin}${window.location.pathname}?mode=pair`;
+      const url = `${window.location.origin}${window.location.pathname}?mode=pair&friend=${user.uid}`;
       wa.href = `https://wa.me/?text=${encodeURIComponent(`¡Juguemos Torre en Equilibrio (×3 puntos)! ${url}`)}`;
+
+      // Intentar restaurar estado de 15 min si existe
+      const saved = await RPD.loadMatchState('torre', uid);
+      if (saved && saved.state && Array.isArray(saved.state.blocks)) {
+        blocks = saved.state.blocks;
+        updateHud();
+        RPD.toast('Partida en curso restaurada');
+      }
 
       if (unsubPair) unsubPair();
       unsubPair = RPD.db.collection('pairs_torre').doc(activePairId).onSnapshot(doc => {
@@ -505,13 +574,17 @@
         pairData = doc.data();
         if (pairData.status === 'playing' && Array.isArray(pairData.blocks)) {
           blocks = pairData.blocks;
-          playing = true;
           document.getElementById('overlay').style.display = 'none';
-          const isMyTurn = pairData.turnUid === RPD.currentUser.uid;
+          const isMyTurn = pairData.turnUid === user.uid;
           const pill = document.getElementById('turnPill');
           pill.style.display = 'block';
           pill.textContent = isMyTurn ? '🟢 Tu turno: ¡suelta el bloque!' : `⏳ Turno de ${activeFriend.displayName}`;
           updateHud();
+          if (!playing && !countingDown) {
+            runCountdown(() => { playing = true; });
+          } else {
+            playing = true;
+          }
           if (isMyTurn) spawnNextBlock();
         }
       });
@@ -520,20 +593,31 @@
     function leavePairRoom() {
       if (unsubPair) { unsubPair(); unsubPair = null; }
       activePairId = null;
+      activeFriend = null;
       document.getElementById('friendsPicker').style.display = 'block';
       document.getElementById('leavePairBtn').style.display = 'none';
       document.getElementById('waInviteBtn').style.display = 'none';
       document.getElementById('turnPill').style.display = 'none';
     }
 
-    resize();
-    resetTower();
-    loop();
-    RPD.auth.onAuthStateChanged(async user => {
-      RPD.currentUser = user;
-      if (user) await RPD.ensureProfile(user);
-      if (mode === 'pair') renderFriendsPicker();
-    });
+    // Inicialización segura esperando Firebase Auth
+    (async () => {
+      resize();
+      resetTower();
+      loop();
+      const user = await RPD.waitForAuth();
+      document.getElementById('btnModeSolo').classList.toggle('active', mode === 'solo');
+      document.getElementById('btnModePair').classList.toggle('active', mode === 'pair');
+      document.getElementById('multBadge').textContent = mode === 'pair' ? '×3' : '×1';
+      document.getElementById('pairLobby').style.display = mode === 'pair' ? 'block' : 'none';
+      if (mode === 'pair') {
+        await renderFriendsPicker();
+        if (user && initialFriendUid && RPD.profile && Array.isArray(RPD.profile.friends)) {
+          const f = RPD.profile.friends.find(x => x.uid === initialFriendUid);
+          if (f) openPairRoom(f.uid, f.displayName, f.username);
+        }
+      }
+    })();
   </script>
 </body>
 </html>
