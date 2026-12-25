@@ -125,9 +125,7 @@
       border-radius: 12px; padding: 10px 12px; margin-bottom: 6px;
       display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.83rem;
     }
-    .chat-list-item {
-      cursor: pointer; transition: background 0.15s ease;
-    }
+    .chat-list-item { cursor: pointer; transition: background 0.15s ease; }
     .chat-list-item:active { background: rgba(255,255,255,0.08); }
     .avatar-circle {
       width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
@@ -749,7 +747,27 @@
         RPD.toast('✅ ¡Cuenta vinculada con Google!');
         renderUserUI();
       } catch (e) {
-        RPD.toast(`Error al vincular: ${e.code || e.message}`);
+        if (e.code === 'auth/credential-already-in-use') {
+          const ok = confirm('Este correo ya existe. ¿Deseas continuar? Se borrará el proceso de tu cuenta anónima y entrarás a tu cuenta existente.');
+          if (!ok) return;
+
+          const oldUid = RPD.currentUser.uid;
+          const oldUsername = RPD.profile && RPD.profile.username;
+          const cred = e.credential;
+
+          try {
+            if (oldUsername) {
+              await RPD.db.collection('usernames').doc(oldUsername).delete().catch(() => {});
+            }
+            await RPD.db.collection('profiles').doc(oldUid).delete().catch(() => {});
+            await RPD.auth.signInWithCredential(cred);
+            RPD.toast('✅ Sesión iniciada en tu cuenta existente.');
+          } catch (err) {
+            RPD.toast(`Error al cambiar de cuenta: ${err.code || err.message}`);
+          }
+        } else {
+          RPD.toast(`Error al vincular: ${e.code || e.message}`);
+        }
       }
     }
 
@@ -805,8 +823,7 @@
       const chatId = RPD.pairId(RPD.currentUser.uid, uid);
       if (unsubChat) unsubChat();
       unsubChat = RPD.db.collection('chats').doc(chatId).collection('messages')
-        .orderBy('createdAt', 'asc')
-        .limit(60)
+        .limit(80)
         .onSnapshot(snap => {
           if (snap.empty) {
             renderQuickChips(false);
@@ -820,11 +837,14 @@
             return;
           }
 
-          const hasMatch = snap.docs.some(d => d.data().type === 'match_result');
+          const docs = snap.docs
+            .map(d => d.data())
+            .sort((a, b) => (a.createdAtMs || (a.createdAt?.toMillis ? a.createdAt.toMillis() : 0)) - (b.createdAtMs || (b.createdAt?.toMillis ? b.createdAt.toMillis() : 0)));
+
+          const hasMatch = docs.some(m => m.type === 'match_result');
           renderQuickChips(hasMatch);
 
-          wrap.innerHTML = snap.docs.map(doc => {
-            const m = doc.data();
+          wrap.innerHTML = docs.map(m => {
             if (m.type === 'match_result') {
               return `
                 <div class="chat-bubble match-card">
@@ -835,7 +855,9 @@
               `;
             }
             const isMe = m.senderUid === RPD.currentUser.uid;
-            const timeStr = formatTime(m.createdAt);
+            const timeStr = m.createdAtMs
+              ? new Date(m.createdAtMs).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })
+              : formatTime(m.createdAt);
             return `
               <div class="chat-bubble ${isMe ? 'me' : 'them'}">
                 <div>${(m.text || '').replace(/</g, '&lt;')}</div>
@@ -844,8 +866,8 @@
             `;
           }).join('');
           wrap.scrollTop = wrap.scrollHeight;
-        }, () => {
-          wrap.innerHTML = `<div style="text-align:center;color:#f87171;font-size:0.78rem;margin-top:20px;">No se pudo cargar el chat.</div>`;
+        }, err => {
+          wrap.innerHTML = `<div style="text-align:center;color:#f87171;font-size:0.78rem;margin-top:20px;">Error del chat: ${err.code || err.message}</div>`;
         });
     }
 
@@ -868,9 +890,13 @@
           senderUid: RPD.currentUser.uid,
           senderName: (RPD.profile && RPD.profile.displayName) || RPD.currentUser.displayName || 'Jugador',
           text,
+          createdAtMs: Date.now(),
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
-      } catch (e) { RPD.toast('No se pudo enviar el mensaje.'); }
+      } catch (e) {
+        console.error('Error enviando mensaje:', e);
+        RPD.toast(`Error al enviar: ${e.code || e.message}`);
+      }
     }
     function sendQuickChat(text) { sendChatMessage(text); }
 
