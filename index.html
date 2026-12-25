@@ -95,6 +95,14 @@
       outline: none;
     }
 
+    .edit-name-box {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
     .handle-msg {
       font-size: 0.78rem;
       margin-top: 6px;
@@ -287,7 +295,7 @@
       <div id="chooseHandleView" style="display:none;">
         <strong style="font-size:0.96rem;">✨ Elige tu @usuario único</strong>
         <p style="font-size:0.78rem;color:var(--muted,#94a3b8);margin-top:3px;">
-          Así te encontrarán tus amigos y aparecerás en el Ranking Semanal. Solo letras, números y guion bajo.
+          Este @usuario será permanente y no podrá cambiarse después. Solo letras, números y guion bajo.
         </p>
         <div class="input-row">
           <input type="text" id="newHandleInput" placeholder="Ej: angel_27" maxlength="20" />
@@ -303,7 +311,22 @@
             <strong id="uName" style="font-size:0.98rem;">Usuario</strong>
             <div style="font-size:0.78rem;color:var(--accent-soft,#fda4af);" id="uHandle">@usuario</div>
           </div>
-          <button class="btn btn-ghost" style="padding:6px 10px;font-size:0.74rem;" onclick="logoutUser()">Salir</button>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-ghost" style="padding:6px 10px;font-size:0.74rem;" onclick="toggleEditName()">✏️ Nombre</button>
+            <button class="btn btn-ghost" style="padding:6px 10px;font-size:0.74rem;" onclick="logoutUser()">Salir</button>
+          </div>
+        </div>
+
+        <!-- Caja desplegable para cambiar el nombre de jugador (sin cambiar el @usuario) -->
+        <div id="editNameBox" class="edit-name-box" style="display:none;">
+          <div style="font-size:0.76rem;color:var(--muted,#94a3b8);">
+            Cambia tu nombre visible de jugador. Tu <strong>@usuario</strong> no cambiará.
+          </div>
+          <div class="input-row">
+            <input type="text" id="editNameInput" placeholder="Nuevo nombre de jugador" maxlength="24" />
+            <button class="btn btn-primary" id="saveNameBtn" style="padding:8px 12px;font-size:0.76rem;" onclick="saveDisplayName()">Guardar</button>
+          </div>
+          <div class="handle-msg" id="nameMsg"></div>
         </div>
 
         <div class="stats-grid">
@@ -495,7 +518,6 @@
         const uRef = RPD.db.collection('usernames').doc(raw);
         const uDoc = await uRef.get();
 
-        // Si ya existe y pertenece a otro usuario, está ocupado
         if (uDoc.exists && uDoc.data().uid !== RPD.currentUser.uid) {
           msg.style.color = '#f87171';
           msg.textContent = `❌ El usuario @${raw} ya está ocupado. Prueba con otro.`;
@@ -546,6 +568,84 @@
       }
     }
 
+    // Mostrar/ocultar el editor de nombre de jugador
+    function toggleEditName() {
+      const box = document.getElementById('editNameBox');
+      const input = document.getElementById('editNameInput');
+      const msg = document.getElementById('nameMsg');
+      const isHidden = box.style.display === 'none';
+      box.style.display = isHidden ? 'block' : 'none';
+      msg.textContent = '';
+      if (isHidden && RPD.profile) {
+        input.value = RPD.profile.displayName || '';
+        input.focus();
+      }
+    }
+
+    // Guardar nuevo nombre de jugador sin modificar el @usuario
+    async function saveDisplayName() {
+      if (!RPD.currentUser || !RPD.profile || !RPD.profile.username) return;
+      const input = document.getElementById('editNameInput');
+      const msg = document.getElementById('nameMsg');
+      const btn = document.getElementById('saveNameBtn');
+
+      const newName = input.value.trim();
+      if (newName.length < 2 || newName.length > 24) {
+        msg.style.color = '#f87171';
+        msg.textContent = 'El nombre debe tener entre 2 y 24 caracteres.';
+        return;
+      }
+
+      btn.disabled = true;
+      msg.style.color = '#fbbf24';
+      msg.textContent = 'Guardando...';
+
+      try {
+        const uid = RPD.currentUser.uid;
+        const username = RPD.profile.username;
+        const weekId = RPD.getWeekId();
+
+        const batch = RPD.db.batch();
+        const pRef = RPD.db.collection('profiles').doc(uid);
+        batch.set(pRef, {
+          displayName: newName,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+
+        const uRef = RPD.db.collection('usernames').doc(username);
+        batch.set(uRef, {
+          displayName: newName,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+
+        await batch.commit();
+
+        // Actualizar también en el ranking de la semana si ya tiene registro
+        const rRef = RPD.db.collection('ranking').doc(weekId).collection('players').doc(uid);
+        const rSnap = await rRef.get();
+        if (rSnap.exists) {
+          await rRef.update({ displayName: newName });
+        }
+
+        RPD.profile.displayName = newName;
+        msg.style.color = '#4ade80';
+        msg.textContent = '✅ Nombre actualizado.';
+        RPD.toast(`Nombre cambiado a ${newName}`);
+        renderUserUI();
+
+        setTimeout(() => {
+          document.getElementById('editNameBox').style.display = 'none';
+          msg.textContent = '';
+        }, 700);
+      } catch (e) {
+        console.error('Error actualizando nombre:', e);
+        msg.style.color = '#f87171';
+        msg.textContent = 'No se pudo actualizar el nombre.';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
     function renderUserUI() {
       const loggedOut = document.getElementById('loggedOutView');
       const chooseHandle = document.getElementById('chooseHandleView');
@@ -558,7 +658,6 @@
         return;
       }
 
-      // Si no tiene username guardado en Firestore, mostramos el selector
       if (!RPD.profile || !RPD.profile.username) {
         loggedOut.style.display = 'none';
         chooseHandle.style.display = 'block';
