@@ -2,909 +2,179 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Rincón Para Dos | Juegos & Momentos</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23141428' stroke='%23ff4d6d' stroke-width='3'/%3E%3Ctext x='50%25' y='56%25' font-size='36' text-anchor='middle' dominant-baseline='middle'%3E%F0%9F%92%9E%3C/text%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23141428'/%3E%3Ctext x='50%25' y='56%25' font-size='36' text-anchor='middle' dominant-baseline='middle'%3E%F0%9F%92%9E%3C/text%3E%3C/svg%3E" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Rincón Para Dos | Minijuegos en Pareja</title>
   <link rel="stylesheet" href="shared/theme.css" />
   <style>
-    :root {
-      --nav-h: 64px;
+    .wrap { max-width: 540px; margin: 0 auto; padding: 16px 14px 48px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px;
     }
-
-    body {
-      padding-bottom: calc(var(--nav-h) + 20px);
-    }
-
-    .wrap {
-      max-width: 540px;
-      margin: 0 auto;
-      padding: 12px 14px 24px;
-    }
-
-    /* Notificación flotante superior */
-    .float-notif {
-      position: fixed;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-140%);
-      width: calc(100% - 28px);
-      max-width: 480px;
-      background: linear-gradient(135deg, #16a34a, #15803d);
-      color: #fff;
-      padding: 12px 16px;
-      border-radius: 14px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      text-align: center;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-      z-index: 200;
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-      pointer-events: none;
-    }
-
-    .float-notif.show {
-      transform: translateX(-50%) translateY(0);
-    }
-
-    /* Ventana flotante de invitación a partida */
-    .invite-popup {
-      position: fixed;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-160%);
-      width: calc(100% - 28px);
-      max-width: 480px;
-      background: linear-gradient(145deg, #1e1b3a, #141428);
-      border: 1.5px solid #ff4d6d;
-      color: #fff;
-      padding: 14px;
-      border-radius: 16px;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
-      z-index: 220;
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .invite-popup.show {
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .invite-popup-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .invite-popup-actions .btn-mini {
-      flex: 1;
-      justify-content: center;
-      padding: 8px 10px;
-      font-size: 0.78rem;
-    }
-
-    /* Barra superior fija */
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
-      border-radius: 18px;
-      background: linear-gradient(145deg, rgba(255, 77, 109, 0.16), rgba(15, 15, 28, 0.92));
-      border: 1px solid rgba(255, 77, 109, 0.25);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .brand h1 {
-      font-size: 1.15rem;
-      font-weight: 800;
-      margin: 0;
-      line-height: 1.1;
-    }
-
-    .brand small {
-      display: block;
-      font-size: 0.68rem;
-      color: var(--muted, #94a3b8);
-    }
-
-    .bell-btn {
-      position: relative;
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(0, 0, 0, 0.35);
-      color: #fff;
-      font-size: 1.15rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .bell-badge {
-      position: absolute;
-      top: -4px;
-      right: -4px;
-      min-width: 18px;
-      height: 18px;
-      padding: 0 5px;
-      border-radius: 999px;
-      background: #ff4d6d;
-      color: #fff;
-      font-size: 0.66rem;
-      font-weight: 800;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 2px 6px rgba(255, 77, 109, 0.5);
-    }
-
-    /* Modales */
-    .notif-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.6);
-      z-index: 90;
-      display: none;
-      align-items: flex-start;
-      justify-content: center;
-      padding: 68px 14px 14px;
-    }
-
-    .notif-backdrop.open {
-      display: flex;
-    }
-
-    .notif-drawer {
-      width: 100%;
-      max-width: 500px;
-      max-height: 75vh;
-      overflow-y: auto;
-      background: #141428;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 20px;
-      padding: 14px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
-    }
-
-    .picker-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    .picker-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      padding: 14px 10px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: #fff;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .picker-btn:active {
-      transform: scale(0.97);
-    }
-
-    .picker-btn .ico {
-      font-size: 1.5rem;
-    }
+    .brand { display: flex; flex-direction: column; }
+    .brand strong { font-size: 1.15rem; letter-spacing: -0.02em; }
+    .brand span { font-size: 0.76rem; color: var(--muted); }
 
     .panel {
-      background: var(--panel, rgba(255, 255, 255, 0.04));
-      border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
-      border-radius: 18px;
-      padding: 14px;
-      margin-bottom: 12px;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 18px; padding: 14px; margin-bottom: 12px;
     }
-
     .section-title {
-      font-size: 0.95rem;
-      font-weight: 800;
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      font-size: 0.9rem; font-weight: 800; margin-bottom: 8px;
+      display: flex; align-items: center; justify-content: space-between;
     }
 
-    .tab-view {
-      display: none;
+    /* Tarjetas de Juegos */
+    .games-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
     }
-
-    .tab-view.active {
-      display: block;
+    .game-card {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 16px; padding: 12px; display: flex;
+      flex-direction: column; justify-content: space-between; gap: 10px;
     }
+    .game-icon { font-size: 1.6rem; line-height: 1; }
+    .game-name { font-size: 0.92rem; font-weight: 800; margin-top: 6px; }
+    .game-desc { font-size: 0.73rem; color: var(--muted); line-height: 1.3; margin-top: 2px; }
+    .game-actions { display: flex; flex-direction: column; gap: 6px; }
+    .game-actions .btn { width: 100%; font-size: 0.76rem; padding: 8px 10px; text-align: center; }
 
-    .sub-tabs {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    .sub-tab {
-      flex: 1;
-      padding: 8px;
-      border-radius: 10px;
-      border: 1px solid var(--border, rgba(255, 255, 255, 0.1));
-      background: rgba(0, 0, 0, 0.25);
-      color: var(--muted, #94a3b8);
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .sub-tab.active {
-      background: rgba(255, 77, 109, 0.2);
-      border-color: rgba(255, 77, 109, 0.5);
-      color: #fff;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin: 10px 0;
-    }
-
-    .stat-box {
-      background: rgba(0, 0, 0, 0.28);
-      border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
-      border-radius: 12px;
-      padding: 8px 6px;
-      text-align: center;
-    }
-
-    .stat-val {
-      font-size: 0.98rem;
-      font-weight: 800;
-      color: #fff;
-    }
-
-    .stat-lbl {
-      font-size: 0.66rem;
-      color: var(--muted, #94a3b8);
-      margin-top: 2px;
-    }
-
-    .input-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .input-row input {
-      flex: 1;
-      background: rgba(0, 0, 0, 0.35);
-      border: 1px solid var(--border, rgba(255, 255, 255, 0.14));
-      color: #fff;
-      border-radius: 11px;
-      padding: 9px 11px;
-      font-size: 0.84rem;
-      outline: none;
-    }
-
-    .edit-name-box {
-      margin-top: 10px;
-      padding: 10px;
-      border-radius: 12px;
-      background: rgba(0, 0, 0, 0.25);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .handle-msg {
-      font-size: 0.78rem;
-      margin-top: 6px;
-      min-height: 18px;
-      font-weight: 600;
+    /* Banner Mapa */
+    .map-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: linear-gradient(135deg, rgba(14,165,233,0.14), rgba(168,85,247,0.14));
+      border: 1px solid rgba(56,189,248,0.35);
+      border-radius: 16px; padding: 12px 14px; margin-bottom: 12px;
+      text-decoration: none; color: var(--text);
     }
 
     .list-item {
-      background: rgba(0, 0, 0, 0.24);
-      border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
-      border-radius: 12px;
-      padding: 9px 11px;
-      margin-bottom: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.83rem;
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 6px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 0.82rem;
     }
-
-    .active-match-item {
-      background: linear-gradient(135deg, rgba(255, 77, 109, 0.1), rgba(15, 15, 28, 0.85));
-      border: 1px solid rgba(255, 77, 109, 0.32);
-      border-radius: 14px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .status-dot {
-      display: inline-block;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #64748b;
-      margin-right: 4px;
-    }
-
-    .status-dot.online {
-      background: #22c55e;
-      box-shadow: 0 0 6px #22c55e;
-    }
-
-    .btn-mini {
-      padding: 5px 9px;
-      font-size: 0.72rem;
-      border-radius: 8px;
-      border: none;
-      font-weight: 700;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .btn-accept {
-      background: #22c55e;
-      color: #052e16;
-    }
-
-    .btn-reject {
-      background: rgba(248, 113, 113, 0.2);
-      color: #fca5a5;
-      border: 1px solid rgba(248, 113, 113, 0.35);
-    }
-
-    .btn-play-friend {
-      background: rgba(255, 77, 109, 0.22);
-      color: #fda4af;
-      border: 1px solid rgba(255, 77, 109, 0.4);
-    }
-
-    .countdown-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.3);
-      border-radius: 12px;
-      padding: 8px 12px;
-      font-size: 0.78rem;
-      margin-bottom: 10px;
-    }
-
-    .map-card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      text-decoration: none;
-      color: inherit;
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(15, 15, 28, 0.9));
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      border-radius: 16px;
-      padding: 13px 14px;
-      margin-bottom: 14px;
-    }
-
-    .tiktok-card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      text-decoration: none;
-      color: inherit;
-      background: linear-gradient(135deg, rgba(255, 0, 80, 0.14), rgba(0, 242, 234, 0.1));
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 16px;
-      padding: 12px 14px;
-      margin-top: 12px;
-    }
-
-    .games-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin-top: 10px;
-    }
-
-    .game-tile {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.06), rgba(15, 15, 28, 0.85));
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 18px;
-      padding: 14px 12px;
-      overflow: hidden;
-    }
-
-    .game-tile::before {
-      content: "";
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 3px;
-      background: var(--tile-accent, #ff4d6d);
-    }
-
-    .tile-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-
-    .tile-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.3rem;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .tile-tag {
-      font-size: 0.62rem;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-      padding: 3px 7px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      color: #e2e8f0;
-    }
-
-    .tile-title {
-      font-size: 0.94rem;
-      font-weight: 800;
-      color: #ffffff;
-      margin-bottom: 4px;
-      line-height: 1.2;
-    }
-
-    .tile-desc {
-      font-size: 0.72rem;
-      color: var(--muted, #94a3b8);
-      line-height: 1.35;
-      margin-bottom: 12px;
-    }
-
-    .tile-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .tile-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      padding: 8px 6px;
-      border-radius: 11px;
-      font-size: 0.73rem;
-      font-weight: 700;
-      text-decoration: none;
-    }
-
-    .tile-btn-main {
-      background: linear-gradient(135deg, #ff4d6d, #e11d48);
-      color: #fff;
-    }
-
-    .tile-btn-sub {
-      background: rgba(255, 255, 255, 0.06);
-      color: #e2e8f0;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    /* Navegación inferior fija */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: var(--nav-h);
-      background: rgba(15, 15, 28, 0.96);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      z-index: 80;
-      padding-bottom: env(safe-area-inset-bottom);
-    }
-
-    .nav-btn {
-      position: relative;
-      flex: 1;
-      height: 100%;
-      background: none;
-      border: none;
-      color: var(--muted, #94a3b8);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      font-size: 0.68rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .nav-btn span.ico {
-      font-size: 1.2rem;
-    }
-
-    .nav-btn.active {
-      color: #ff4d6d;
-    }
-
-    @media (max-width: 339px) {
-      .games-grid {
-        grid-template-columns: 1fr;
-      }
+    .row { display: flex; gap: 8px; }
+    .input {
+      flex: 1; background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); border-radius: 11px; padding: 9px 12px; font-size: 0.84rem;
     }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <!-- Barra superior con campana de notificaciones -->
-    <header class="topbar">
+    <header>
       <div class="brand">
-        <span style="font-size:1.5rem;">💞</span>
-        <div>
-          <h1>Rincón Para Dos</h1>
-          <small id="topUserLabel">Juegos & Momentos</small>
-        </div>
+        <strong>💞 Rincón Para Dos</strong>
+        <span>Minijuegos gratis · Sin anuncios</span>
       </div>
-      <button class="bell-btn" onclick="toggleNotifications()" aria-label="Notificaciones">
-        🔔
-        <span class="bell-badge" id="bellBadge">0</span>
-      </button>
+      <div id="authArea">
+        <button class="btn btn-primary" style="font-size:0.78rem;padding:8px 12px;" onclick="loginGoogle()">Entrar con Google</button>
+      </div>
     </header>
 
-    <!-- Aviso rápido para iniciar sesión o elegir @usuario -->
-    <section class="panel" id="authBanner" style="display:none; text-align:center;">
-      <p style="font-size:0.84rem;color:var(--muted,#94a3b8);margin-bottom:10px;">
-        Inicia sesión con Google para crear tu <strong>@usuario</strong>, agregar amigos y sumar al Ranking Semanal.
-      </p>
-      <button class="btn btn-primary" style="width:100%;" onclick="loginGoogle()">🔑 Iniciar sesión con Google</button>
-    </section>
-
-    <section class="panel" id="chooseHandleView" style="display:none;">
-      <strong style="font-size:0.96rem;">✨ Elige tu @usuario único</strong>
-      <p style="font-size:0.78rem;color:var(--muted,#94a3b8);margin-top:3px;">
-        Será permanente. Solo letras, números y guion bajo.
-      </p>
-      <div class="input-row">
-        <input type="text" id="newHandleInput" placeholder="Ej: angel_27" maxlength="20" />
-        <button class="btn btn-primary" id="saveHandleBtn" style="padding:8px 14px;font-size:0.78rem;" onclick="saveCustomHandle()">Guardar</button>
+    <!-- Acceso al Mapa -->
+    <a href="mapa/" class="map-banner">
+      <div>
+        <strong style="font-size:0.9rem;">🗺️ Mapa de Recuerdos</strong>
+        <div style="font-size:0.73rem;color:var(--muted);">Lugares especiales, metas y recuerdos juntos</div>
       </div>
-      <div class="handle-msg" id="handleMsg"></div>
-    </section>
+      <span class="badge badge-blue">Abrir →</span>
+    </a>
 
-    <!-- ==================== PESTAÑA 1: INICIO ==================== -->
-    <div id="tab-home" class="tab-view active">
-      <section class="panel">
-        <!-- Mapa de PRIMERO -->
-        <a class="map-card" href="mapa/">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <div class="tile-icon" style="border-color:rgba(56,189,248,0.35);">🗺️</div>
-            <div>
-              <strong style="font-size:0.94rem;">Mapa de Momentos & Destinos</strong>
-              <div style="font-size:0.74rem;color:var(--muted,#94a3b8);">Destinos en Colombia, presupuesto, checklists y tarjetas.</div>
-            </div>
-          </div>
-          <span style="font-size:1.1rem;">→</span>
-        </a>
-
-        <!-- Juegos DESPUÉS -->
-        <div class="section-title">
-          <span>🎮 Experiencias y Juegos</span>
-          <span class="badge badge-pink">Pareja ×3</span>
-        </div>
-
-        <div class="games-grid">
-          <article class="game-tile" style="--tile-accent: linear-gradient(90deg, #ff4d6d, #fb7185);">
-            <div>
-              <div class="tile-top">
-                <div class="tile-icon">🌉</div>
-                <span class="tile-tag">Co-op</span>
-              </div>
-              <div class="tile-title">El Puente</div>
-              <p class="tile-desc">Crucen niveles en equipo y sumen juntos al ranking.</p>
-            </div>
-            <div class="tile-actions">
-              <a class="tile-btn tile-btn-main" href="puente/?mode=pair">🤝 Pareja (×3)</a>
-              <a class="tile-btn tile-btn-sub" href="puente/?mode=solo">👤 Solitario (×1)</a>
-            </div>
-          </article>
-
-          <article class="game-tile" style="--tile-accent: linear-gradient(90deg, #f59e0b, #fbbf24);">
-            <div>
-              <div class="tile-top">
-                <div class="tile-icon">🏗️</div>
-                <span class="tile-tag">2D Canvas</span>
-              </div>
-              <div class="tile-title">Torre en Equilibrio</div>
-              <p class="tile-desc">Apila bloques exactos y logra combos perfectos.</p>
-            </div>
-            <div class="tile-actions">
-              <a class="tile-btn tile-btn-main" href="torre/?mode=pair">🤝 Pareja (×3)</a>
-              <a class="tile-btn tile-btn-sub" href="torre/?mode=solo">👤 Solitario (×1)</a>
-            </div>
-          </article>
-
-          <article class="game-tile" style="--tile-accent: linear-gradient(90deg, #a855f7, #ec4899);">
-            <div>
-              <div class="tile-top">
-                <div class="tile-icon">🧠</div>
-                <span class="tile-tag">Didáctico</span>
-              </div>
-              <div class="tile-title">Aventura de Trivia</div>
-              <p class="tile-desc">Colombia, ciencia, cine y lógica con rachas de fuego.</p>
-            </div>
-            <div class="tile-actions">
-              <a class="tile-btn tile-btn-main" href="trivia/?mode=pair">🤝 Pareja (×3)</a>
-              <a class="tile-btn tile-btn-sub" href="trivia/?mode=solo">👤 Solitario (×1)</a>
-            </div>
-          </article>
-
-          <article class="game-tile" style="--tile-accent: linear-gradient(90deg, #0ea5e9, #4ade80);">
-            <div>
-              <div class="tile-top">
-                <div class="tile-icon">⚡</div>
-                <span class="tile-tag">Neón</span>
-              </div>
-              <div class="tile-title">Laberinto de Energía</div>
-              <p class="tile-desc">Gira los circuitos luminosos y conecta la corriente.</p>
-            </div>
-            <div class="tile-actions">
-              <a class="tile-btn tile-btn-main" href="neon/?mode=pair">🤝 Pareja (×3)</a>
-              <a class="tile-btn tile-btn-sub" href="neon/?mode=solo">👤 Solitario (×1)</a>
-            </div>
-          </article>
-        </div>
-
-        <!-- Link a TikTok @rinconparados -->
-        <a class="tiktok-card" href="https://www.tiktok.com/@rinconparados" target="_blank" rel="noopener noreferrer">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <div class="tile-icon" style="border-color:rgba(255,255,255,0.2);">🎵</div>
-            <div>
-              <strong style="font-size:0.9rem;">Síguenos en TikTok</strong>
-              <div style="font-size:0.74rem;color:var(--muted,#94a3b8);">@rinconparados</div>
-            </div>
-          </div>
-          <span style="font-size:0.8rem;font-weight:700;color:#fff;">Ver →</span>
-        </a>
-      </section>
-
-      <!-- Sección: Partidas en curso (se guardan por 15 min) -->
-      <section class="panel" id="activeMatchesPanel" style="display:none;">
-        <div class="section-title">
-          <span>⏳ Partidas en curso</span>
-          <span class="badge badge-amber" id="activeMatchesCount">0</span>
-        </div>
-        <p style="font-size:0.73rem;color:var(--muted,#94a3b8);margin-bottom:8px;">
-          Tu progreso con cada amigo se guarda hasta <strong>15 minutos</strong> desde la última jugada.
-        </p>
-        <div id="activeMatchesList"></div>
-      </section>
-    </div>
-
-    <!-- ==================== PESTAÑA 2: AMIGOS ==================== -->
-    <div id="tab-friends" class="tab-view">
-      <section class="panel">
-        <div class="section-title">
-          <span>👥 Agregar amigos</span>
-        </div>
-        <p style="font-size:0.76rem;color:var(--muted,#94a3b8);margin-bottom:8px;">
-          Busca a tu pareja o amigo por su <strong>@usuario</strong> o envíale tu enlace directo por WhatsApp:
-        </p>
-        <div class="input-row">
-          <input type="text" id="friendInput" placeholder="Buscar por @usuario (ej: angel_27)" />
-          <button class="btn btn-primary" style="padding:8px 12px;font-size:0.78rem;" onclick="sendFriendRequest()">+ Agregar</button>
-        </div>
-        <div style="display:flex;gap:8px;margin-top:10px;">
-          <button class="btn btn-ghost" style="flex:1;font-size:0.76rem;padding:8px;" onclick="copyInviteLink()">🔗 Copiar mi enlace</button>
-          <a class="btn btn-green" id="waShareLink" href="#" target="_blank" style="flex:1;font-size:0.76rem;padding:8px;text-align:center;">📲 Enviar por WhatsApp</a>
-        </div>
-      </section>
-
-      <section class="panel">
-        <div class="section-title">
-          <span>Mis amigos</span>
-          <span class="badge badge-green" id="friendsCountBadge">0</span>
-        </div>
-        <div id="friendsList">
-          <div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">Inicia sesión para ver tus amigos.</div>
-        </div>
-      </section>
-    </div>
-
-    <!-- ==================== PESTAÑA 3: RANKING & HISTORIAL ==================== -->
-    <div id="tab-ranking" class="tab-view">
-      <section class="panel">
-        <div class="sub-tabs">
-          <button class="sub-tab active" id="subRankingBtn" onclick="switchRankSub('rank')">🏆 Ranking Semanal</button>
-          <button class="sub-tab" id="subHistoryBtn" onclick="switchRankSub('hist')">📜 Mi Historial</button>
-        </div>
-
-        <div id="subRankingView">
-          <div class="section-title">
-            <span>Tabla de posiciones</span>
-            <span class="badge badge-amber" id="weekLabel">Semana</span>
-          </div>
-          <div class="countdown-bar">
-            <span>⏳ Cierre (Lunes 00:00 COL)</span>
-            <strong id="countdownText">--d --h --m --s</strong>
-          </div>
-          <div id="rankingList">
-            <div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">Cargando ranking...</div>
-          </div>
-        </div>
-
-        <div id="subHistoryView" style="display:none;">
-          <p style="font-size:0.76rem;color:var(--muted,#94a3b8);margin-bottom:8px;">
-            Tus últimas partidas registradas en <strong>Rincón Para Dos</strong>:
-          </p>
-          <div id="historyList">
-            <div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">Inicia sesión para ver tu historial.</div>
-          </div>
-        </div>
-      </section>
-    </div>
-
-    <!-- ==================== PESTAÑA 4: PERFIL ==================== -->
-    <div id="tab-profile" class="tab-view">
-      <section class="panel" id="profileLoggedIn" style="display:none;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+    <!-- Juegos Disponibles (4) -->
+    <div class="panel">
+      <div class="section-title">
+        <span>🎮 Juegos disponibles</span>
+        <span class="badge badge-amber">4 juegos</span>
+      </div>
+      <div class="games-grid">
+        <!-- Torre en Equilibrio (Pareja + Solo) -->
+        <div class="game-card">
           <div>
-            <strong id="uName" style="font-size:1.05rem;">Usuario</strong>
-            <div style="font-size:0.8rem;color:var(--accent-soft,#fda4af);" id="uHandle">@usuario</div>
+            <div class="game-icon">🏗️</div>
+            <div class="game-name">Torre en Equilibrio</div>
+            <div class="game-desc">Apila bloques con precisión antes de que caiga.</div>
           </div>
-          <button class="btn btn-ghost" style="padding:6px 10px;font-size:0.74rem;" onclick="toggleEditName()">✏️ Nombre</button>
-        </div>
-
-        <div id="editNameBox" class="edit-name-box" style="display:none;">
-          <div style="font-size:0.76rem;color:var(--muted,#94a3b8);">
-            Cambia tu nombre visible de jugador. Tu <strong>@usuario</strong> no cambiará.
-          </div>
-          <div class="input-row">
-            <input type="text" id="editNameInput" placeholder="Nuevo nombre de jugador" maxlength="24" />
-            <button class="btn btn-primary" id="saveNameBtn" style="padding:8px 12px;font-size:0.76rem;" onclick="saveDisplayName()">Guardar</button>
-          </div>
-          <div class="handle-msg" id="nameMsg"></div>
-        </div>
-
-        <div class="stats-grid">
-          <div class="stat-box">
-            <div class="stat-val" id="stPoints">0 pts</div>
-            <div class="stat-lbl">Histórico</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-val" id="stGames">0</div>
-            <div class="stat-lbl">Partidas</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-val" id="stFriends">0</div>
-            <div class="stat-lbl">Amigos</div>
+          <div class="game-actions">
+            <a href="torre/?mode=pair" class="btn btn-primary">🤝 Pareja (×3)</a>
+            <a href="torre/?mode=solo" class="btn btn-ghost">👤 Solitario (×1)</a>
           </div>
         </div>
 
-        <a class="tiktok-card" href="https://www.tiktok.com/@rinconparados" target="_blank" rel="noopener noreferrer" style="margin-bottom:10px;">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <span style="font-size:1.25rem;">🎵</span>
-            <strong style="font-size:0.85rem;">TikTok @rinconparados</strong>
+        <!-- El Puente (Pareja + Solo) -->
+        <div class="game-card">
+          <div>
+            <div class="game-icon">🌉</div>
+            <div class="game-name">El Puente</div>
+            <div class="game-desc">Calcula el largo exacto y cruza cada plataforma.</div>
           </div>
-          <span style="font-size:0.78rem;color:var(--muted,#94a3b8);">Abrir →</span>
-        </a>
+          <div class="game-actions">
+            <a href="puente/?mode=pair" class="btn btn-primary">🤝 Pareja (×3)</a>
+            <a href="puente/?mode=solo" class="btn btn-ghost">👤 Solitario (×1)</a>
+          </div>
+        </div>
 
-        <button class="btn btn-ghost" style="width:100%;" onclick="logoutUser()">Cerrar sesión</button>
-      </section>
+        <!-- Aventura de Trivia (Solo) -->
+        <div class="game-card">
+          <div>
+            <div class="game-icon">🧠</div>
+            <div class="game-name">Aventura de Trivia</div>
+            <div class="game-desc">Pon a prueba tus conocimientos y suma puntos.</div>
+          </div>
+          <div class="game-actions">
+            <a href="trivia/?mode=solo" class="btn btn-ghost">👤 Solitario (×1)</a>
+          </div>
+        </div>
 
-      <section class="panel" id="profileLoggedOut" style="text-align:center;">
-        <p style="font-size:0.84rem;color:var(--muted,#94a3b8);margin-bottom:10px;">
-          Aún no has iniciado sesión.
-        </p>
-        <button class="btn btn-primary" style="width:100%;" onclick="loginGoogle()">🔑 Iniciar sesión con Google</button>
-      </section>
+        <!-- Laberinto de Energía (Solo) -->
+        <div class="game-card">
+          <div>
+            <div class="game-icon">⚡</div>
+            <div class="game-name">Laberinto de Energía</div>
+            <div class="game-desc">Conecta el circuito desde el rayo hasta la batería.</div>
+          </div>
+          <div class="game-actions">
+            <a href="neon/?mode=solo" class="btn btn-ghost">👤 Solitario (×1)</a>
+          </div>
+        </div>
+      </div>
     </div>
-  </div>
 
-  <!-- Bandeja deslizable de Notificaciones -->
-  <div class="notif-backdrop" id="notifBackdrop" onclick="if(event.target===this) toggleNotifications()">
-    <div class="notif-drawer">
+    <!-- Partidas en curso (solo pareja) -->
+    <div class="panel" id="activeMatchesPanel" style="display:none;">
       <div class="section-title">
-        <span>🔔 Notificaciones</span>
-        <button class="btn-mini btn-reject" onclick="toggleNotifications()">Cerrar</button>
+        <span>⏳ Partidas en curso</span>
+        <span class="badge badge-green">15 min</span>
       </div>
-      <div id="notifList">
-        <div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">No tienes notificaciones pendientes.</div>
-      </div>
+      <div id="activeMatchesList"></div>
     </div>
-  </div>
 
-  <!-- Selector de juego al tocar "Jugar ×3" desde Amigos -->
-  <div class="notif-backdrop" id="gamePickerBackdrop" onclick="if(event.target===this) closeGamePicker()">
-    <div class="notif-drawer">
+    <!-- Amigos -->
+    <div class="panel" id="friendsPanel" style="display:none;">
       <div class="section-title">
-        <span id="pickerTitle">🎮 Elige un juego (×3)</span>
-        <button class="btn-mini btn-reject" onclick="closeGamePicker()">Cerrar</button>
+        <span>👥 Tus amigos</span>
       </div>
-      <div class="picker-grid">
-        <button class="picker-btn" onclick="confirmInviteGame('puente', 'El Puente')">
-          <span class="ico">🌉</span>
-          El Puente
-        </button>
-        <button class="picker-btn" onclick="confirmInviteGame('torre', 'Torre en Equilibrio')">
-          <span class="ico">🏗️</span>
-          Torre en Equilibrio
-        </button>
-        <button class="picker-btn" onclick="confirmInviteGame('trivia', 'Aventura de Trivia')">
-          <span class="ico">🧠</span>
-          Aventura de Trivia
-        </button>
-        <button class="picker-btn" onclick="confirmInviteGame('neon', 'Laberinto de Energía')">
-          <span class="ico">⚡</span>
-          Laberinto de Energía
-        </button>
+      <div class="row" style="margin-bottom:8px;">
+        <input type="text" class="input" id="friendInput" placeholder="Buscar por @usuario..." />
+        <button class="btn btn-primary" style="padding:8px 12px;font-size:0.78rem;" onclick="addFriendByUsername()">Agregar</button>
+      </div>
+      <div id="friendsList"></div>
+    </div>
+
+    <!-- Ranking Semanal -->
+    <div class="panel">
+      <div class="section-title">
+        <span>🏆 Ranking semanal</span>
+        <span class="badge badge-pink" id="weekBadge">Esta semana</span>
+      </div>
+      <div id="rankingList">
+        <div class="list-item"><span style="color:var(--muted);">Cargando clasificación...</span></div>
       </div>
     </div>
   </div>
-
-  <!-- Barra de navegación inferior -->
-  <nav class="bottom-nav">
-    <button class="nav-btn active" id="nav-home" onclick="switchTab('home')">
-      <span class="ico">🏠</span>Inicio
-    </button>
-    <button class="nav-btn" id="nav-friends" onclick="switchTab('friends')">
-      <span class="ico">👥</span>Amigos
-    </button>
-    <button class="nav-btn" id="nav-ranking" onclick="switchTab('ranking')">
-      <span class="ico">🏆</span>Ranking
-    </button>
-    <button class="nav-btn" id="nav-profile" onclick="switchTab('profile')">
-      <span class="ico">👤</span>Perfil
-    </button>
-  </nav>
 
   <div class="toast" id="toast"></div>
-  <div class="float-notif" id="floatNotif"></div>
-  <div class="invite-popup" id="invitePopup">
-    <div id="invitePopupText" style="font-size:0.86rem;font-weight:700;line-height:1.35;"></div>
-    <div class="invite-popup-actions">
-      <button class="btn-mini btn-accept" id="inviteJoinBtn">🎮 Unirse ahora</button>
-      <button class="btn-mini btn-reject" onclick="dismissInvitePopup()">Después</button>
-    </div>
-  </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -912,816 +182,135 @@
   <script src="shared/firebase-core.js"></script>
 
   <script>
-    let unsubSocial = null;
-    let unsubInvites = null;
-    let unsubActiveMatches = null;
-    let friendListCache = [];
-    let pendingCache = [];
-    let gameInvitesCache = [];
-    let activeMatchesCache = [];
-    let activePopupInviteId = null;
-    let presenceTimer = null;
-    let activeMatchTickTimer = null;
-    let selectedFriendForInvite = null;
-
-    const GAME_NAMES = {
-      puente: 'El Puente',
-      torre: 'Torre en Equilibrio',
-      trivia: 'Aventura de Trivia',
-      neon: 'Laberinto de Energía'
-    };
-
-    const GAME_ICONS = {
-      puente: '🌉',
-      torre: '🏗️',
-      trivia: '🧠',
-      neon: '⚡'
-    };
-
-    (function captureAddParam() {
-      const addUser = new URLSearchParams(window.location.search).get('add');
-      if (addUser) {
-        const clean = addUser.trim().replace(/^@/, '').toLowerCase();
-        if (clean) localStorage.setItem('rpd_pending_add', clean);
-      }
-    })();
-
-    function showFloatNotif(msg) {
-      const el = document.getElementById('floatNotif');
-      if (!el) return RPD.toast(msg);
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(window._floatTimer);
-      window._floatTimer = setTimeout(() => el.classList.remove('show'), 4500);
-    }
-
-    function switchTab(tab) {
-      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
-      document.getElementById(`tab-${tab}`).classList.add('active');
-      document.getElementById(`nav-${tab}`).classList.add('active');
-      if (tab === 'ranking') loadMatchHistory();
-      if (tab === 'friends' && friendListCache.length) renderFriendsList();
-    }
-
-    function switchRankSub(sub) {
-      const isRank = sub === 'rank';
-      document.getElementById('subRankingBtn').classList.toggle('active', isRank);
-      document.getElementById('subHistoryBtn').classList.toggle('active', !isRank);
-      document.getElementById('subRankingView').style.display = isRank ? 'block' : 'none';
-      document.getElementById('subHistoryView').style.display = isRank ? 'none' : 'block';
-      if (!isRank) loadMatchHistory();
-    }
-
-    function toggleNotifications() {
-      document.getElementById('notifBackdrop').classList.toggle('open');
-    }
-
-    function openGamePicker(toUid, toName, toUsername) {
-      selectedFriendForInvite = { toUid, toName, toUsername };
-      document.getElementById('pickerTitle').textContent = `🎮 Invitar a @${toUsername} (×3)`;
-      document.getElementById('gamePickerBackdrop').classList.add('open');
-    }
-
-    function closeGamePicker() {
-      document.getElementById('gamePickerBackdrop').classList.remove('open');
-    }
-
-    async function confirmInviteGame(game, gameName) {
-      if (!selectedFriendForInvite) return;
-      const { toUid, toName, toUsername } = selectedFriendForInvite;
-      closeGamePicker();
-      await inviteFriendToGame(toUid, toName, toUsername, game, gameName);
-    }
-
-    function formatPoints(n) {
-      return Number(n || 0).toLocaleString('es-CO');
-    }
-
-    function formatCompact(n) {
-      const num = Number(n || 0);
-      if (num >= 1000000) return (num / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
-      if (num >= 100000) return (num / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
-      return num.toLocaleString('es-CO');
-    }
+    const PAIR_GAMES = new Set(['torre', 'puente']);
 
     async function loginGoogle() {
-      const provider = new firebase.auth.GoogleAuthProvider();
       try {
-        await RPD.auth.signInWithPopup(provider);
+        await RPD.signInWithGoogle();
       } catch (e) {
-        if (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment') {
-          await RPD.auth.signInWithRedirect(provider);
-        } else {
-          RPD.toast(`Error: ${e.code || e.message}`);
-        }
+        RPD.toast('No se pudo iniciar sesión');
       }
     }
 
-    RPD.auth.getRedirectResult().catch(e => {
-      if (e) RPD.toast(`Error: ${e.code || e.message}`);
-    });
-
-    async function logoutUser() {
-      if (unsubSocial) unsubSocial();
-      if (unsubInvites) unsubInvites();
-      if (unsubActiveMatches) unsubActiveMatches();
-      if (presenceTimer) clearInterval(presenceTimer);
-      if (activeMatchTickTimer) clearInterval(activeMatchTickTimer);
+    async function logout() {
       await RPD.auth.signOut();
+      location.reload();
     }
 
-    function startPresence(uid) {
-      if (presenceTimer) clearInterval(presenceTimer);
-      const ping = () => {
-        RPD.db.collection('profiles').doc(uid).set({
-          lastSeen: firebase.firestore.FieldValue.serverTimestamp(),
-          currentView: 'Inicio'
-        }, { merge: true }).catch(() => {});
-      };
-      ping();
-      presenceTimer = setInterval(ping, 60000);
+    async function addFriendByUsername() {
+      const inp = document.getElementById('friendInput');
+      const username = (inp.value || '').trim().replace(/^@/, '').toLowerCase();
+      if (!username) return;
+      if (typeof RPD.addFriendByUsername === 'function') {
+        await RPD.addFriendByUsername(username);
+        inp.value = '';
+        renderFriends();
+      } else {
+        RPD.toast('Función de agregar amigo no disponible');
+      }
     }
 
-    async function saveCustomHandle() {
-      if (!RPD.currentUser) return;
-      const input = document.getElementById('newHandleInput');
-      const msg = document.getElementById('handleMsg');
-      const btn = document.getElementById('saveHandleBtn');
-
-      const raw = input.value.trim().replace(/^@/, '').toLowerCase();
-      if (!/^[a-z0-9_]{3,20}$/.test(raw)) {
-        msg.style.color = '#f87171';
-        msg.textContent = 'Usa de 3 a 20 caracteres: solo letras, números o _.';
+    function renderFriends() {
+      const list = document.getElementById('friendsList');
+      const friends = (RPD.profile && RPD.profile.friends) || [];
+      if (!friends.length) {
+        list.innerHTML = `<div class="list-item"><span style="color:var(--muted);">Aún no tienes amigos agregados.</span></div>`;
         return;
       }
-
-      btn.disabled = true;
-      msg.style.color = '#fbbf24';
-      msg.textContent = 'Verificando disponibilidad...';
-
-      try {
-        const uRef = RPD.db.collection('usernames').doc(raw);
-        const uDoc = await uRef.get();
-
-        if (uDoc.exists && uDoc.data().uid !== RPD.currentUser.uid) {
-          msg.style.color = '#f87171';
-          msg.textContent = `❌ @${raw} ya está ocupado. Prueba con otro.`;
-          btn.disabled = false;
-          return;
-        }
-
-        const displayName = RPD.currentUser.displayName || raw;
-        const pRef = RPD.db.collection('profiles').doc(RPD.currentUser.uid);
-
-        const batch = RPD.db.batch();
-        batch.set(uRef, {
-          uid: RPD.currentUser.uid,
-          username: raw,
-          displayName,
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
-
-        batch.set(pRef, {
-          uid: RPD.currentUser.uid,
-          username: raw,
-          displayName,
-          email: RPD.currentUser.email || '',
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
-
-        await batch.commit();
-
-        RPD.profile = {
-          ...(RPD.profile || {}),
-          uid: RPD.currentUser.uid,
-          username: raw,
-          displayName,
-          stats: (RPD.profile && RPD.profile.stats) || {},
-          friends: (RPD.profile && RPD.profile.friends) || []
-        };
-
-        RPD.toast(`¡Bienvenido @${raw}!`);
-        listenSocial(RPD.currentUser.uid);
-        listenGameInvites(RPD.currentUser.uid);
-        listenActiveMatches(RPD.currentUser.uid);
-        startPresence(RPD.currentUser.uid);
-        renderUserUI();
-        checkAutoAddParam();
-      } catch (e) {
-        console.error('Error guardando usuario:', e);
-        msg.style.color = '#f87171';
-        msg.textContent = `Error: ${e.code || 'No se pudo guardar.'}`;
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    function toggleEditName() {
-      const box = document.getElementById('editNameBox');
-      const input = document.getElementById('editNameInput');
-      const msg = document.getElementById('nameMsg');
-      const isHidden = box.style.display === 'none';
-      box.style.display = isHidden ? 'block' : 'none';
-      msg.textContent = '';
-      if (isHidden && RPD.profile) {
-        input.value = RPD.profile.displayName || '';
-        input.focus();
-      }
-    }
-
-    async function saveDisplayName() {
-      if (!RPD.currentUser || !RPD.profile || !RPD.profile.username) return;
-      const input = document.getElementById('editNameInput');
-      const msg = document.getElementById('nameMsg');
-      const btn = document.getElementById('saveNameBtn');
-
-      const newName = input.value.trim();
-      if (newName.length < 2 || newName.length > 24) {
-        msg.style.color = '#f87171';
-        msg.textContent = 'Debe tener entre 2 y 24 caracteres.';
-        return;
-      }
-
-      btn.disabled = true;
-      msg.style.color = '#fbbf24';
-      msg.textContent = 'Guardando...';
-
-      try {
-        const uid = RPD.currentUser.uid;
-        const username = RPD.profile.username;
-        const weekId = RPD.getWeekId();
-
-        const batch = RPD.db.batch();
-        batch.set(RPD.db.collection('profiles').doc(uid), {
-          displayName: newName,
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
-
-        batch.set(RPD.db.collection('usernames').doc(username), {
-          displayName: newName,
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        }, { merge: true });
-
-        await batch.commit();
-
-        const rRef = RPD.db.collection('ranking').doc(weekId).collection('players').doc(uid);
-        const rSnap = await rRef.get();
-        if (rSnap.exists) await rRef.update({ displayName: newName });
-
-        RPD.profile.displayName = newName;
-        msg.style.color = '#4ade80';
-        msg.textContent = '✅ Nombre actualizado.';
-        RPD.toast(`Nombre cambiado a ${newName}`);
-        renderUserUI();
-
-        setTimeout(() => {
-          document.getElementById('editNameBox').style.display = 'none';
-          msg.textContent = '';
-        }, 700);
-      } catch (e) {
-        msg.style.color = '#f87171';
-        msg.textContent = 'No se pudo actualizar.';
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    function getMyInviteUrl() {
-      const base = `${window.location.origin}${window.location.pathname}`;
-      return RPD.profile && RPD.profile.username ? `${base}?add=${RPD.profile.username}` : base;
-    }
-
-    function copyInviteLink() {
-      if (!RPD.profile || !RPD.profile.username) return RPD.toast('Inicia sesión primero.');
-      navigator.clipboard?.writeText(getMyInviteUrl());
-      RPD.toast('🔗 Enlace copiado. ¡Mándaselo a tu pareja!');
-    }
-
-    async function sendFriendRequest(forcedUsername = '', fromLink = false) {
-      if (!RPD.currentUser || !RPD.profile) {
-        return showFloatNotif('Inicia sesión primero para agregar amigos.');
-      }
-      const input = document.getElementById('friendInput');
-      const raw = (forcedUsername || input.value).trim().replace(/^@/, '').toLowerCase();
-      if (!raw) return RPD.toast('Escribe un @usuario.');
-      if (raw === (RPD.profile.username || '').toLowerCase()) {
-        return RPD.toast('No puedes agregarte a ti mismo.');
-      }
-
-      try {
-        const doc = await RPD.db.collection('usernames').doc(raw).get();
-        if (!doc.exists) {
-          return showFloatNotif(`No se encontró al usuario @${raw}.`);
-        }
-        const target = doc.data();
-        const myUid = RPD.currentUser.uid;
-        const reqId = [myUid, target.uid].sort().join('_');
-
-        const reqRef = RPD.db.collection('friend_requests').doc(reqId);
-        const existing = await reqRef.get();
-
-        if (existing.exists) {
-          const st = existing.data().status;
-          if (st === 'accepted') {
-            return showFloatNotif(`Ya eres amigo de ${target.displayName || raw} (@${raw})`);
-          }
-          if (st === 'pending' && fromLink) {
-            await reqRef.update({ status: 'accepted', acceptedAt: firebase.firestore.FieldValue.serverTimestamp() });
-            return showFloatNotif(`🤝 ¡Agregaste a tu amigo ${target.displayName || raw} (@${raw})!`);
-          }
-          if (st === 'pending') {
-            return RPD.toast(`Ya hay una solicitud pendiente con @${raw}.`);
-          }
-        }
-
-        await reqRef.set({
-          fromUid: myUid,
-          fromUsername: RPD.profile.username,
-          fromName: RPD.profile.displayName || RPD.profile.username,
-          toUid: target.uid,
-          toUsername: raw,
-          toName: target.displayName || raw,
-          participants: [myUid, target.uid],
-          status: fromLink ? 'accepted' : 'pending',
-          createdAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
-
-        if (input) input.value = '';
-        if (fromLink) {
-          showFloatNotif(`🤝 ¡Agregaste a tu amigo ${target.displayName || raw} (@${raw})!`);
-        } else {
-          RPD.toast(`📩 Solicitud enviada a @${raw}`);
-        }
-      } catch (e) {
-        console.error('Error enviando solicitud:', e);
-        showFloatNotif(`Error de Firebase: ${e.code || e.message}`);
-      }
-    }
-
-    async function acceptRequest(reqId) {
-      try {
-        await RPD.db.collection('friend_requests').doc(reqId).update({
-          status: 'accepted',
-          acceptedAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
-        showFloatNotif('✅ ¡Ahora son amigos!');
-      } catch (e) {
-        console.error(e);
-        RPD.toast('Error al aceptar solicitud.');
-      }
-    }
-
-    async function rejectRequest(reqId) {
-      try {
-        await RPD.db.collection('friend_requests').doc(reqId).delete();
-        RPD.toast('Solicitud eliminada.');
-      } catch (e) {
-        RPD.toast('Error al rechazar.');
-      }
-    }
-
-    function listenSocial(uid) {
-      if (unsubSocial) unsubSocial();
-      unsubSocial = RPD.db.collection('friend_requests')
-        .where('participants', 'array-contains', uid)
-        .onSnapshot(snap => {
-          pendingCache = [];
-          friendListCache = [];
-
-          snap.docs.forEach(d => {
-            const r = d.data();
-            if (r.status === 'pending' && r.toUid === uid) {
-              pendingCache.push({ id: d.id, ...r });
-            } else if (r.status === 'accepted') {
-              const isFromMe = r.fromUid === uid;
-              friendListCache.push({
-                uid: isFromMe ? r.toUid : r.fromUid,
-                username: isFromMe ? r.toUsername : r.fromUsername,
-                displayName: isFromMe ? r.toName : r.fromName
-              });
-            }
-          });
-
-          RPD.db.collection('profiles').doc(uid).set({
-            friends: friendListCache
-          }, { merge: true }).catch(() => {});
-          if (RPD.profile) RPD.profile.friends = friendListCache;
-
-          renderNotifications();
-          renderFriendsList();
-        }, err => {
-          console.error('Error escuchando amigos/solicitudes:', err);
-          showFloatNotif(`Permiso Firestore: ${err.code || err.message}`);
-        });
-    }
-
-    // Escuchar partidas en curso (con límite de 15 minutos)
-    function listenActiveMatches(uid) {
-      if (unsubActiveMatches) unsubActiveMatches();
-      unsubActiveMatches = RPD.db.collection('active_matches')
-        .where('participants', 'array-contains', uid)
-        .onSnapshot(snap => {
-          activeMatchesCache = snap.docs
-            .map(d => ({ id: d.id, ...d.data() }))
-            .sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0));
-          renderActiveMatches();
-        }, err => console.error('Error escuchando partidas en curso:', err));
-
-      if (activeMatchTickTimer) clearInterval(activeMatchTickTimer);
-      activeMatchTickTimer = setInterval(renderActiveMatches, 30000);
-    }
-
-    function renderActiveMatches() {
-      const panel = document.getElementById('activeMatchesPanel');
-      const list = document.getElementById('activeMatchesList');
-      const badge = document.getElementById('activeMatchesCount');
-      if (!RPD.currentUser || !panel || !list) return;
-
-      const myUid = RPD.currentUser.uid;
-      const alive = activeMatchesCache.filter(m => !RPD.isMatchExpired(m));
-
-      if (!alive.length) {
-        panel.style.display = 'none';
-        return;
-      }
-
-      panel.style.display = 'block';
-      badge.textContent = alive.length;
-
-      list.innerHTML = alive.map(m => {
-        const otherUid = (m.participants || []).find(id => id !== myUid);
-        const other = (m.players && m.players[otherUid]) || { displayName: 'Amigo', username: 'amigo' };
-        const remMin = RPD.getRemainingMinutes(m);
-        const icon = GAME_ICONS[m.game] || '🎮';
-        const gName = m.gameName || GAME_NAMES[m.game] || m.game;
-        const extra = m.label ? ` • ${m.label}` : '';
-
-        return `
-          <div class="active-match-item">
-            <div style="min-width:0;">
-              <strong style="font-size:0.86rem;">${icon} ${gName}</strong>
-              <div style="font-size:0.74rem;color:var(--muted,#94a3b8);margin-top:2px;">
-                Con <strong>@${other.username}</strong>${extra}
-              </div>
-              <div style="font-size:0.68rem;color:#fbbf24;margin-top:2px;">
-                ⏱️ Expira en ${remMin} min • ${formatPoints(m.score)} pts
-              </div>
-            </div>
-            <div style="display:flex;gap:5px;flex-shrink:0;">
-              <a class="btn-mini btn-accept" href="${m.game}/?mode=pair&friend=${otherUid}">Continuar</a>
-              <button class="btn-mini btn-reject" title="Reiniciar / cerrar" onclick="removeActiveMatch('${m.game}', '${otherUid}')">🔄</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    async function removeActiveMatch(game, friendUid) {
-      await RPD.clearMatchState(game, friendUid);
-      RPD.toast('Partida cerrada. La próxima empezará de cero.');
-    }
-
-    // Enviar invitación en vivo al juego seleccionado
-    async function inviteFriendToGame(toUid, toName, toUsername, game, gameName) {
-      if (!RPD.currentUser || !RPD.profile) return;
-      const finalName = gameName || GAME_NAMES[game] || 'El Puente';
-      try {
-        await RPD.db.collection('game_invites').add({
-          fromUid: RPD.currentUser.uid,
-          fromUsername: RPD.profile.username,
-          fromName: RPD.profile.displayName || RPD.profile.username,
-          toUid,
-          toUsername,
-          toName,
-          game,
-          gameName: finalName,
-          status: 'pending',
-          createdAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
-      } catch (e) {
-        console.error('Error enviando invitación:', e);
-      }
-      window.location.href = `${game}/?mode=pair&friend=${toUid}`;
-    }
-
-    function listenGameInvites(uid) {
-      if (unsubInvites) unsubInvites();
-      unsubInvites = RPD.db.collection('game_invites')
-        .where('toUid', '==', uid)
-        .onSnapshot(snap => {
-          gameInvitesCache = snap.docs
-            .map(d => ({ id: d.id, ...d.data() }))
-            .filter(i => i.status === 'pending')
-            .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-
-          renderNotifications();
-
-          if (gameInvitesCache.length > 0 && gameInvitesCache[0].id !== activePopupInviteId) {
-            showInvitePopup(gameInvitesCache[0]);
-          }
-        }, err => console.error('Error escuchando invitaciones:', err));
-    }
-
-    function showInvitePopup(inv) {
-      activePopupInviteId = inv.id;
-      const box = document.getElementById('invitePopup');
-      const txt = document.getElementById('invitePopupText');
-      const joinBtn = document.getElementById('inviteJoinBtn');
-      const targetGame = inv.game || 'puente';
-      const targetGameName = inv.gameName || GAME_NAMES[targetGame] || 'El Puente';
-
-      txt.innerHTML = `🎮 <strong>${inv.fromName}</strong> (@${inv.fromUsername}) te invita a jugar <strong>${targetGameName}</strong> y ganar puntos ×3`;
-      joinBtn.onclick = () => acceptGameInvite(inv.id, targetGame, inv.fromUid);
-      box.classList.add('show');
-    }
-
-    function dismissInvitePopup() {
-      document.getElementById('invitePopup').classList.remove('show');
-    }
-
-    async function acceptGameInvite(invId, game, fromUid) {
-      try {
-        await RPD.db.collection('game_invites').doc(invId).update({
-          status: 'accepted',
-          acceptedAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
-      } catch (e) {}
-      dismissInvitePopup();
-      window.location.href = `${game}/?mode=pair&friend=${fromUid}`;
-    }
-
-    async function rejectGameInvite(invId) {
-      try {
-        await RPD.db.collection('game_invites').doc(invId).delete();
-      } catch (e) {}
-    }
-
-    function renderNotifications() {
-      const badge = document.getElementById('bellBadge');
-      const list = document.getElementById('notifList');
-      const total = pendingCache.length + gameInvitesCache.length;
-
-      if (total === 0) {
-        badge.style.display = 'none';
-        list.innerHTML = `<div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">No tienes notificaciones pendientes.</div>`;
-        return;
-      }
-
-      badge.style.display = 'flex';
-      badge.textContent = total;
-
-      const invHtml = gameInvitesCache.map(inv => {
-        const gKey = inv.game || 'puente';
-        const gName = inv.gameName || GAME_NAMES[gKey] || 'El Puente';
-        return `
-          <div class="list-item" style="border-color:rgba(255,77,109,0.45);">
-            <div>
-              <strong>🎮 ${inv.fromName}</strong>
-              <div style="font-size:0.72rem;color:#fda4af;">Te invitó a ${gName} (×3)</div>
-            </div>
-            <div style="display:flex;gap:5px;">
-              <button class="btn-mini btn-accept" onclick="acceptGameInvite('${inv.id}', '${gKey}', '${inv.fromUid}')">Unirse</button>
-              <button class="btn-mini btn-reject" onclick="rejectGameInvite('${inv.id}')">✕</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      const reqHtml = pendingCache.map(r => `
+      list.innerHTML = friends.map(f => `
         <div class="list-item">
-          <div>
-            <strong>${r.fromName || 'Jugador'}</strong>
-            <div style="font-size:0.72rem;color:var(--muted,#94a3b8);">@${r.fromUsername} quiere agregarte</div>
-          </div>
-          <div style="display:flex;gap:5px;">
-            <button class="btn-mini btn-accept" onclick="acceptRequest('${r.id}')">Aceptar</button>
-            <button class="btn-mini btn-reject" onclick="rejectRequest('${r.id}')">✕</button>
-          </div>
+          <div><strong>${f.displayName}</strong> <span style="color:var(--muted);">@${f.username}</span></div>
+          <a href="torre/?mode=pair&friend=${f.uid}" class="badge badge-blue" style="text-decoration:none;">Jugar</a>
         </div>
       `).join('');
-
-      list.innerHTML = invHtml + reqHtml;
     }
 
-    async function renderFriendsList() {
-      const fWrap = document.getElementById('friendsList');
-      const countBadge = document.getElementById('friendsCountBadge');
-      const stFriends = document.getElementById('stFriends');
-      if (countBadge) countBadge.textContent = friendListCache.length;
-      if (stFriends) stFriends.textContent = friendListCache.length;
-
-      if (!RPD.currentUser) {
-        fWrap.innerHTML = `<div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">Inicia sesión para ver tus amigos.</div>`;
-        return;
-      }
-      if (!friendListCache.length) {
-        fWrap.innerHTML = `<div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">Aún no tienes amigos. ¡Comparte tu enlace!</div>`;
-        return;
-      }
-
-      const htmlItems = await Promise.all(friendListCache.map(async f => {
-        let online = false;
-        let statusTxt = 'Desconectado';
-        try {
-          const pSnap = await RPD.db.collection('profiles').doc(f.uid).get();
-          if (pSnap.exists && pSnap.data().lastSeen) {
-            const diffMin = (Date.now() - pSnap.data().lastSeen.toDate().getTime()) / 60000;
-            if (diffMin < 3) {
-              online = true;
-              statusTxt = 'En línea';
-            } else if (diffMin < 60) {
-              statusTxt = `Hace ${Math.round(diffMin)} min`;
-            } else {
-              statusTxt = `Hace ${Math.round(diffMin / 60)} h`;
-            }
-          }
-        } catch (e) {}
-
-        return `
-          <div class="list-item">
-            <div>
-              <strong>${f.displayName}</strong> <span style="color:var(--muted,#94a3b8);font-size:0.74rem;">@${f.username}</span>
-              <div style="font-size:0.7rem;color:var(--muted,#94a3b8);margin-top:2px;">
-                <span class="status-dot ${online ? 'online' : ''}"></span>${statusTxt}
-              </div>
-            </div>
-            <button class="btn-mini btn-play-friend" onclick="openGamePicker('${f.uid}', '${f.displayName}', '${f.username}')">🎮 Jugar ×3</button>
-          </div>
-        `;
-      }));
-
-      fWrap.innerHTML = htmlItems.join('');
-    }
-
-    async function loadMatchHistory() {
-      const wrap = document.getElementById('historyList');
-      if (!RPD.currentUser) {
-        wrap.innerHTML = `<div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">Inicia sesión para ver tu historial.</div>`;
-        return;
-      }
-      wrap.innerHTML = `<div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">Cargando partidas...</div>`;
-
+    async function loadActiveMatches() {
+      if (!RPD.currentUser) return;
+      const panel = document.getElementById('activeMatchesPanel');
+      const wrap = document.getElementById('activeMatchesList');
       try {
-        const uid = RPD.currentUser.uid;
-        const snap = await RPD.db.collection('match_logs')
-          .where('uid1', '==', uid)
-          .limit(15)
+        const snap = await RPD.db.collection('active_matches')
+          .where('participants', 'array-contains', RPD.currentUser.uid)
           .get();
-
-        if (snap.empty) {
-          wrap.innerHTML = `<div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">Aún no hay partidas registradas.</div>`;
+        const now = Date.now();
+        const items = [];
+        snap.forEach(doc => {
+          const d = doc.data();
+          if (!PAIR_GAMES.has(d.game)) return; // Solo partidas en pareja
+          const exp = d.expiresAt ? (d.expiresAt.toMillis ? d.expiresAt.toMillis() : d.expiresAt) : 0;
+          if (exp && exp < now) return;
+          items.push({ id: doc.id, ...d });
+        });
+        if (!items.length) {
+          panel.style.display = 'none';
           return;
         }
+        panel.style.display = 'block';
+        wrap.innerHTML = items.map(m => `
+          <div class="list-item">
+            <div>
+              <strong>${m.gameName || m.game}</strong>
+              <div style="font-size:0.72rem;color:var(--muted);">${m.label || `Puntos: ${m.score || 0}`}</div>
+            </div>
+            <a href="${m.game}/?mode=pair&friend=${m.friendUid || ''}" class="badge badge-green" style="text-decoration:none;">Retomar</a>
+          </div>
+        `).join('');
+      } catch (e) {
+        panel.style.display = 'none';
+      }
+    }
 
-        const items = snap.docs
-          .map(d => d.data())
-          .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-
-        wrap.innerHTML = items.map(m => {
-          const pts = m.points || m.finalPoints || 0;
-          const isPair = m.mode === 'pair';
-          const fecha = m.createdAt?.toDate ? m.createdAt.toDate().toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }) : 'Reciente';
+    async function loadRanking() {
+      const wrap = document.getElementById('rankingList');
+      const weekId = RPD.getWeekId();
+      document.getElementById('weekBadge').textContent = weekId;
+      try {
+        const snap = await RPD.db.collection('ranking').doc(weekId).collection('players')
+          .orderBy('points', 'desc').limit(10).get();
+        if (snap.empty) {
+          wrap.innerHTML = `<div class="list-item"><span style="color:var(--muted);">Sé el primero en sumar puntos esta semana.</span></div>`;
+          return;
+        }
+        let pos = 1;
+        wrap.innerHTML = snap.docs.map(doc => {
+          const p = doc.data();
+          const medal = pos === 1 ? '🥇' : (pos === 2 ? '🥈' : (pos === 3 ? '🥉' : `#${pos}`));
+          pos++;
           return `
             <div class="list-item">
-              <div>
-                <strong>${m.game ? m.game : 'El Puente'}</strong>
-                <div style="font-size:0.7rem;color:var(--muted,#94a3b8);">${isPair ? '🤝 Pareja (×3)' : '👤 Solitario (×1)'} • ${fecha}</div>
-              </div>
-              <span class="badge badge-green">+${formatPoints(pts)} pts</span>
+              <div><strong>${medal} ${p.displayName || 'Jugador'}</strong> <span style="color:var(--muted);">@${p.username || ''}</span></div>
+              <span class="badge badge-amber">${p.points || 0} pts</span>
             </div>
           `;
         }).join('');
       } catch (e) {
-        wrap.innerHTML = `<div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">No se pudo cargar el historial.</div>`;
+        wrap.innerHTML = `<div class="list-item"><span style="color:var(--muted);">No se pudo cargar el ranking.</span></div>`;
       }
-    }
-
-    function renderUserUI() {
-      const authBanner = document.getElementById('authBanner');
-      const chooseHandle = document.getElementById('chooseHandleView');
-      const profIn = document.getElementById('profileLoggedIn');
-      const profOut = document.getElementById('profileLoggedOut');
-      const topLbl = document.getElementById('topUserLabel');
-      const waLink = document.getElementById('waShareLink');
-
-      if (!RPD.currentUser) {
-        authBanner.style.display = 'block';
-        chooseHandle.style.display = 'none';
-        profIn.style.display = 'none';
-        profOut.style.display = 'block';
-        topLbl.textContent = 'Juegos & Momentos';
-        return;
-      }
-
-      if (!RPD.profile || !RPD.profile.username) {
-        authBanner.style.display = 'none';
-        chooseHandle.style.display = 'block';
-        profIn.style.display = 'none';
-        profOut.style.display = 'none';
-        topLbl.textContent = 'Completa tu @usuario';
-        return;
-      }
-
-      authBanner.style.display = 'none';
-      chooseHandle.style.display = 'none';
-      profIn.style.display = 'block';
-      profOut.style.display = 'none';
-
-      const p = RPD.profile;
-      const stats = p.stats || {};
-      const pts = (stats.soloPoints || 0) + (stats.pairPoints || 0);
-
-      topLbl.textContent = `Hola, @${p.username}`;
-      document.getElementById('uName').textContent = p.displayName || 'Jugador';
-      document.getElementById('uHandle').textContent = '@' + p.username;
-      document.getElementById('stPoints').textContent = `${formatCompact(pts)} pts`;
-      document.getElementById('stGames').textContent = stats.gamesPlayed || 0;
-
-      const msg = `¡Agrégate a mí en Rincón Para Dos para jugar en juegos en pareja y ganar puntos por tres! ${getMyInviteUrl()}`;
-      waLink.href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
-      renderFriendsList();
-    }
-
-    function checkAutoAddParam() {
-      const pending = localStorage.getItem('rpd_pending_add');
-      if (pending && RPD.currentUser && RPD.profile && RPD.profile.username) {
-        localStorage.removeItem('rpd_pending_add');
-        window.history.replaceState({}, '', window.location.pathname);
-        sendFriendRequest(pending, true);
-      }
-    }
-
-    function renderRanking(items) {
-      const wrap = document.getElementById('rankingList');
-      if (!items.length) {
-        wrap.innerHTML = `<div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">Aún no hay puntos esta semana. ¡Sé el primero!</div>`;
-        return;
-      }
-      wrap.innerHTML = items.map((p, idx) => {
-        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
-        return `
-          <div class="list-item">
-            <div style="display:flex;align-items:center;gap:8px;">
-              <strong style="min-width:26px;">${medal}</strong>
-              <div>
-                <strong>${p.displayName || 'Jugador'}</strong>
-                <div style="font-size:0.72rem;color:var(--muted,#94a3b8);">@${p.username || 'usuario'}</div>
-              </div>
-            </div>
-            <span class="badge badge-amber">${formatPoints(p.points)} pts</span>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function startCountdown() {
-      const el = document.getElementById('countdownText');
-      const update = () => {
-        el.textContent = RPD.getNextResetCountdown();
-      };
-      update();
-      setInterval(update, 1000);
-    }
-
-    function listenRanking() {
-      const weekId = RPD.getWeekId();
-      document.getElementById('weekLabel').textContent = weekId;
-      RPD.db.collection('ranking').doc(weekId).collection('players')
-        .orderBy('points', 'desc')
-        .limit(20)
-        .onSnapshot(snap => {
-          renderRanking(snap.docs.map(d => d.data()));
-        });
     }
 
     RPD.auth.onAuthStateChanged(async user => {
       RPD.currentUser = user;
+      const authArea = document.getElementById('authArea');
       if (user) {
-        try {
-          const snap = await RPD.db.collection('profiles').doc(user.uid).get();
-          if (snap.exists && snap.data().username) {
-            RPD.profile = snap.data();
-            listenSocial(user.uid);
-            listenGameInvites(user.uid);
-            listenActiveMatches(user.uid);
-            startPresence(user.uid);
-            checkAutoAddParam();
-          } else {
-            RPD.profile = null;
-          }
-        } catch (err) {
-          console.error('Error leyendo perfil:', err);
-          RPD.profile = null;
-        }
+        await RPD.ensureProfile(user);
+        const name = (RPD.profile && RPD.profile.displayName) || user.displayName || 'Jugador';
+        authArea.innerHTML = `
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span style="font-size:0.78rem;font-weight:700;">${name.split(' ')[0]}</span>
+            <button class="btn btn-ghost" style="padding:6px 10px;font-size:0.72rem;" onclick="logout()">Salir</button>
+          </div>
+        `;
+        document.getElementById('friendsPanel').style.display = 'block';
+        renderFriends();
+        loadActiveMatches();
       } else {
-        RPD.profile = null;
+        authArea.innerHTML = `<button class="btn btn-primary" style="font-size:0.78rem;padding:8px 12px;" onclick="loginGoogle()">Entrar con Google</button>`;
+        document.getElementById('friendsPanel').style.display = 'none';
+        document.getElementById('activeMatchesPanel').style.display = 'none';
       }
-      renderUserUI();
+      loadRanking();
     });
-
-    startCountdown();
-    listenRanking();
   </script>
 </body>
 </html>
