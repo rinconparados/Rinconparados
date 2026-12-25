@@ -2,41 +2,41 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>El Mapa de Nuestros Momentos | Rincón Para Dos</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="../shared/theme.css" />
   <style>
-    body { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+    body { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: #0f0f1a; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
     header {
-      background: var(--panel);
-      padding: 8px;
+      background: linear-gradient(135deg, rgba(255,77,109,0.16), rgba(20,20,40,0.96));
+      padding: 8px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
-      border-bottom: 1px solid var(--border);
+      gap: 5px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
       z-index: 1000;
     }
     .btn-top {
-      color: var(--text);
+      color: var(--text, #fff);
       text-decoration: none;
       font-size: 0.72rem;
       background: rgba(255,255,255,0.08);
-      border: none;
-      padding: 6px 7px;
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 6px 8px;
       border-radius: 9px;
       cursor: pointer;
       white-space: nowrap;
-      font-weight: 600;
+      font-weight: 700;
     }
-    .btn-accent { background: rgba(255, 77, 109, 0.22); color: var(--accent-soft); }
-    .title { font-weight: 700; font-size: 0.82rem; text-align: center; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .btn-accent { background: rgba(255, 77, 109, 0.22); color: #fda4af; border-color: rgba(255,77,109,0.35); }
+    .title { font-weight: 800; font-size: 0.86rem; text-align: center; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .stats-bar {
-      background: var(--panel);
+      background: rgba(20,20,40,0.95);
       padding: 6px 12px 8px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
       display: flex;
       flex-direction: column;
       gap: 4px;
@@ -44,52 +44,59 @@
     }
     .stats-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; }
     .level-badge {
-      background: rgba(74, 222, 128, 0.15);
-      color: var(--green);
-      padding: 2px 8px;
+      background: rgba(74, 222, 128, 0.16);
+      color: #4ade80;
+      padding: 2px 9px;
       border-radius: 999px;
-      font-weight: 600;
+      font-weight: 700;
+      border: 1px solid rgba(74,222,128,0.28);
     }
     .progress-bg { width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 999px; overflow: hidden; }
-    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), #ff8fa3); transition: width 0.3s ease; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ff4d6d, #38bdf8); transition: width 0.3s ease; }
 
     .tabs {
       display: flex;
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
+      background: #141428;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
       z-index: 998;
     }
     .tab-btn {
       flex: 1;
-      padding: 8px 4px;
+      padding: 9px 4px;
       background: none;
       border: none;
-      color: var(--muted);
+      color: #94a3b8;
       font-weight: 700;
       font-size: 0.76rem;
       cursor: pointer;
       border-bottom: 2px solid transparent;
     }
-    .tab-btn.active { color: var(--accent-soft); border-bottom-color: var(--accent); }
+    .tab-btn.active { color: #fda4af; border-bottom-color: #ff4d6d; }
 
     #mapWrap { flex: 1; position: relative; display: flex; min-height: 0; }
     #map { flex: 1; width: 100%; height: 100%; z-index: 1; }
-    .map-fab {
+    .fab-stack {
       position: absolute;
       bottom: 14px;
       right: 12px;
       z-index: 500;
-      background: rgba(26,26,46,0.92);
-      color: var(--text);
-      border: 1px solid rgba(255,255,255,0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: flex-end;
+    }
+    .map-fab {
+      background: rgba(20,20,40,0.92);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.2);
       padding: 8px 12px;
       border-radius: 999px;
       font-size: 0.75rem;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.5);
     }
-    .map-fab.active { background: var(--accent); border-color: var(--accent); }
+    .map-fab.active { background: #ff4d6d; border-color: #ff4d6d; }
 
     #blogView, #recView {
       flex: 1;
@@ -99,75 +106,101 @@
       flex-direction: column;
       gap: 10px;
     }
-    .filter-bar { display: flex; flex-direction: column; gap: 6px; margin-bottom: 4px; }
-    .filter-bar label { font-size: 0.75rem; color: var(--muted); }
+    .filter-bar { display: flex; flex-direction: column; gap: 7px; margin-bottom: 4px; }
+    .filter-bar label { font-size: 0.74rem; color: #94a3b8; }
     .filter-row { display: flex; gap: 6px; align-items: center; }
-    .filter-bar select {
+    .filter-bar select, .search-input {
       flex: 1;
-      background: var(--panel);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 10px;
-      font-size: 0.84rem;
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 11px;
+      padding: 9px 11px;
+      font-size: 0.83rem;
       font-weight: 600;
+      outline: none;
     }
+    .search-input::placeholder { color: #94a3b8; font-weight: 400; }
     .gps-btn {
-      background: rgba(96, 165, 250, 0.18);
-      color: var(--blue);
-      border: 1px solid rgba(96, 165, 250, 0.35);
-      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 11px;
       padding: 9px 10px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
     }
+
     .card-item {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
+      background: linear-gradient(145deg, rgba(255,255,255,0.055), rgba(18,18,36,0.92));
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 13px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.22);
     }
-    .card-item img { width: 100%; max-height: 180px; object-fit: cover; border-radius: 10px; margin: 8px 0; }
-    .card-meta { font-size: 0.74rem; color: var(--accent-soft); margin-top: 2px; font-weight: 600; }
-    .card-desc { font-size: 0.82rem; color: var(--muted); margin-top: 5px; line-height: 1.38; }
+    .card-item img { width: 100%; max-height: 190px; object-fit: cover; border-radius: 11px; margin: 8px 0; }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card-meta { font-size: 0.74rem; color: #fda4af; margin-top: 2px; font-weight: 600; }
+    .card-desc { font-size: 0.81rem; color: #cbd5e1; margin-top: 5px; line-height: 1.4; }
     .pill-countdown {
       display: inline-block;
-      margin-top: 5px;
+      margin-top: 6px;
       background: rgba(251, 191, 36, 0.16);
-      color: var(--amber);
+      color: #fbbf24;
       border: 1px solid rgba(251, 191, 36, 0.35);
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       font-weight: 700;
       padding: 2px 8px;
       border-radius: 999px;
     }
+    .pill-tag {
+      display: inline-block;
+      margin: 5px 4px 0 0;
+      background: rgba(168,85,247,0.18);
+      color: #d8b4fe;
+      border: 1px solid rgba(168,85,247,0.35);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
     .checklist-box {
       margin-top: 8px;
-      background: var(--bg);
+      background: rgba(0,0,0,0.28);
       border-radius: 10px;
       padding: 8px 10px;
       font-size: 0.78rem;
     }
     .checklist-item { display: flex; align-items: center; gap: 7px; margin: 4px 0; cursor: pointer; }
-    .checklist-item input { accent-color: var(--green); }
+    .checklist-item input { accent-color: #4ade80; }
     .card-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
     .btn-plan {
       flex: 1;
-      background: rgba(96, 165, 250, 0.2);
-      color: var(--blue);
-      border: 1px solid rgba(96, 165, 250, 0.35);
+      background: rgba(56, 189, 248, 0.2);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.38);
       padding: 7px 9px;
       border-radius: 9px;
       font-weight: 700;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .btn-done {
+      background: rgba(74, 222, 128, 0.18);
+      color: #86efac;
+      border: 1px solid rgba(74, 222, 128, 0.38);
+      padding: 7px 9px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.74rem;
       cursor: pointer;
     }
     .btn-maps {
-      background: rgba(74, 222, 128, 0.14);
-      color: var(--green);
-      border: 1px solid rgba(74, 222, 128, 0.3);
+      background: rgba(34, 197, 94, 0.14);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.3);
       padding: 7px 9px;
       border-radius: 9px;
       font-weight: 700;
@@ -179,8 +212,18 @@
     }
     .btn-card-share {
       background: rgba(255, 77, 109, 0.18);
-      color: var(--accent-soft);
+      color: #fda4af;
       border: 1px solid rgba(255, 77, 109, 0.35);
+      padding: 7px 9px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+    .btn-tag {
+      background: rgba(168, 85, 247, 0.2);
+      color: #d8b4fe;
+      border: 1px solid rgba(168, 85, 247, 0.38);
       padding: 7px 9px;
       border-radius: 9px;
       font-weight: 700;
@@ -190,30 +233,30 @@
     .badge-info {
       display: inline-block;
       font-size: 0.7rem;
-      background: rgba(255,255,255,0.07);
+      background: rgba(255,255,255,0.08);
       padding: 2px 7px;
       border-radius: 6px;
       margin: 4px 4px 0 0;
-      color: var(--text);
+      color: #f1f5f9;
     }
     .badge-dist {
       display: inline-block;
       font-size: 0.7rem;
-      background: rgba(96, 165, 250, 0.18);
-      color: var(--blue);
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
       padding: 2px 7px;
       border-radius: 6px;
       margin: 4px 4px 0 0;
       font-weight: 700;
     }
-    .blog-empty { text-align: center; color: var(--muted); margin-top: 40px; font-size: 0.88rem; }
+    .blog-empty { text-align: center; color: #94a3b8; margin-top: 40px; font-size: 0.86rem; }
 
     .hint {
-      background: rgba(26, 26, 46, 0.95);
-      color: var(--text);
+      background: rgba(20, 20, 40, 0.96);
+      color: #e2e8f0;
       padding: 7px 12px;
-      font-size: 0.74rem;
-      border-top: 1px solid var(--border);
+      font-size: 0.73rem;
+      border-top: 1px solid rgba(255,255,255,0.08);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -221,66 +264,68 @@
     }
     .mode-pill {
       font-size: 0.7rem;
-      color: var(--accent-soft);
+      color: #fda4af;
       background: rgba(255, 77, 109, 0.14);
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 8px;
-      border: none;
+      border: 1px solid rgba(255,77,109,0.28);
       cursor: pointer;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .toggle-group { display: flex; gap: 8px; margin-bottom: 10px; }
     .toggle-btn {
       flex: 1; padding: 9px; border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg); color: var(--muted);
-      font-weight: 600; font-size: 0.82rem; cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(0,0,0,0.25); color: #94a3b8;
+      font-weight: 700; font-size: 0.8rem; cursor: pointer;
     }
-    .toggle-btn.active-visited { background: rgba(255, 77, 109, 0.2); border-color: var(--accent); color: var(--accent-soft); }
-    .toggle-btn.active-planned { background: rgba(96, 165, 250, 0.2); border-color: var(--blue); color: var(--blue); }
-    .field select, .field textarea {
-      width: 100%; background: var(--bg); color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px; padding: 9px; font-size: 0.88rem;
+    .toggle-btn.active-visited { background: rgba(255, 77, 109, 0.22); border-color: #ff4d6d; color: #fda4af; }
+    .toggle-btn.active-planned { background: rgba(56, 189, 248, 0.22); border-color: #38bdf8; color: #bae6fd; }
+    .field { margin-bottom: 8px; }
+    .field label { display: block; font-size: 0.74rem; color: #cbd5e1; margin-bottom: 3px; }
+    .field input, .field select, .field textarea {
+      width: 100%; box-sizing: border-box; background: rgba(0,0,0,0.35); color: #fff;
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 9px; font-size: 0.86rem; outline: none;
     }
     .row-2 { display: flex; gap: 8px; }
     .row-2 > * { flex: 1; }
     .budget-box {
-      background: var(--bg);
-      border: 1px solid rgba(74, 222, 128, 0.28);
+      background: rgba(0,0,0,0.3);
+      border: 1px solid rgba(74, 222, 128, 0.3);
       border-radius: 12px;
       padding: 10px 12px;
       margin: 8px 0 10px;
       font-size: 0.8rem;
     }
-    .budget-row { display: flex; justify-content: space-between; margin: 3px 0; color: var(--muted); }
-    .budget-total { display: flex; justify-content: space-between; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.1); font-weight: 800; color: var(--green); font-size: 0.92rem; }
+    .budget-row { display: flex; justify-content: space-between; margin: 3px 0; color: #cbd5e1; }
+    .budget-total { display: flex; justify-content: space-between; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.1); font-weight: 800; color: #4ade80; font-size: 0.92rem; }
     .guide-box {
-      background: var(--bg);
+      background: rgba(0,0,0,0.28);
       border-radius: 12px;
       padding: 10px 12px;
       margin-bottom: 10px;
       font-size: 0.78rem;
-      line-height: 1.4;
-      color: var(--muted);
+      line-height: 1.42;
+      color: #cbd5e1;
     }
-    .guide-box strong { color: var(--text); }
+    .guide-box strong { color: #fff; }
     .preview-img { width: 100%; max-height: 150px; object-fit: cover; border-radius: 10px; margin-top: 6px; display: none; }
-    .actions { display: flex; gap: 10px; margin-top: 12px; }
+    .actions { display: flex; gap: 8px; margin-top: 12px; }
     .actions .btn { flex: 1; }
     .popup-btn {
       margin-top: 6px; background: #dc2626; color: white;
-      border: none; padding: 4px 8px; border-radius: 6px; font-size: 0.74rem; cursor: pointer;
+      border: none; padding: 5px 8px; border-radius: 7px; font-size: 0.74rem; cursor: pointer; font-weight: 700;
     }
     .popup-img { width: 100%; max-height: 120px; object-fit: cover; border-radius: 8px; margin: 6px 0; }
     .auth-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
+      background: rgba(0,0,0,0.28);
+      border: 1px solid rgba(255,255,255,0.1);
       border-radius: 12px;
       padding: 12px;
       margin-bottom: 10px;
     }
-    .auth-box p { font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; line-height: 1.35; }
+    .auth-box p { font-size: 0.78rem; color: #cbd5e1; margin-bottom: 8px; line-height: 1.35; }
     .marker-wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
     .marker-badge {
       position: absolute;
@@ -294,16 +339,21 @@
       border-radius: 999px;
       box-shadow: 0 2px 4px rgba(0,0,0,0.45);
     }
-    #shareCanvas { width: 100%; border-radius: 14px; margin-bottom: 10px; border: 1px solid var(--border); }
+    .friend-pick-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; margin-top: 8px; }
+    .friend-pick-btn {
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      color: #fff; padding: 10px 12px; border-radius: 12px; cursor: pointer; font-size: 0.84rem; font-weight: 700;
+    }
+    #shareCanvas { width: 100%; border-radius: 14px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.12); }
   </style>
 </head>
 <body>
   <header>
-    <a href="../" class="btn-top" data-i18n="menu">← Menú</a>
-    <span class="title" data-i18n="title">Mapa de Momentos</span>
-    <button class="btn-top" onclick="toggleLang()" id="langBtn">EN</button>
+    <a href="../" class="btn-top">← Menú</a>
+    <span class="title">Mapa de Momentos</span>
     <button class="btn-top btn-accent" onclick="openShareCard(null)">📸</button>
-    <button class="btn-top btn-accent" onclick="openAuthModal()" data-i18n="account">👤</button>
+    <button class="btn-top btn-accent" onclick="openAuthModal()">👤</button>
     <button class="btn-top btn-accent" onclick="shareMap()">🔗</button>
   </header>
 
@@ -316,80 +366,83 @@
   </div>
 
   <div class="tabs">
-    <button class="tab-btn active" id="tabMap" onclick="switchTab('map')" data-i18n="tabMap">🗺️ Mapa</button>
-    <button class="tab-btn" id="tabBlog" onclick="switchTab('blog')" data-i18n="tabBlog">📖 Blog</button>
-    <button class="tab-btn" id="tabRec" onclick="switchTab('rec')" data-i18n="tabRec">✨ Recomendados</button>
+    <button class="tab-btn active" id="tabMap" onclick="switchTab('map')">🗺️ Mapa</button>
+    <button class="tab-btn" id="tabBlog" onclick="switchTab('blog')">📖 Blog</button>
+    <button class="tab-btn" id="tabRec" onclick="switchTab('rec')">✨ Recomendados (<span id="recCount">0</span>)</button>
   </div>
 
   <div id="mapWrap">
     <div id="map"></div>
-    <button class="map-fab" id="routeBtn" onclick="toggleRoute()">🛣️ Ver Ruta</button>
+    <div class="fab-stack">
+      <button class="map-fab" onclick="centerOnGPS()">📍 Mi GPS</button>
+      <button class="map-fab" id="routeBtn" onclick="toggleRoute()">🛣️ Ver Ruta</button>
+    </div>
   </div>
 
   <div id="blogView"></div>
 
   <div id="recView">
     <div class="filter-bar">
-      <label data-i18n="nearLabel">Explorar destinos recomendados por región:</label>
+      <input type="search" id="recSearch" class="search-input" placeholder="🔎 Buscar lugar o ciudad (ej: Tatacoa, Cocora, Minca...)" oninput="renderRecommended()" />
       <div class="filter-row">
         <select id="regionFilter" onchange="renderRecommended()">
-          <option value="all">🇨🇴 Todos los destinos nacionales</option>
+          <option value="all">🇨🇴 Todos los destinos</option>
           <option value="cali">📍 Cali, Valle y Cauca</option>
-          <option value="eje">☕ Eje Cafetero (Quindío, Risaralda, Caldas)</option>
+          <option value="eje">☕ Eje Cafetero</option>
           <option value="medellin">🌄 Medellín y Antioquia</option>
           <option value="bogota">🏛️ Bogotá, Cundinamarca y Boyacá</option>
           <option value="caribe">🏖️ Costa Caribe y San Andrés</option>
           <option value="santander">🪂 Santanderes</option>
-          <option value="narino">🌋 Sur (Nariño, Huila y Putumayo)</option>
+          <option value="narino">🌋 Sur (Huila, Nariño y Putumayo)</option>
           <option value="llanos">🌴 Llanos, Meta y Amazonía</option>
           <option value="pacifico">🐋 Pacífico Colombiano</option>
         </select>
-        <button class="gps-btn" onclick="detectUserLocation()" id="gpsBtn">📍 Mi GPS</button>
+        <button class="gps-btn" onclick="detectUserLocation()" id="gpsBtn">📍 GPS</button>
       </div>
-      <div id="gpsStatus" style="font-size:0.71rem;color:var(--muted);"></div>
+      <div id="gpsStatus" style="font-size:0.7rem;color:#94a3b8;"></div>
     </div>
     <div id="recList" style="display:flex;flex-direction:column;gap:10px;"></div>
   </div>
 
   <div class="hint">
-    <span data-i18n="hint">Toca el mapa para agregar un recuerdo 📍</span>
+    <span>Toca el mapa para agregar un recuerdo 📍</span>
     <button class="mode-pill" id="modePill" onclick="openAuthModal()">Invitado</button>
   </div>
 
   <div class="toast" id="toast">¡Listo!</div>
 
-  <!-- Modal Nuevo Recuerdo / Viaje -->
-  <div class="modal-backdrop" id="modal">
+  <!-- Modal Nuevo / Editar Recuerdo -->
+  <div class="modal-backdrop" id="modal" onclick="if(event.target===this) closeModal()">
     <div class="modal">
-      <h3 data-i18n="newPlace" style="margin-bottom:10px;">Nuevo lugar en el mapa</h3>
+      <h3 id="modalTitle" style="margin-bottom:10px;">Nuevo lugar en el mapa</h3>
 
       <div class="toggle-group">
-        <button type="button" class="toggle-btn active-visited" id="btnVisited" onclick="setStatus('visited')" data-i18n="visited">✅ Ya fuimos</button>
-        <button type="button" class="toggle-btn" id="btnPlanned" onclick="setStatus('planned')" data-i18n="planned">✈️ Próximo viaje</button>
+        <button type="button" class="toggle-btn active-visited" id="btnVisited" onclick="setStatus('visited')">✅ Ya fuimos</button>
+        <button type="button" class="toggle-btn" id="btnPlanned" onclick="setStatus('planned')">✈️ Próximo viaje</button>
       </div>
 
       <div class="field">
-        <label data-i18n="cityLabel">Ciudad / Municipio (detectada automáticamente)</label>
+        <label>Ciudad / Municipio</label>
         <select id="placeCity"></select>
       </div>
 
       <div class="field">
-        <label data-i18n="placeLabel">Nombre exacto del lugar</label>
+        <label>Nombre exacto del lugar</label>
         <input type="text" id="placeName" placeholder="Ej: Mirador, Playa, Restaurante..." />
       </div>
 
       <div class="field">
-        <label id="dateLabel" data-i18n="dateVisited">Fecha del momento</label>
+        <label id="dateLabel">Fecha del momento</label>
         <input type="date" id="placeDate" />
       </div>
 
       <div class="field" id="budgetField" style="display:none;">
-        <label data-i18n="budgetLabel">Presupuesto estimado (COP)</label>
+        <label>Presupuesto estimado (COP)</label>
         <input type="text" id="placeBudget" placeholder="Ej: $500.000" />
       </div>
 
       <div class="field" id="emojiField">
-        <label data-i18n="catLabel">Categoría</label>
+        <label>Categoría</label>
         <select id="placeEmoji">
           <option value="❤️">❤️ Momento especial</option>
           <option value="🏖️">🏖️ Playa / Viaje</option>
@@ -400,25 +453,25 @@
       </div>
 
       <div class="field">
-        <label data-i18n="photoLabel">Foto (opcional — se comprime automático)</label>
+        <label>Foto (opcional — se comprime automático)</label>
         <input type="file" id="placePhoto" accept="image/*" onchange="handlePhoto(event)" />
         <img id="photoPreview" class="preview-img" alt="Preview" />
       </div>
 
       <div class="field">
-        <label data-i18n="noteLabel">Nota corta / Historia</label>
+        <label>Nota corta / Historia</label>
         <textarea id="placeNote" rows="2" placeholder="¿Qué hace inolvidable este lugar?"></textarea>
       </div>
 
       <div class="actions">
-        <button class="btn btn-ghost" onclick="closeModal()" data-i18n="cancel">Cancelar</button>
-        <button class="btn btn-primary" onclick="saveMemory()" data-i18n="save">Guardar</button>
+        <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveMemory()">Guardar</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal Calculador de Presupuesto + Selector de Fecha + Guía -->
-  <div class="modal-backdrop" id="calcModal">
+  <!-- Modal Calculador de Presupuesto -->
+  <div class="modal-backdrop" id="calcModal" onclick="if(event.target===this) closeCalcModal()">
     <div class="modal">
       <h3 id="calcTitle" style="margin-bottom:8px;">Planear viaje</h3>
       <div class="guide-box" id="calcGuide"></div>
@@ -429,7 +482,7 @@
       </div>
 
       <div class="field">
-        <label>📅 Fecha del viaje (elige cuándo van)</label>
+        <label>📅 Fecha del viaje</label>
         <input type="date" id="calcDate" />
       </div>
 
@@ -461,8 +514,24 @@
     </div>
   </div>
 
-  <!-- Modal Tarjeta Visual Descargable -->
-  <div class="modal-backdrop" id="shareModal">
+  <!-- Modal Etiquetar a un amigo y notificar al Chat -->
+  <div class="modal-backdrop" id="tagModal" onclick="if(event.target===this) closeTagModal()">
+    <div class="modal">
+      <h3 style="margin-bottom:4px;">🏷️ Etiquetar amigo</h3>
+      <p id="tagModalSub" style="font-size:0.78rem;color:#94a3b8;margin:0 0 8px;">
+        Se le enviará una notificación directa a su chat en Mensajes.
+      </p>
+      <div class="friend-pick-list" id="tagFriendList">
+        <div style="text-align:center;color:#94a3b8;font-size:0.8rem;padding:12px;">Cargando amigos...</div>
+      </div>
+      <div class="actions">
+        <button class="btn btn-ghost" onclick="closeTagModal()">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tarjeta Visual -->
+  <div class="modal-backdrop" id="shareModal" onclick="if(event.target===this) closeShareModal()">
     <div class="modal">
       <h3 style="margin-bottom:8px;">Tarjeta para Redes Sociales 📸</h3>
       <canvas id="shareCanvas" width="720" height="960"></canvas>
@@ -473,23 +542,23 @@
     </div>
   </div>
 
-  <!-- Modal Cuenta / Modo Invitado / Código de Sala / Google -->
-  <div class="modal-backdrop" id="authModal">
+  <!-- Modal Cuenta / Sala -->
+  <div class="modal-backdrop" id="authModal" onclick="if(event.target===this) closeAuthModal()">
     <div class="modal">
-      <h3 data-i18n="accessTitle" style="margin-bottom:8px;">Acceso y Sincronización</h3>
+      <h3 style="margin-bottom:8px;">Acceso y Sincronización</h3>
       <div class="auth-box">
-        <p id="userStatusText">Actualmente estás en <strong>Modo Invitado</strong> (se guarda solo en este celular).</p>
+        <p id="userStatusText">Actualmente estás en <strong>Modo Invitado</strong>.</p>
         <button class="btn btn-google" id="googleBtn" onclick="loginWithGoogle()">🔐 Iniciar sesión con Google</button>
         <button class="btn btn-ghost" id="logoutBtn" style="display:none;width:100%;" onclick="logoutUser()">Cerrar sesión</button>
       </div>
       <div class="auth-box">
-        <p data-i18n="roomDesc">O entra con un <strong>Código de Sala</strong> compartido con tu pareja:</p>
+        <p>O entra con un <strong>Código de Sala</strong> compartido (en vivo):</p>
         <div class="field"><input type="text" id="roomCodeInput" placeholder="Ej: angel-y-val" /></div>
-        <button class="btn btn-blue" style="width:100%;" onclick="joinRoom()" data-i18n="joinRoom">Entrar a la Sala</button>
+        <button class="btn btn-blue" style="width:100%;" onclick="joinRoom()">Entrar a la Sala</button>
       </div>
       <div class="actions">
-        <button class="btn btn-ghost" onclick="useGuestMode()" data-i18n="guestBtn">Seguir como Invitado</button>
-        <button class="btn btn-primary" onclick="closeAuthModal()" data-i18n="close">Cerrar</button>
+        <button class="btn btn-ghost" onclick="useGuestMode()">Seguir local</button>
+        <button class="btn btn-primary" onclick="closeAuthModal()">Cerrar</button>
       </div>
     </div>
   </div>
@@ -514,7 +583,11 @@
 
     let currentUser = null;
     let currentRoom = RPD_getRoom();
-    let userLocation = null; // { lat, lng, label }
+    let userLocation = null;
+    let friendsCache = [];
+    let unsubCloud = null;
+    let activeTagPayload = null;
+    let editingMemId = null;
 
     // ======= 100 CIUDADES Y MUNICIPIOS DE COLOMBIA =======
     const CITIES = [
@@ -545,73 +618,89 @@
       ["La Mesa",4.6308,-74.4628],["Villeta",5.0131,-74.4733],["Chocontá",5.145,-73.685],["Suesca",5.1031,-73.7989]
     ];
 
-    // ======= AMPLIA LISTA NACIONAL DE RECOMENDADOS =======
+    // ======= DESTINOS REALES Y VERIFICADOS DE COLOMBIA =======
     const RECOMMENDED = [
       // CALI, VALLE Y CAUCA
-      { name: "Cristo Rey", city: "Cali", region: "cali", lat: 3.4362, lng: -76.5649, desc: "El mirador más icónico de Cali con vista panorámica de toda la ciudad.", diff: "Baja", stay: 0, food: 40000, ticket: 0, route: "1) Subir al atardecer → 2) Fotos en el mirador → 3) Cenar en San Antonio.", bring: ["Ropa cómoda","Gorra","Agua","Chaqueta ligera"], avoid: ["Objetos de valor a la vista"] },
-      { name: "Barrio San Antonio y Bulevar del Río", city: "Cali", region: "cali", lat: 3.4472, lng: -76.5416, desc: "Colina histórica, cafés artesanales, capilla y caminata junto al río.", diff: "Baja", stay: 180000, food: 65000, ticket: 0, route: "1) Iglesia San Antonio → 2) Atardecer en la colina → 3) Helado y caminata en el Bulevar.", bring: ["Tenis cómodos","Cámara","Efectivo"], avoid: ["Tacones"] },
-      { name: "Río Pance", city: "Cali", region: "cali", lat: 3.3328, lng: -76.5886, desc: "Clásico paseo de río frío de los Farallones con restaurantes típicos.", diff: "Baja", stay: 170000, food: 55000, ticket: 10000, route: "1) Llegar temprano a El Pueblo/La Viga → 2) Baño en el río → 3) Sancocho de gallina.", bring: ["Vestido de baño","Sandalias de río","Toalla","Bloqueador"], avoid: ["Vidrios en la zona del río"] },
-      { name: "Kilómetro 18 y Dapa", city: "Cali", region: "cali", lat: 3.5131, lng: -76.5861, desc: "Clima frío de montaña, neblina, chocolate caliente y miradores.", diff: "Baja", stay: 200000, food: 55000, ticket: 0, route: "1) Parada de desayuno en el Km 18 → 2) Miradores de Dapa → 3) Chocolate con queso.", bring: ["Chaqueta abrigada","Buzo","Cámara"], avoid: ["Ropa de calor"] },
-      { name: "Lago Calima", city: "Lago Calima", region: "cali", lat: 3.8872, lng: -76.4847, desc: "Cabañas frente al embalse, viento y deportes náuticos.", diff: "Baja", stay: 230000, food: 60000, ticket: 40000, route: "1) Entrada 5/muelle → 2) Paseo en lancha o jet ski → 3) Atardecer en cabaña.", bring: ["Cortavientos","Bloqueador","Ropa de baño","Gafas de sol"], avoid: ["Sombrillas débiles"] },
-      { name: "San Cipriano", city: "Buenaventura", region: "cali", lat: 3.8414, lng: -76.9006, desc: "Río cristalino color esmeralda al que llegas en brujita.", diff: "Baja", stay: 150000, food: 55000, ticket: 45000, route: "1) Brujita desde Zaragoza → 2) Tubing por el río → 3) Pescado frito.", bring: ["Zapatos acuáticos","Bolsa impermeable","Repelente","Efectivo"], avoid: ["Maletas de ruedas"] },
-      { name: "Buga (Basílica del Señor de los Milagros)", city: "Buga", region: "cali", lat: 3.9009, lng: -76.2978, desc: "Pueblo patrimonio religioso, plaza tradicional y gastronomía vallecaucana.", diff: "Baja", stay: 160000, food: 50000, ticket: 0, route: "1) Basílica → 2) Parque Cabal → 3) Almuerzo típico en el centro.", bring: ["Ropa fresca","Gorra","Agua"], avoid: ["Ir sin hidratación al mediodía"] },
-      { name: "Popayán (Ciudad Blanca)", city: "Popayán", region: "cali", lat: 2.4419, lng: -76.6063, desc: "Arquitectura colonial y gastronomía típica.", diff: "Baja", stay: 180000, food: 55000, ticket: 20000, route: "1) Parque Caldas → 2) Puente del Humilladero → 3) Atardecer en El Morro de Tulcán.", bring: ["Ropa cómoda","Zapatos para caminar","Abrigo de noche"], avoid: ["Ir sin probar empanadas de pipián"] },
-      { name: "Silvia (Cauca)", city: "Silvia", region: "cali", lat: 2.6114, lng: -76.3806, desc: "Montañas tranquilas, cultura Misak y clima frío.", diff: "Baja", stay: 160000, food: 50000, ticket: 15000, route: "1) Mercado tradicional (martes) → 2) Mirador Belén → 3) Trucha arcoíris.", bring: ["Chaqueta abrigada","Ropa térmica","Efectivo"], avoid: ["Ropa de calor"] },
-      { name: "Termales de San Juan (Puracé)", city: "Puracé", region: "cali", lat: 2.345, lng: -76.4472, desc: "Páramo de frailejones, aguas azufradas y cóndores.", diff: "Media", stay: 170000, food: 50000, ticket: 50000, route: "1) Piedra del Cóndor → 2) Mirador Laguna → 3) Termales de San Juan.", bring: ["Ropa térmica","Botas","Vestido de baño","Toalla"], avoid: ["Perfumes fuertes en el páramo"] },
+      { name: "Cristo Rey", city: "Cali", region: "cali", lat: 3.4362, lng: -76.5649, desc: "Mirador panorámico de Cali con senderos renovados.", diff: "Baja", stay: 0, food: 40000, ticket: 0, route: "Subir al atardecer → fotos en el mirador → bajar a cenar en San Antonio.", bring: ["Ropa cómoda","Gorra","Agua","Chaqueta ligera"], avoid: ["Objetos de valor a la vista"] },
+      { name: "Barrio San Antonio y Bulevar del Río", city: "Cali", region: "cali", lat: 3.4472, lng: -76.5416, desc: "Colina histórica, cafés de especialidad y caminata nocturna.", diff: "Baja", stay: 180000, food: 65000, ticket: 0, route: "Capilla San Antonio → atardecer en la colina → Bulevar del Río.", bring: ["Tenis cómodos","Cámara","Efectivo"], avoid: ["Tacones"] },
+      { name: "Río Pance", city: "Cali", region: "cali", lat: 3.3328, lng: -76.5886, desc: "Río frío de los Farallones ideal para pasadía.", diff: "Baja", stay: 170000, food: 55000, ticket: 10000, route: "Llegar temprano a El Pueblo/La Viga → baño → sancocho típico.", bring: ["Vestido de baño","Sandalias de río","Toalla","Bloqueador"], avoid: ["Vidrios en el río"] },
+      { name: "Kilómetro 18 y Dapa", city: "Cali", region: "cali", lat: 3.5131, lng: -76.5861, desc: "Clima frío de montaña, miradores y chocolate caliente.", diff: "Baja", stay: 200000, food: 55000, ticket: 0, route: "Desayuno en el Km 18 → miradores de Dapa → chocolate con queso.", bring: ["Chaqueta abrigada","Buzo","Cámara"], avoid: ["Ropa de calor"] },
+      { name: "Zoológico de Cali", city: "Cali", region: "cali", lat: 3.4481, lng: -76.5567, desc: "Uno de los mejores zoológicos de Latinoamérica, junto al río Cali.", diff: "Baja", stay: 180000, food: 55000, ticket: 32000, route: "Llegar 9:00 a.m. → recorrido completo → almuerzo en el Oeste.", bring: ["Tenis","Bloqueador","Agua","Gorra"], avoid: ["Alimentar a los animales"] },
+      { name: "Hacienda El Paraíso", city: "Palmira", region: "cali", lat: 3.6358, lng: -76.2244, desc: "Casa museo de la novela María rodeada de cañaduzales.", diff: "Baja", stay: 160000, food: 50000, ticket: 15000, route: "Recorrido guiado por la Hacienda → jardines → almuerzo típico.", bring: ["Ropa fresca","Gorra","Cámara"], avoid: ["Ir sin hidratación"] },
+      { name: "Lago Calima", city: "Lago Calima", region: "cali", lat: 3.8872, lng: -76.4847, desc: "Embalse ideal para deportes náuticos y cabañas frente al agua.", diff: "Baja", stay: 230000, food: 65000, ticket: 45000, route: "Entrada 5/muelle → paseo en lancha o jet ski → atardecer en cabaña.", bring: ["Cortavientos","Bloqueador","Ropa de baño","Gafas"], avoid: ["Sombrillas débiles"] },
+      { name: "San Cipriano", city: "Buenaventura", region: "cali", lat: 3.8414, lng: -76.9006, desc: "Río esmeralda en reserva natural al que entras en brujita.", diff: "Baja", stay: 150000, food: 55000, ticket: 45000, route: "Brujita desde Zaragoza → tubing por el río → pescado frito.", bring: ["Zapatos acuáticos","Bolsa impermeable","Repelente","Efectivo"], avoid: ["Maletas de ruedas"] },
+      { name: "Basílica de Buga", city: "Buga", region: "cali", lat: 3.9009, lng: -76.2978, desc: "Centro histórico, basílica del Señor de los Milagros y gastronomía.", diff: "Baja", stay: 160000, food: 50000, ticket: 0, route: "Basílica → Parque Cabal → almuerzo típico.", bring: ["Ropa fresca","Gorra","Agua"], avoid: ["Ir sin hidratación al mediodía"] },
+      { name: "Popayán (Centro Histórico)", city: "Popayán", region: "cali", lat: 2.4419, lng: -76.6063, desc: "La Ciudad Blanca: arquitectura colonial y empanadas de pipián.", diff: "Baja", stay: 180000, food: 55000, ticket: 20000, route: "Parque Caldas → Puente del Humilladero → Morro de Tulcán.", bring: ["Zapatos cómodos","Abrigo de noche"], avoid: ["Tacones"] },
+      { name: "Silvia (Cauca)", city: "Silvia", region: "cali", lat: 2.6114, lng: -76.3806, desc: "Pueblo de montaña, cultura Misak y mercado tradicional los martes.", diff: "Baja", stay: 160000, food: 50000, ticket: 15000, route: "Mercado tradicional → Mirador Belén → trucha arcoíris.", bring: ["Chaqueta abrigada","Ropa térmica","Efectivo"], avoid: ["Ropa de calor"] },
+      { name: "Termales de San Juan (Puracé)", city: "Puracé", region: "cali", lat: 2.345, lng: -76.4472, desc: "Aguas azufradas en pleno páramo de frailejones.", diff: "Media", stay: 170000, food: 50000, ticket: 50000, route: "Piedra del Cóndor → Laguna → Termales de San Juan.", bring: ["Ropa térmica","Botas","Vestido de baño","Toalla"], avoid: ["Perfumes fuertes"] },
+      { name: "Mirador de Jamundí y Cholados", city: "Jamundí", region: "cali", lat: 3.2608, lng: -76.535, desc: "Parque Principal famoso por los cholados originales y vista al valle.", diff: "Baja", stay: 140000, food: 35000, ticket: 0, route: "Cholado en el Parque → caminata en la tarde.", bring: ["Ropa fresca","Efectivo"], avoid: ["Ir en horas pico sin parqueadero"] },
 
       // EJE CAFETERO
-      { name: "Santa Rosa de Cabal (Termales)", city: "Santa Rosa de Cabal", region: "eje", lat: 4.8681, lng: -75.6214, desc: "Aguas termales entre cascadas y bosque de niebla.", diff: "Baja", stay: 200000, food: 65000, ticket: 70000, route: "1) Termales temprano → 2) Cascada y pozos → 3) Chorizo santarrosano en el pueblo.", bring: ["Vestido de baño","Sandalias antideslizantes","Toalla","Abrigo ligero"], avoid: ["Joyas (el azufre las oscurece)"] },
-      { name: "Salento y Valle del Cocora", city: "Salento", region: "eje", lat: 4.6376, lng: -75.5703, desc: "Palmas de cera gigantes y el mejor café.", diff: "Media", stay: 210000, food: 65000, ticket: 35000, route: "1) Jeep Willy 6:30am al Cocora → 2) Mirador Palmas → 3) Calle Real y Mirador de Salento.", bring: ["Botas o tenis de agarre","Impermeable","Abrigo","Efectivo"], avoid: ["Tenis blancos"] },
-      { name: "Filandia (Colina Iluminada)", city: "Filandia", region: "eje", lat: 4.6744, lng: -75.6594, desc: "Pueblo mágico de balcones coloridos y grandes miradores.", diff: "Baja", stay: 190000, food: 60000, ticket: 15000, route: "1) Calle del Tiempo Detenido → 2) Mirador Colina Iluminada → 3) Café al atardecer.", bring: ["Ropa cómoda","Chaqueta ligera","Cámara"], avoid: ["Tacones"] },
-      { name: "Parque del Café", city: "Armenia", region: "eje", lat: 4.5407, lng: -75.7706, desc: "Montañas rusas, teleférico y shows culturales entre cafetales.", diff: "Baja", stay: 210000, food: 65000, ticket: 95000, route: "1) Llegar a la apertura → 2) Montañas rusas primero → 3) Show del café en la tarde.", bring: ["Tenis","Bloqueador","Gorra","Ropa cómoda"], avoid: ["Bolsos muy pesados"] },
-      { name: "Nevado del Ruiz / Termales", city: "Manizales", region: "eje", lat: 4.8925, lng: -75.3242, desc: "Paisajes volcánicos de altura y aguas termales.", diff: "Media-Alta", stay: 220000, food: 70000, ticket: 90000, route: "1) Sector Brisas/Valle Lunar → 2) Termales del Otoño en la tarde.", bring: ["Chaqueta térmica","Guantes y gorro","Gafas UV"], avoid: ["Ropa liviana"] },
+      { name: "Termales de Santa Rosa de Cabal", city: "Santa Rosa de Cabal", region: "eje", lat: 4.8681, lng: -75.6214, desc: "Piscinas termales naturales rodeadas de cascadas.", diff: "Baja", stay: 200000, food: 65000, ticket: 70000, route: "Termales temprano → cascada → chorizo santarrosano en el pueblo.", bring: ["Vestido de baño","Sandalias antideslizantes","Toalla"], avoid: ["Joyas de plata"] },
+      { name: "Salento y Valle del Cocora", city: "Salento", region: "eje", lat: 4.6376, lng: -75.5703, desc: "Palmas de cera gigantes, niebla y café de origen.", diff: "Media", stay: 210000, food: 65000, ticket: 35000, route: "Jeep Willy 6:30am al Cocora → Mirador Palmas → Calle Real.", bring: ["Botas de agarre","Impermeable","Abrigo","Efectivo"], avoid: ["Tenis blancos"] },
+      { name: "Filandia (Colina Iluminada)", city: "Filandia", region: "eje", lat: 4.6744, lng: -75.6594, desc: "Balcones coloridos y el mirador Colina Iluminada.", diff: "Baja", stay: 190000, food: 60000, ticket: 15000, route: "Calle del Tiempo Detenido → Mirador → café al atardecer.", bring: ["Ropa cómoda","Chaqueta ligera","Cámara"], avoid: ["Tacones"] },
+      { name: "Parque del Café", city: "Armenia", region: "eje", lat: 4.5407, lng: -75.7706, desc: "Parque temático con montañas rusas y teleférico entre cafetales.", diff: "Baja", stay: 210000, food: 65000, ticket: 95000, route: "Llegar a apertura → atracciones → Show del Café.", bring: ["Tenis","Bloqueador","Gorra"], avoid: ["Bolsos pesados"] },
+      { name: "PANACA (Quimbaya)", city: "Quimbaya", region: "eje", lat: 4.6147, lng: -75.7928, desc: "Parque nacional de la cultura agropecuaria y shows en vivo.", diff: "Baja", stay: 190000, food: 60000, ticket: 85000, route: "Estaciones temáticas → show de caballos.", bring: ["Tenis cómodos","Bloqueador","Gorra"], avoid: ["Ropa muy formal"] },
+      { name: "Termales del Otoño / Nevado del Ruiz", city: "Manizales", region: "eje", lat: 4.8925, lng: -75.3242, desc: "Paisaje volcánico y aguas termales en las faldas del nevado.", diff: "Media-Alta", stay: 220000, food: 70000, ticket: 90000, route: "Sector Brisas → Termales del Otoño.", bring: ["Chaqueta térmica","Guantes","Gorro","Gafas UV"], avoid: ["Ropa liviana"] },
+      { name: "Bioparque Ukumarí", city: "Pereira", region: "eje", lat: 4.8017, lng: -75.815, desc: "Gran bioparque con biomas de Sabana Africana y Bosques Andinos.", diff: "Baja", stay: 190000, food: 55000, ticket: 48000, route: "Recorrer desde temprano los dos biomas.", bring: ["Gorra","Bloqueador","Agua","Tenis"], avoid: ["Ir sin hidratación"] },
 
       // MEDELLÍN Y ANTIOQUIA
-      { name: "Comuna 13 (Graffitour)", city: "Medellín", region: "medellin", lat: 6.2564, lng: -75.6203, desc: "Arte urbano, escaleras eléctricas, cultura y miradores.", diff: "Baja", stay: 220000, food: 65000, ticket: 35000, route: "1) Estación San Javier → 2) Escaleras y murales → 3) Helado de mango biche en la cima.", bring: ["Tenis cómodos","Gorra","Bloqueador","Efectivo"], avoid: ["Objetos de valor sin cuidar"] },
-      { name: "Mirador de Las Palmas / Pueblito Paisa", city: "Medellín", region: "medellin", lat: 6.2361, lng: -75.5803, desc: "Las mejores vistas nocturnas del Valle de Aburrá.", diff: "Baja", stay: 220000, food: 70000, ticket: 0, route: "1) Atardecer en Pueblito Paisa → 2) Cena en Mirador de Las Palmas.", bring: ["Buzo o chaqueta","Cámara"], avoid: ["Ropa muy delgada en la noche"] },
-      { name: "Guatapé y Piedra del Peñol", city: "Guatapé", region: "medellin", lat: 6.2336, lng: -75.1586, desc: "740 escalones hacia la mejor vista de represas.", diff: "Media", stay: 240000, food: 70000, ticket: 35000, route: "1) Subir la Piedra temprano → 2) Calle de los Zócalos → 3) Paseo en bote.", bring: ["Tenis cómodos","Agua","Bloqueador"], avoid: ["Sandalias"] },
-      { name: "Jardín (Antioquia)", city: "Jardín", region: "medellin", lat: 5.5986, lng: -75.8206, desc: "Cueva del Esplendor y garrucha tradicional.", diff: "Media", stay: 190000, food: 60000, ticket: 50000, route: "1) Parque Principal → 2) Cueva del Esplendor → 3) Garrucha al mirador.", bring: ["Ropa cómoda","Botas/tenis","Impermeable"], avoid: ["Tenis delicados"] },
-      { name: "Jericó", city: "Jericó", region: "medellin", lat: 5.7928, lng: -75.7867, desc: "Pueblo patrimonio de miradores y cuero artesanal.", diff: "Baja", stay: 180000, food: 55000, ticket: 20000, route: "1) Teleférico / Cerro Las Nubes → 2) Centro histórico → 3) Comprar carriel.", bring: ["Ropa cómoda","Abrigo ligero"], avoid: ["Ir sin efectivo"] },
-      { name: "Santa Fe de Antioquia", city: "Santa Fe de Antioquia", region: "medellin", lat: 6.5572, lng: -75.8286, desc: "Pueblo colonial de clima cálido y el Puente de Occidente.", diff: "Baja", stay: 210000, food: 65000, ticket: 15000, route: "1) Puente de Occidente → 2) Plaza Mayor → 3) Tarde de piscina.", bring: ["Ropa fresca","Bloqueador","Traje de baño"], avoid: ["Ropa gruesa"] },
+      { name: "Comuna 13 (Graffitour)", city: "Medellín", region: "medellin", lat: 6.2564, lng: -75.6203, desc: "Arte urbano, escaleras eléctricas, música y miradores.", diff: "Baja", stay: 220000, food: 65000, ticket: 35000, route: "Estación San Javier → murales → helado en la cima.", bring: ["Tenis cómodos","Gorra","Efectivo"], avoid: ["Objetos de valor sin cuidar"] },
+      { name: "Parque Arví", city: "Medellín", region: "medellin", lat: 6.2806, lng: -75.5028, desc: "Reserva natural conectada por Metrocable sobre las montañas.", diff: "Baja", stay: 220000, food: 55000, ticket: 25000, route: "Metrocable línea L → sendero ecológico → mercado local.", bring: ["Chaqueta ligera","Tenis","Impermeable"], avoid: ["Ropa de calor"] },
+      { name: "Pueblito Paisa y Las Palmas", city: "Medellín", region: "medellin", lat: 6.2361, lng: -75.5803, desc: "Vistas nocturnas panorámicas de todo el Valle de Aburrá.", diff: "Baja", stay: 220000, food: 70000, ticket: 0, route: "Atardecer en Pueblito Paisa → cena en Mirador de Las Palmas.", bring: ["Buzo","Cámara"], avoid: ["Ropa muy delgada de noche"] },
+      { name: "Guatapé y Piedra del Peñol", city: "Guatapé", region: "medellin", lat: 6.2336, lng: -75.1586, desc: "740 escalones hacia la vista más famosa de represas.", diff: "Media", stay: 240000, food: 70000, ticket: 35000, route: "Subir la Piedra temprano → Zócalos → lancha.", bring: ["Tenis cómodos","Agua","Bloqueador"], avoid: ["Sandalias"] },
+      { name: "Jardín (Antioquia)", city: "Jardín", region: "medellin", lat: 5.5986, lng: -75.8206, desc: "Cueva del Esplendor, garrucha y plaza colonial colorida.", diff: "Media", stay: 190000, food: 60000, ticket: 50000, route: "Parque Principal → Cueva del Esplendor → garrucha.", bring: ["Botas/tenis","Impermeable","Abrigo"], avoid: ["Tenis delicados"] },
+      { name: "Jericó", city: "Jericó", region: "medellin", lat: 5.7928, lng: -75.7867, desc: "Pueblo patrimonio de miradores, iglesias y carrieles.", diff: "Baja", stay: 180000, food: 55000, ticket: 20000, route: "Cerro Las Nubes → centro histórico.", bring: ["Ropa cómoda","Abrigo ligero"], avoid: ["Ir sin efectivo"] },
+      { name: "Santa Fe de Antioquia", city: "Santa Fe de Antioquia", region: "medellin", lat: 6.5572, lng: -75.8286, desc: "Clima cálido, arquitectura colonial y Puente de Occidente.", diff: "Baja", stay: 210000, food: 65000, ticket: 15000, route: "Puente de Occidente → Plaza Mayor → piscina.", bring: ["Ropa fresca","Bloqueador","Traje de baño"], avoid: ["Ropa gruesa"] },
+      { name: "Río Claro (Reserva Natural)", city: "Río Claro", region: "medellin", lat: 5.9022, lng: -74.8556, desc: "Cañón de mármol natural, rafting y cavernas.", diff: "Media", stay: 230000, food: 65000, ticket: 80000, route: "Rafting suave → caverna de Los Guácharos → playa de mármol.", bring: ["Zapatos de agua","Repelente","Bolsa seca"], avoid: ["Maletas rígidas"] },
 
       // BOGOTÁ, CUNDINAMARCA Y BOYACÁ
-      { name: "Cerro de Monserrate", city: "Bogotá", region: "bogota", lat: 4.6056, lng: -74.0556, desc: "El mirador clásico de Bogotá a 3.152 msnm.", diff: "Baja-Media", stay: 220000, food: 70000, ticket: 32000, route: "1) Subir en teleférico o funicular → 2) Mirador y santuario → 3) Agua de panela con queso.", bring: ["Chaqueta abrigada","Bufanda","Tenis cómodos"], avoid: ["Ropa liviana"] },
-      { name: "La Candelaria y Plaza de Bolívar", city: "Bogotá", region: "bogota", lat: 4.5981, lng: -74.0758, desc: "Historia, Museo del Oro, Chorro de Quevedo y arte callejero.", diff: "Baja", stay: 210000, food: 65000, ticket: 10000, route: "1) Museo del Oro → 2) Plaza de Bolívar → 3) Chorro de Quevedo al atardecer.", bring: ["Zapatos cómodos","Paraguas ligero","Chaqueta"], avoid: ["Usar el celular distraído"] },
-      { name: "Villa de Leyva", city: "Villa de Leyva", region: "bogota", lat: 5.6336, lng: -73.5269, desc: "Pozos Azules, plaza colonial y noches de vino.", diff: "Baja", stay: 230000, food: 70000, ticket: 30000, route: "1) Plaza Mayor → 2) Pozos Azules → 3) Casa Terracota y viñedo.", bring: ["Ropa elegante/cómoda","Abrigo de noche","Tenis"], avoid: ["Tacones"] },
-      { name: "Laguna de Guatavita", city: "Guatavita", region: "bogota", lat: 4.9333, lng: -73.8333, desc: "La leyenda de El Dorado en un paisaje andino.", diff: "Media", stay: 190000, food: 60000, ticket: 35000, route: "1) Recorrido guiado por la Laguna → 2) Pueblo de Guatavita → 3) Embalse Tominé.", bring: ["Chaqueta impermeable","Gorro","Zapatos antideslizantes"], avoid: ["Ropa de calor"] },
-      { name: "Catedral de Sal de Zipaquirá", city: "Zipaquirá", region: "bogota", lat: 5.0221, lng: -74.0048, desc: "Maravilla subterránea iluminada.", diff: "Baja", stay: 170000, food: 55000, ticket: 70000, route: "1) Recorrido subterráneo → 2) Plaza de los Comuneros.", bring: ["Tenis cómodos","Buzo ligero"], avoid: ["Ir en horas pico de fin de semana"] },
-      { name: "Ráquira (Pueblo de Artesanos)", city: "Ráquira", region: "bogota", lat: 5.5378, lng: -73.6336, desc: "Calles coloridas, cerámica en barro y compras artesanales.", diff: "Baja", stay: 170000, food: 50000, ticket: 0, route: "1) Plaza principal → 2) Calles de artesanías → 3) Desierto de la Candelaria.", bring: ["Ropa cómoda","Gorra","Efectivo"], avoid: ["Ir con maletas llenas si vas a comprar"] },
+      { name: "Cerro de Monserrate", city: "Bogotá", region: "bogota", lat: 4.6056, lng: -74.0556, desc: "El mirador clásico de Bogotá a 3.152 msnm.", diff: "Baja-Media", stay: 220000, food: 70000, ticket: 32000, route: "Teleférico o funicular → mirador → agua de panela con queso.", bring: ["Chaqueta abrigada","Bufanda","Tenis"], avoid: ["Ropa liviana"] },
+      { name: "La Candelaria y Museo del Oro", city: "Bogotá", region: "bogota", lat: 4.5981, lng: -74.0758, desc: "Historia, Chorro de Quevedo, museos y arte callejero.", diff: "Baja", stay: 210000, food: 65000, ticket: 10000, route: "Museo del Oro → Plaza de Bolívar → Chorro de Quevedo.", bring: ["Zapatos cómodos","Paraguas","Chaqueta"], avoid: ["Usar el celular distraído"] },
+      { name: "Jardín Botánico de Bogotá", city: "Bogotá", region: "bogota", lat: 4.6681, lng: -74.1003, desc: "Tropicario gigante con ecosistemas de todo el país.", diff: "Baja", stay: 200000, food: 55000, ticket: 15000, route: "Tropicario → lago de lotos → café en el parque.", bring: ["Chaqueta ligera","Tenis","Cámara"], avoid: ["Comida para llevar en zonas restringidas"] },
+      { name: "Catedral de Sal de Zipaquirá", city: "Zipaquirá", region: "bogota", lat: 5.0221, lng: -74.0048, desc: "Primera maravilla de Colombia tallada bajo tierra.", diff: "Baja", stay: 170000, food: 55000, ticket: 70000, route: "Recorrido subterráneo → Plaza de los Comuneros.", bring: ["Tenis cómodos","Buzo ligero"], avoid: ["Ir sin abrigo"] },
+      { name: "Laguna de Guatavita", city: "Guatavita", region: "bogota", lat: 4.9333, lng: -73.8333, desc: "La leyenda de El Dorado en un cráter de montaña.", diff: "Media", stay: 190000, food: 60000, ticket: 35000, route: "Caminata guiada → pueblo blanco de Guatavita.", bring: ["Chaqueta impermeable","Gorro","Tenis de agarre"], avoid: ["Ropa de calor"] },
+      { name: "Villa de Leyva", city: "Villa de Leyva", region: "bogota", lat: 5.6336, lng: -73.5269, desc: "Plaza Mayor empedrada, Pozos Azules y Casa Terracota.", diff: "Baja", stay: 230000, food: 70000, ticket: 35000, route: "Plaza Mayor → Pozos Azules → Casa Terracota.", bring: ["Abrigo de noche","Tenis","Cámara"], avoid: ["Tacones"] },
+      { name: "Ráquira (Artesanos)", city: "Ráquira", region: "bogota", lat: 5.5378, lng: -73.6336, desc: "Capital artesanal de Colombia llena de cerámica colorida.", diff: "Baja", stay: 170000, food: 50000, ticket: 0, route: "Calles artesanales → Desierto de la Candelaria.", bring: ["Ropa cómoda","Gorra","Efectivo"], avoid: ["Maletas llenas"] },
+      { name: "Paipa y Lago Sochagota", city: "Paipa", region: "bogota", lat: 5.7806, lng: -73.1169, desc: "Termales relajantes, lago navegable y almojábanas.", diff: "Baja", stay: 200000, food: 60000, ticket: 45000, route: "Termales de Paipa → caminata por Lago Sochagota.", bring: ["Vestido de baño","Toalla","Abrigo"], avoid: ["Ropa muy delgada"] },
 
       // COSTA CARIBE Y SAN ANDRÉS
-      { name: "Ciudad Perdida (Teyuna)", city: "Santa Marta", region: "caribe", lat: 11.0381, lng: -73.9253, desc: "Trekking épico de 4 días en la Sierra Nevada.", diff: "Alta", stay: 0, food: 0, ticket: 1850000, route: "Día 1: El Mamey → Día 2: Cabaña Wiwa → Día 3: Teyuna → Día 4: Regreso.", bring: ["Botas de trekking","Repelente fuerte","Camisas secado rápido","Bolsa seca"], avoid: ["Maletas grandes","Jeans"] },
-      { name: "Parque Tayrona (Cabo San Juan)", city: "Tayrona", region: "caribe", lat: 11.3075, lng: -74.0628, desc: "Playas vírgenes rodeadas de selva y montaña.", diff: "Media", stay: 240000, food: 75000, ticket: 85000, route: "1) Entrada El Zaino → 2) Caminata Cañaveral–Arrecifes → 3) Cabo San Juan.", bring: ["Agua","Repelente","Bloqueador","Zapatos de caminata","Efectivo"], avoid: ["Plásticos de un solo uso","Drones"] },
-      { name: "Minca", city: "Minca", region: "caribe", lat: 11.1428, lng: -74.1169, desc: "Hamacas gigantes, cascadas y fincas de café.", diff: "Baja-Media", stay: 200000, food: 65000, ticket: 30000, route: "1) Pozo Azul → 2) Cascada Marinka → 3) Atardecer en Casa Elemento.", bring: ["Repelente","Tenis","Traje de baño","Buzo"], avoid: ["Botas pesadas"] },
-      { name: "Cartagena (Centro e Islas)", city: "Cartagena", region: "caribe", lat: 10.391, lng: -75.4794, desc: "Murallas al atardecer, Getsemaní e Islas del Rosario.", diff: "Baja", stay: 280000, food: 90000, ticket: 120000, route: "Día 1: Ciudad Amurallada y Getsemaní → Día 2: Islas del Rosario → Día 3: Castillo San Felipe.", bring: ["Ropa fresca","Bloqueador","Gafas de sol","Sandalias"], avoid: ["Ropa gruesa"] },
-      { name: "San Andrés Islas", city: "San Andrés", region: "caribe", lat: 12.5847, lng: -81.7006, desc: "El mar de los siete colores y vuelta a la isla en mulita.", diff: "Baja", stay: 300000, food: 95000, ticket: 160000, route: "Día 1: Vuelta a la isla y La Piscinita → Día 2: Johnny Cay y Acuario → Día 3: Spratt Bight.", bring: ["Careta/snorkel","Zapatos de agua","Bloqueador biodegradable"], avoid: ["Bloqueador contaminante"] },
-      { name: "Cabo de la Vela", city: "Cabo de la Vela", region: "caribe", lat: 12.2036, lng: -72.1489, desc: "Desierto frente al mar y cielo lleno de estrellas.", diff: "Media", stay: 140000, food: 65000, ticket: 120000, route: "1) Pilón de Azúcar → 2) Playa Ojo de Agua → 3) Atardecer en El Faro.", bring: ["Agua extra","Bloqueador","Efectivo","Linterna"], avoid: ["Maletas grandes"] },
-      { name: "Palomino", city: "Palomino", region: "caribe", lat: 11.2467, lng: -73.5594, desc: "Donde el río baja de la Sierra al mar Caribe.", diff: "Baja", stay: 190000, food: 65000, ticket: 45000, route: "1) Tubing por el río Palomino → 2) Desembocadura → 3) Tarde de playa.", bring: ["Efectivo","Repelente","Ropa de playa"], avoid: ["Nadar mar adentro"] },
-      { name: "Tolú y Coveñas", city: "Coveñas", region: "caribe", lat: 9.4067, lng: -75.6914, desc: "Playas tranquilas y paseo a las Islas de San Bernardo.", diff: "Baja", stay: 190000, food: 65000, ticket: 90000, route: "1) Playas de Coveñas → 2) Tour en lancha a Isla Múcura → 3) Bicitaxi en Tolú.", bring: ["Bloqueador","Ropa de playa","Gorra"], avoid: ["Ir sin efectivo a las islas"] },
+      { name: "Cartagena (Centro y Getsemaní)", city: "Cartagena", region: "caribe", lat: 10.391, lng: -75.4794, desc: "Ciudad Amurallada al atardecer, calles con sombrillas y murallas.", diff: "Baja", stay: 280000, food: 90000, ticket: 45000, route: "Getsemaní → Murallas → Castillo San Felipe.", bring: ["Ropa fresca","Bloqueador","Gafas","Sandalias"], avoid: ["Ropa gruesa"] },
+      { name: "Islas del Rosario (Cartagena)", city: "Cartagena", region: "caribe", lat: 10.1753, lng: -75.7647, desc: "Aguas turquesa para pasadía en lancha y snorkel.", diff: "Baja", stay: 300000, food: 90000, ticket: 180000, route: "Lancha desde Muelle La Bodeguita → snorkel → almuerzo isleño.", bring: ["Traje de baño","Bloqueador biodegradable","Toalla"], avoid: ["Dejar basura en la isla"] },
+      { name: "Parque Tayrona (Cabo San Juan)", city: "Tayrona", region: "caribe", lat: 11.3075, lng: -74.0628, desc: "Playas vírgenes rodeadas de selva y montaña.", diff: "Media", stay: 240000, food: 75000, ticket: 85000, route: "Entrada El Zaino → caminata Cañaveral–Arrecifes → Cabo San Juan.", bring: ["Agua","Repelente","Zapatos de caminata","Efectivo"], avoid: ["Plásticos de un solo uso","Drones"] },
+      { name: "Minca (Sierra Nevada)", city: "Minca", region: "caribe", lat: 11.1428, lng: -74.1169, desc: "Cascadas, café orgánico y miradores entre la selva.", diff: "Baja-Media", stay: 200000, food: 65000, ticket: 30000, route: "Pozo Azul → Cascada Marinka → mirador al atardecer.", bring: ["Repelente","Tenis","Traje de baño","Buzo"], avoid: ["Botas pesadas"] },
+      { name: "Taganga y Playa Grande", city: "Santa Marta", region: "caribe", lat: 11.2669, lng: -74.1908, desc: "Pueblo pesquero ideal para buceo y atardeceres.", diff: "Baja", stay: 180000, food: 60000, ticket: 25000, route: "Lancha o caminata a Playa Grande → atardecer en el malecón.", bring: ["Careta","Bloqueador","Efectivo"], avoid: ["Descuidar pertenencias"] },
+      { name: "Ciudad Perdida (Teyuna)", city: "Santa Marta", region: "caribe", lat: 11.0381, lng: -73.9253, desc: "Trekking guiado de 4 días en la Sierra Nevada.", diff: "Alta", stay: 0, food: 0, ticket: 1850000, route: "El Mamey → Cabañas → Teyuna → regreso.", bring: ["Botas de trekking","Repelente fuerte","Bolsa seca"], avoid: ["Maletas grandes","Jeans"] },
+      { name: "Palomino", city: "Palomino", region: "caribe", lat: 11.2467, lng: -73.5594, desc: "Tubing por el río hasta desembocar en el mar Caribe.", diff: "Baja", stay: 190000, food: 65000, ticket: 45000, route: "Tubing por el río → playa.", bring: ["Efectivo","Repelente","Ropa de playa"], avoid: ["Nadar mar adentro"] },
+      { name: "San Andrés Islas", city: "San Andrés", region: "caribe", lat: 12.5847, lng: -81.7006, desc: "Mar de los siete colores, Johnny Cay y La Piscinita.", diff: "Baja", stay: 300000, food: 95000, ticket: 160000, route: "Vuelta a la isla → Johnny Cay y Acuario → Spratt Bight.", bring: ["Snorkel","Zapatos de agua","Bloqueador biodegradable"], avoid: ["Bloqueador contaminante"] },
+      { name: "Cabo de la Vela", city: "Cabo de la Vela", region: "caribe", lat: 12.2036, lng: -72.1489, desc: "Desierto frente al mar y noches estrelladas en La Guajira.", diff: "Media", stay: 140000, food: 65000, ticket: 120000, route: "Pilón de Azúcar → Ojo de Agua → El Faro.", bring: ["Agua extra","Bloqueador","Efectivo","Linterna"], avoid: ["Maletas rígidas"] },
+      { name: "Tolú y Coveñas", city: "Coveñas", region: "caribe", lat: 9.4067, lng: -75.6914, desc: "Playas calmadas y salida hacia Isla Múcura.", diff: "Baja", stay: 190000, food: 65000, ticket: 90000, route: "Playas de Coveñas → tour a Isla Múcura.", bring: ["Bloqueador","Ropa de playa","Efectivo"], avoid: ["Ir sin efectivo"] },
+      { name: "Santa Cruz de Mompox", city: "Mompox", region: "caribe", lat: 9.2422, lng: -74.4264, desc: "Pueblo patrimonio a orillas del río Magdalena.", diff: "Baja", stay: 190000, food: 60000, ticket: 40000, route: "Albarrada → Ciénaga de Pijiño → taller de filigrana.", bring: ["Ropa fresca","Repelente","Gorra"], avoid: ["Ropa gruesa"] },
 
       // SANTANDERES
-      { name: "Barichara", city: "Barichara", region: "santander", lat: 6.6356, lng: -73.2244, desc: "El pueblito más lindo de Colombia, todo en piedra.", diff: "Baja", stay: 220000, food: 65000, ticket: 15000, route: "1) Mirador Salto del Mico → 2) Calle Real → 3) Camino Real a Guane.", bring: ["Ropa fresca","Tenis","Bloqueador","Sombrero"], avoid: ["Tacones"] },
-      { name: "San Gil y Chicamocha", city: "San Gil", region: "santander", lat: 6.5594, lng: -73.1333, desc: "Parapente, rafting y teleférico por el cañón.", diff: "Media-Alta", stay: 180000, food: 55000, ticket: 140000, route: "1) Rafting Río Fonce → 2) Parque Gallineral → 3) Cañón del Chicamocha.", bring: ["Ropa deportiva","Cambio de ropa","Bloqueador","Tenis"], avoid: ["Accesorios sueltos en parapente"] },
-      { name: "Santísimo y Bucaramanga", city: "Floridablanca", region: "santander", lat: 7.0622, lng: -73.0864, desc: "Teleférico panorámico, atardecer y obleas típicas.", diff: "Baja", stay: 190000, food: 55000, ticket: 45000, route: "1) Teleférico al Cerro del Santísimo → 2) Parque del Agua → 3) Obleas.", bring: ["Ropa cómoda","Gorra","Bloqueador"], avoid: ["Ir sin chaqueta ligera en la tarde"] },
+      { name: "Barichara", city: "Barichara", region: "santander", lat: 6.6356, lng: -73.2244, desc: "Calles en piedra, miradores y Camino Real hacia Guane.", diff: "Baja", stay: 220000, food: 65000, ticket: 15000, route: "Salto del Mico → Calle Real → Guane.", bring: ["Ropa fresca","Tenis","Sombrero"], avoid: ["Tacones"] },
+      { name: "San Gil y Parque Gallineral", city: "San Gil", region: "santander", lat: 6.5594, lng: -73.1333, desc: "Capital de los deportes extremos: rafting y parapente.", diff: "Media-Alta", stay: 180000, food: 55000, ticket: 140000, route: "Rafting Río Fonce → Parque Gallineral → Chicamocha.", bring: ["Ropa deportiva","Cambio de ropa","Bloqueador"], avoid: ["Accesorios sueltos"] },
+      { name: "Cañón del Chicamocha (PANACHI)", city: "San Gil", region: "santander", lat: 6.7917, lng: -73.0056, desc: "Teleférico panorámico sobre uno de los cañones más profundos.", diff: "Baja", stay: 190000, food: 60000, ticket: 65000, route: "Subir al teleférico temprano → miradores → restaurante.", bring: ["Gorra","Bloqueador","Agua"], avoid: ["Ir con mal clima"] },
+      { name: "Cerro del Santísimo", city: "Floridablanca", region: "santander", lat: 7.0644, lng: -73.0631, desc: "Teleférico con vista a Bucaramanga y Floridablanca.", diff: "Baja", stay: 190000, food: 55000, ticket: 45000, route: "Teleférico en la tarde → atardecer → obleas típicas.", bring: ["Ropa cómoda","Chaqueta ligera"], avoid: ["Ropa incómoda"] },
 
       // SUR (HUILA, NARIÑO, PUTUMAYO)
-      { name: "Desierto de la Tatacoa", city: "Desierto de la Tatacoa", region: "narino", lat: 3.2333, lng: -75.1667, desc: "El mejor cielo de Colombia para ver estrellas.", diff: "Baja-Media", stay: 170000, food: 55000, ticket: 25000, route: "1) Desierto Rojo (Cusco) → 2) Desierto Gris (Los Hoyos) → 3) Observatorio nocturno.", bring: ["Mucha agua","Gorra","Bloqueador","Trípode/cámara","Linterna roja"], avoid: ["Ir al mediodía sin hidratación"] },
-      { name: "San Agustín (Parque Arqueológico)", city: "San Agustín", region: "narino", lat: 1.8797, lng: -76.2672, desc: "Estatuas milenarias, Estrecho del Magdalena y cascadas.", diff: "Media", stay: 170000, food: 55000, ticket: 50000, route: "1) Parque Arqueológico → 2) Estrecho del Magdalena → 3) Salto de Bordones.", bring: ["Tenis de caminata","Impermeable","Bloqueador"], avoid: ["Ropa de calor"] },
-      { name: "Laguna de la Cocha", city: "Laguna de la Cocha", region: "narino", lat: 1.1069, lng: -77.1528, desc: "Casitas estilo suizo sobre el agua y trucha fresca.", diff: "Baja", stay: 180000, food: 55000, ticket: 35000, route: "1) Puerto El Encano → 2) Lancha a Isla La Corota → 3) Almuerzo de trucha.", bring: ["Chaqueta impermeable","Bufanda","Zapatos cerrados"], avoid: ["Ropa descubierta"] },
-      { name: "Santuario de Las Lajas", city: "Ipiales", region: "narino", lat: 0.8056, lng: -77.5861, desc: "Basílica gótica sobre el cañón del río Guáitara.", diff: "Baja", stay: 160000, food: 45000, ticket: 10000, route: "1) Mirador superior → 2) Bajada al puente → 3) Iluminación nocturna.", bring: ["Abrigo","Tenis","Cámara"], avoid: ["Ir sin efectivo"] },
-      { name: "Fin del Mundo (Mocoa)", city: "Mocoa", region: "narino", lat: 1.1167, lng: -76.6167, desc: "Cascada espectacular en la puerta de la Amazonía.", diff: "Media", stay: 160000, food: 50000, ticket: 30000, route: "1) Caminata por pozos → 2) Cascada Fin del Mundo → 3) Almuerzo amazónico.", bring: ["Botas de agarre","Repelente","Vestido de baño","Bolsa seca"], avoid: ["Sandalias"] },
+      { name: "Desierto de la Tatacoa (El Cuzco)", city: "Desierto de la Tatacoa", region: "narino", lat: 3.2333, lng: -75.1667, desc: "Desierto rojo y gris con los mejores cielos para astrofotografía.", diff: "Baja-Media", stay: 170000, food: 55000, ticket: 25000, route: "El Cuzco (Rojo) → Los Hoyos (Gris) → Observatorio astronómico.", bring: ["Mucha agua","Gorra","Trípode/cámara","Linterna roja"], avoid: ["Caminar al mediodía sin agua"] },
+      { name: "Parque Arqueológico de San Agustín", city: "San Agustín", region: "narino", lat: 1.8797, lng: -76.2672, desc: "Estatuas precolombinas, bosque de estatuas y Estrecho del Magdalena.", diff: "Media", stay: 170000, food: 55000, ticket: 50000, route: "Parque Arqueológico → Estrecho del Magdalena → Salto de Bordones.", bring: ["Tenis de caminata","Impermeable","Bloqueador"], avoid: ["Ropa de calor"] },
+      { name: "Laguna de la Cocha (El Encano)", city: "Laguna de la Cocha", region: "narino", lat: 1.1069, lng: -77.1528, desc: "Casitas sobre el agua, lancha a Isla La Corota y trucha fresca.", diff: "Baja", stay: 180000, food: 55000, ticket: 35000, route: "Puerto El Encano → lancha → trucha arcoíris.", bring: ["Chaqueta impermeable","Bufanda","Zapatos cerrados"], avoid: ["Ropa descubierta"] },
+      { name: "Santuario de Las Lajas", city: "Ipiales", region: "narino", lat: 0.8056, lng: -77.5861, desc: "Impresionante basílica gótica sobre el cañón del río Guáitara.", diff: "Baja", stay: 160000, food: 45000, ticket: 10000, route: "Mirador → puente → iluminación nocturna.", bring: ["Abrigo","Tenis","Cámara"], avoid: ["Ir sin efectivo"] },
+      { name: "Cascada Fin del Mundo (Mocoa)", city: "Mocoa", region: "narino", lat: 1.1167, lng: -76.6167, desc: "Cascada espectacular de 75 m en el pie de monte amazónico.", diff: "Media", stay: 160000, food: 50000, ticket: 30000, route: "Caminata por pozos → Fin del Mundo → almuerzo amazónico.", bring: ["Botas de agarre","Repelente","Bolsa seca"], avoid: ["Sandalias"] },
 
       // LLANOS, META Y AMAZONÍA
-      { name: "Caño Cristales", city: "La Macarena", region: "llanos", lat: 2.2639, lng: -73.7944, desc: "El río de los cinco colores (solo junio a noviembre).", diff: "Media", stay: 230000, food: 70000, ticket: 180000, route: "1) Lancha por el río Guayabero → 2) Los Pianos → 3) Los Ochos y Carol Cristal.", bring: ["Camisa manga larga UV","Botas","Ropa de baño","Gorra"], avoid: ["Bloqueador y repelente químico"] },
-      { name: "Mirador La Piedra del Amor (Villavicencio)", city: "Villavicencio", region: "llanos", lat: 4.142, lng: -73.6266, desc: "Atardecer llanero, carne a la llanera y vista a la ciudad.", diff: "Baja", stay: 190000, food: 65000, ticket: 15000, route: "1) Mirador en la tarde → 2) Carne a la llanera → 3) Paseo por Bioparque Los Ocarros.", bring: ["Ropa fresca","Repelente","Gorra"], avoid: ["Ropa gruesa"] },
-      { name: "Leticia y Puerto Nariño", city: "Leticia", region: "llanos", lat: -4.2153, lng: -69.9406, desc: "Triple frontera, delfines rosados y selva amazónica.", diff: "Media", stay: 240000, food: 75000, ticket: 140000, route: "1) Isla de los Micos → 2) Puerto Nariño → 3) Avistamiento de delfines.", bring: ["Repelente fuerte","Botas","Impermeable","Vacuna fiebre amarilla"], avoid: ["Maletas rígidas"] },
+      { name: "Caño Cristales", city: "La Macarena", region: "llanos", lat: 2.2639, lng: -73.7944, desc: "El río de los cinco colores (abierto de junio a noviembre).", diff: "Media", stay: 230000, food: 70000, ticket: 180000, route: "Lancha río Guayabero → Los Pianos → Los Ochos.", bring: ["Camisa manga larga UV","Botas","Gorra"], avoid: ["Bloqueador y repelente químico"] },
+      { name: "Bioparque Los Ocarros", city: "Villavicencio", region: "llanos", lat: 4.1783, lng: -73.6061, desc: "Fauna nativa de los Llanos Orientales y vista al pie de monte.", diff: "Baja", stay: 190000, food: 65000, ticket: 22000, route: "Recorrido guiado → carne a la llanera.", bring: ["Ropa fresca","Repelente","Gorra"], avoid: ["Ropa gruesa"] },
+      { name: "Leticia y Puerto Nariño", city: "Leticia", region: "llanos", lat: -4.2153, lng: -69.9406, desc: "Triple frontera, delfines rosados y selva amazónica.", diff: "Media", stay: 240000, food: 75000, ticket: 140000, route: "Isla de los Micos → Puerto Nariño → delfines.", bring: ["Repelente fuerte","Botas","Vacuna fiebre amarilla"], avoid: ["Maletas rígidas"] },
 
       // PACÍFICO
-      { name: "Nuquí y Bahía Solano", city: "Nuquí", region: "pacifico", lat: 5.7128, lng: -77.2708, desc: "Selva junto al mar, termales y ballenas (julio-octubre).", diff: "Media", stay: 260000, food: 80000, ticket: 140000, route: "1) Termales de Jurubirá → 2) Cascada del Amor → 3) Avistamiento de ballenas.", bring: ["Impermeable","Repelente","Bolsa seca","Efectivo","Botas"], avoid: ["Equipaje de ruedas"] }
+      { name: "Nuquí y Termales de Jurubirá", city: "Nuquí", region: "pacifico", lat: 5.7128, lng: -77.2708, desc: "Selva húmeda junto al mar y avistamiento de ballenas (jul-oct).", diff: "Media", stay: 260000, food: 80000, ticket: 140000, route: "Termales → Cascada del Amor → ballenas.", bring: ["Impermeable","Repelente","Bolsa seca","Efectivo"], avoid: ["Equipaje de ruedas"] },
+      { name: "Bahía Solano (Playa El Valle)", city: "Bahía Solano", region: "pacifico", lat: 6.1069, lng: -77.4244, desc: "Atardeceres del Pacífico, surf y naturaleza virgen.", diff: "Media", stay: 240000, food: 75000, ticket: 120000, route: "Playa El Almejal → Parque Utría.", bring: ["Impermeable","Repelente","Efectivo"], avoid: ["Maletas de ruedas"] }
     ];
+
+    document.getElementById('recCount').textContent = RECOMMENDED.length;
 
     const REGION_CENTERS = {
       all: { lat: 4.5709, lng: -74.2973, label: 'Centro de Colombia' },
@@ -641,25 +730,34 @@
       return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
     }
 
-    function detectUserLocation() {
+    function detectUserLocation(centerMap = false) {
       const status = document.getElementById('gpsStatus');
       if (!navigator.geolocation) {
-        status.textContent = 'Tu navegador no soporta GPS.';
+        if (status) status.textContent = 'Tu navegador no soporta GPS.';
+        RPD.toast('Tu navegador no soporta GPS.');
         return;
       }
-      status.textContent = 'Buscando tu ubicación...';
+      if (status) status.textContent = 'Buscando tu ubicación...';
       navigator.geolocation.getCurrentPosition(
         pos => {
           userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude, label: 'tu GPS' };
-          status.textContent = '✅ Distancias calculadas desde tu ubicación actual.';
-          document.getElementById('gpsBtn').textContent = '✅ GPS activo';
+          if (status) status.textContent = '✅ Distancias calculadas desde tu ubicación actual.';
+          const btn = document.getElementById('gpsBtn');
+          if (btn) btn.textContent = '✅ GPS';
+          if (centerMap) map.setView([userLocation.lat, userLocation.lng], 12);
           renderRecommended();
         },
         () => {
-          status.textContent = 'No se pudo obtener GPS. Mostrando distancias desde la ciudad principal.';
+          if (status) status.textContent = 'No se pudo obtener GPS.';
+          RPD.toast('Activa el GPS para centrar el mapa.');
         },
         { enableHighAccuracy: false, timeout: 8000 }
       );
+    }
+
+    function centerOnGPS() {
+      if (userLocation) map.setView([userLocation.lat, userLocation.lng], 12);
+      else detectUserLocation(true);
     }
 
     function findNearestCity(lat, lng) {
@@ -675,51 +773,9 @@
     function getDaysLeft(dateStr) {
       if (!dateStr) return null;
       const target = new Date(dateStr + 'T00:00:00');
-      const now = new Date();
-      now.setHours(0,0,0,0);
+      const now = new Date(); now.setHours(0,0,0,0);
       const diff = Math.ceil((target - now) / (1000 * 60 * 60 * 24));
       return diff >= 0 ? diff : null;
-    }
-
-    // ======= TRADUCCIONES ES / EN =======
-    let lang = 'es';
-    const I18N = {
-      es: {
-        menu: '← Menú', title: 'Mapa de Momentos', account: '👤',
-        tabMap: '🗺️ Mapa', tabBlog: '📖 Blog', tabRec: '✨ Recomendados',
-        nearLabel: 'Explorar destinos recomendados por región:',
-        hint: 'Toca el mapa para agregar un recuerdo 📍',
-        newPlace: 'Nuevo lugar en el mapa', visited: '✅ Ya fuimos', planned: '✈️ Próximo viaje',
-        cityLabel: 'Ciudad / Municipio (detectada automáticamente)', placeLabel: 'Nombre exacto del lugar',
-        dateVisited: 'Fecha del momento', datePlanned: 'Fecha tentativa del viaje', budgetLabel: 'Presupuesto estimado (COP)',
-        catLabel: 'Categoría', photoLabel: 'Foto (opcional — se comprime automático)', noteLabel: 'Nota corta / Historia',
-        cancel: 'Cancelar', save: 'Guardar', accessTitle: 'Acceso y Sincronización',
-        roomDesc: 'O entra con un Código de Sala compartido con tu pareja:', joinRoom: 'Entrar a la Sala',
-        guestBtn: 'Seguir como Invitado', close: 'Cerrar', emptyBlog: 'Aún no hay recuerdos. ¡Toca el mapa o planea un destino en Recomendados!'
-      },
-      en: {
-        menu: '← Menu', title: 'Moments Map', account: '👤',
-        tabMap: '🗺️ Map', tabBlog: '📖 Blog', tabRec: '✨ Recommended',
-        nearLabel: 'Explore recommended destinations by region:',
-        hint: 'Tap the map to add a memory 📍',
-        newPlace: 'New place on the map', visited: '✅ Visited', planned: '✈️ Upcoming trip',
-        cityLabel: 'City / Town (auto-detected)', placeLabel: 'Exact place name',
-        dateVisited: 'Memory date', datePlanned: 'Planned trip date', budgetLabel: 'Estimated budget (COP)',
-        catLabel: 'Category', photoLabel: 'Photo (optional — auto-compressed)', noteLabel: 'Short note / Story',
-        cancel: 'Cancel', save: 'Save', accessTitle: 'Access & Sync',
-        roomDesc: 'Or join with a shared Room Code:', joinRoom: 'Join Room',
-        guestBtn: 'Continue as Guest', close: 'Close', emptyBlog: 'No memories yet. Tap the map or plan a trip from Recommended!'
-      }
-    };
-
-    function toggleLang() {
-      lang = lang === 'es' ? 'en' : 'es';
-      document.getElementById('langBtn').textContent = lang === 'es' ? 'EN' : 'ES';
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        if (I18N[lang][key]) el.textContent = I18N[lang][key];
-      });
-      updateStats(); renderBlog(); renderRecommended();
     }
 
     // ======= ESTADO, MAPA Y RUTA =======
@@ -762,18 +818,110 @@
 
     function saveToCloud() {
       const path = currentRoom ? `rooms/${currentRoom}` : (currentUser ? `users/${currentUser.uid}` : null);
-      if (path) db.doc(path).set({ memories, updatedAt: Date.now() }).catch(err => console.warn(err));
+      if (path) db.doc(path).set({ memories, updatedAt: Date.now() }).catch(() => {});
     }
 
-    function loadFromCloud(path) {
-      db.doc(path).get().then(snap => {
+    function listenCloud(path) {
+      if (unsubCloud) { unsubCloud(); unsubCloud = null; }
+      unsubCloud = db.doc(path).onSnapshot(snap => {
         if (snap.exists && Array.isArray(snap.data().memories)) {
           memories = snap.data().memories;
           localStorage.setItem(STORAGE_KEY, JSON.stringify(memories));
           renderMarkers(); renderBlog();
-          RPD.toast('¡Sincronizado desde la nube!');
         }
-      });
+      }, () => {});
+    }
+
+    function listenFriends(uid) {
+      db.collection('friend_requests')
+        .where('participants', 'array-contains', uid)
+        .onSnapshot(snap => {
+          friendsCache = [];
+          snap.docs.forEach(d => {
+            const r = d.data();
+            if (r.status === 'accepted') {
+              const isFromMe = r.fromUid === uid;
+              friendsCache.push({
+                uid: isFromMe ? r.toUid : r.fromUid,
+                username: isFromMe ? r.toUsername : r.fromUsername,
+                displayName: isFromMe ? r.toName : r.fromName
+              });
+            }
+          });
+        }, () => {});
+    }
+
+    // ======= ETIQUETAR AMIGO Y NOTIFICAR AL CHAT =======
+    function openTagModal(payload) {
+      if (!currentUser) {
+        RPD.toast('Inicia sesión para etiquetar amigos.');
+        openAuthModal();
+        return;
+      }
+      activeTagPayload = payload;
+      document.getElementById('tagModalSub').textContent = `Etiquetar en "${payload.name}" (${payload.city}). Le llegará al chat.`;
+      const list = document.getElementById('tagFriendList');
+      if (!friendsCache.length) {
+        list.innerHTML = `<div style="text-align:center;color:#94a3b8;font-size:0.8rem;padding:12px;">Aún no tienes amigos agregados. Agrégalos desde el menú principal → Social.</div>`;
+      } else {
+        list.innerHTML = friendsCache.map(f => `
+          <button class="friend-pick-btn" onclick="sendTagToChat('${f.uid}', '${f.displayName.replace(/'/g, "\\'")}', '${f.username}')">
+            <span>${f.displayName} <small style="color:#94a3b8;">@${f.username}</small></span>
+            <span style="color:#d8b4fe;">🏷️ Enviar</span>
+          </button>
+        `).join('');
+      }
+      document.getElementById('tagModal').classList.add('open');
+    }
+    function closeTagModal() { document.getElementById('tagModal').classList.remove('open'); }
+
+    async function sendTagToChat(friendUid, friendName, friendUsername) {
+      if (!currentUser || !activeTagPayload) return;
+      const p = activeTagPayload;
+      const chatId = RPD.pairId(currentUser.uid, friendUid);
+      const isPlan = p.status === 'planned';
+      const msgText = isPlan
+        ? `🗺️ Te etiquetó en un próximo viaje: ${p.name} (${p.city})${p.date ? ' · ' + p.date : ''}${p.budget ? ' · ' + p.budget : ''}`
+        : `📍 Te etiquetó en un recuerdo: ${p.name} (${p.city})${p.date ? ' · ' + p.date : ''}`;
+
+      try {
+        await db.collection('chats').doc(chatId).collection('messages').add({
+          type: 'text',
+          senderUid: currentUser.uid,
+          senderName: (RPD.profile && RPD.profile.displayName) || currentUser.displayName || 'Amigo',
+          text: msgText,
+          createdAtMs: Date.now(),
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        if (p.memId) {
+          const m = memories.find(x => x.id === p.memId);
+          if (m) {
+            m.tagged = m.tagged || [];
+            if (!m.tagged.includes(friendUsername)) {
+              m.tagged.push(friendUsername);
+              persist();
+              renderBlog();
+            }
+          }
+        }
+        RPD.toast(`✅ Notificación enviada al chat de @${friendUsername}`);
+        closeTagModal();
+      } catch (e) {
+        RPD.toast(`Error al enviar: ${e.code || e.message}`);
+      }
+    }
+
+    function tagMemoryById(memId) {
+      const m = memories.find(x => x.id === memId);
+      if (!m) return;
+      openTagModal({ memId: m.id, name: m.name, city: m.city, date: m.date, budget: m.budget, status: m.status });
+    }
+
+    function tagRecByIdx(idx) {
+      const r = RECOMMENDED[idx];
+      if (!r) return;
+      openTagModal({ name: r.name, city: r.city, status: 'planned', budget: formatCOP(r.food + r.ticket) + '/p' });
     }
 
     function getLevel(pct) {
@@ -829,8 +977,9 @@
             ${isPlanned ? `<div style="margin-top:3px;font-size:11px;color:#2563eb;font-weight:700">${daysLeft !== null ? '⏳ Faltan '+daysLeft+' días · ' : ''}${m.budget || ''}</div>` : ''}
             ${m.photo ? `<img src="${m.photo}" class="popup-img" />` : ''}
             ${m.note ? `<p style="margin:6px 0 4px;font-size:12px">${m.note}</p>` : ''}
-            <div style="display:flex;gap:6px;margin-top:6px;">
-              <a href="${gmaps}" target="_blank" style="background:#16a34a;color:#fff;padding:4px 8px;border-radius:6px;font-size:11px;text-decoration:none;font-weight:700">Cómo llegar</a>
+            <div style="display:flex;gap:5px;margin-top:6px;flex-wrap:wrap;">
+              <a href="${gmaps}" target="_blank" style="background:#16a34a;color:#fff;padding:4px 8px;border-radius:6px;font-size:11px;text-decoration:none;font-weight:700">Ir</a>
+              <button class="popup-btn" style="margin-top:0;background:#7c3aed" onclick="tagMemoryById(${m.id})">🏷️</button>
               <button class="popup-btn" style="margin-top:0" onclick="deleteMemory(${m.id})">Eliminar</button>
             </div>
           </div>
@@ -840,44 +989,66 @@
       if (showRoute) drawRoute();
     }
 
+    function markVisited(memId) {
+      const m = memories.find(x => x.id === memId);
+      if (!m) return;
+      m.status = 'visited';
+      m.emoji = '❤️';
+      persist();
+      renderMarkers();
+      renderBlog();
+      RPD.toast(`✅ ¡${m.name} marcado como visitado!`);
+    }
+
     function toggleCheckItem(memId, idx) {
       const m = memories.find(x => x.id === memId);
       if (!m || !m.checklist) return;
       m.checklist[idx].done = !m.checklist[idx].done;
-      persist();
-      renderBlog();
+      persist(); renderBlog();
     }
 
     function renderBlog() {
       const container = document.getElementById('blogView');
-      if (!memories.length) { container.innerHTML = `<div class="blog-empty">${I18N[lang].emptyBlog}</div>`; return; }
+      if (!memories.length) {
+        container.innerHTML = `<div class="blog-empty">Aún no hay recuerdos. ¡Toca el mapa o planea un destino en Recomendados!</div>`;
+        return;
+      }
       container.innerHTML = [...memories].reverse().map(m => {
         const isPlanned = m.status === 'planned';
         const emoji = isPlanned ? '✈️' : (m.emoji || '❤️');
         const daysLeft = isPlanned ? getDaysLeft(m.date) : null;
         const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${m.lat},${m.lng}`;
+        const tagsHtml = (m.tagged && m.tagged.length) ? m.tagged.map(u => `<span class="pill-tag">🏷️ @${u}</span>`).join('') : '';
         const checklistHtml = (m.checklist && m.checklist.length) ? `
           <div class="checklist-box">
             <strong>🎒 Checklist del viaje</strong>
             ${m.checklist.map((item, idx) => `
               <label class="checklist-item">
                 <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleCheckItem(${m.id}, ${idx})" />
-                <span style="${item.done ? 'text-decoration:line-through;color:#666' : ''}">${item.text}</span>
+                <span style="${item.done ? 'text-decoration:line-through;color:#64748b' : ''}">${item.text}</span>
               </label>
             `).join('')}
           </div>
         ` : '';
         return `
           <div class="card-item">
-            <strong>${emoji} ${m.name}</strong>
-            <div class="card-meta">${m.city || ''} · ${m.date || ''} ${isPlanned && m.budget ? '· ' + m.budget : ''}</div>
+            <div class="card-head">
+              <div>
+                <strong>${emoji} ${m.name}</strong>
+                <div class="card-meta">${m.city || ''} · ${m.date || ''} ${isPlanned && m.budget ? '· ' + m.budget : ''}</div>
+              </div>
+              <button class="btn-top" onclick="openEditMemory(${m.id})">✏️</button>
+            </div>
             ${isPlanned && daysLeft !== null ? `<div class="pill-countdown">⏳ ${daysLeft === 0 ? '¡El viaje es HOY!' : 'Faltan ' + daysLeft + ' días'}</div>` : ''}
+            ${tagsHtml ? `<div>${tagsHtml}</div>` : ''}
             ${m.photo ? `<img src="${m.photo}" alt="${m.name}" />` : ''}
             ${m.note ? `<p class="card-desc">${m.note}</p>` : ''}
             ${checklistHtml}
             <div class="card-actions">
-              <a class="btn-maps" href="${gmaps}" target="_blank">🧭 Cómo llegar</a>
-              <button class="btn-card-share" onclick="openShareCard(${m.id})">📸 Tarjeta</button>
+              ${isPlanned ? `<button class="btn-done" onclick="markVisited(${m.id})">✅ ¡Ya fuimos!</button>` : ''}
+              <a class="btn-maps" href="${gmaps}" target="_blank">🧭 Ir</a>
+              <button class="btn-tag" onclick="tagMemoryById(${m.id})">🏷️ Etiquetar</button>
+              <button class="btn-card-share" onclick="openShareCard(${m.id})">📸</button>
               <button class="popup-btn" style="margin-top:0;padding:7px 9px;border-radius:9px;" onclick="deleteMemory(${m.id})">🗑️</button>
             </div>
           </div>
@@ -887,36 +1058,49 @@
 
     function renderRecommended() {
       const filter = document.getElementById('regionFilter').value;
+      const query = (document.getElementById('recSearch').value || '').trim().toLowerCase();
       const ref = userLocation || REGION_CENTERS[filter] || REGION_CENTERS.all;
-      const list = filter === 'all' ? RECOMMENDED : RECOMMENDED.filter(r => r.region === filter);
+
+      let list = filter === 'all' ? RECOMMENDED : RECOMMENDED.filter(r => r.region === filter);
+      if (query) {
+        list = list.filter(r =>
+          r.name.toLowerCase().includes(query) ||
+          r.city.toLowerCase().includes(query) ||
+          r.desc.toLowerCase().includes(query)
+        );
+      }
+
       const sorted = [...list].map(r => ({
         ...r,
         realIdx: RECOMMENDED.indexOf(r),
         km: haversineKm(ref.lat, ref.lng, r.lat, r.lng)
       })).sort((a, b) => a.km - b.km);
 
-      document.getElementById('recList').innerHTML = sorted.map(r => {
-        const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}`;
-        return `
-          <div class="card-item">
-            <strong>📍 ${r.name}</strong>
-            <div class="card-meta">${r.city}</div>
-            <p class="card-desc">${r.desc}</p>
-            <div>
-              <span class="badge-dist">📏 ~${r.km} km desde ${ref.label}</span>
-              <span class="badge-info">⛰️ Exigencia: ${r.diff}</span>
-              <span class="badge-info">💵 Desde ${formatCOP(r.food + r.ticket)}/p</span>
-            </div>
-            <div class="card-actions">
-              <button class="btn-plan" onclick="openCalcModal(${r.realIdx})">💰 Presupuesto y Fecha</button>
-              <a class="btn-maps" href="${gmaps}" target="_blank">🧭 Ir</a>
-            </div>
-          </div>
-        `;
-      }).join('');
+      document.getElementById('recList').innerHTML = sorted.length
+        ? sorted.map(r => {
+            const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}`;
+            return `
+              <div class="card-item">
+                <strong>📍 ${r.name}</strong>
+                <div class="card-meta">${r.city}</div>
+                <p class="card-desc">${r.desc}</p>
+                <div>
+                  <span class="badge-dist">📏 ~${r.km} km desde ${ref.label}</span>
+                  <span class="badge-info">⛰️ ${r.diff}</span>
+                  <span class="badge-info">💵 Desde ${formatCOP(r.food + r.ticket)}/p</span>
+                </div>
+                <div class="card-actions">
+                  <button class="btn-plan" onclick="openCalcModal(${r.realIdx})">💰 Presupuesto y Fecha</button>
+                  <button class="btn-tag" onclick="tagRecByIdx(${r.realIdx})">🏷️</button>
+                  <a class="btn-maps" href="${gmaps}" target="_blank">🧭 Ir</a>
+                </div>
+              </div>
+            `;
+          }).join('')
+        : `<div class="blog-empty">No se encontraron lugares para "${query}".</div>`;
     }
 
-    // ======= CALCULADOR DE PRESUPUESTO + SELECTOR DE FECHA =======
+    // ======= CALCULADOR DE PRESUPUESTO =======
     let activeRec = null;
     let tripType = 'day';
     let lastCalculatedTotal = 0;
@@ -925,9 +1109,9 @@
       activeRec = RECOMMENDED[idx];
       document.getElementById('calcTitle').textContent = activeRec.name;
       document.getElementById('calcGuide').innerHTML = `
-        <div><strong>🗺️ Qué hacer primero:</strong> ${activeRec.route}</div>
-        <div style="margin-top:4px;"><strong>🎒 Qué llevar:</strong> ${activeRec.bring.join(', ')}.</div>
-        <div style="margin-top:4px;"><strong>🚫 Qué NO llevar:</strong> ${activeRec.avoid.join(', ')}.</div>
+        <div><strong>🗺️ Qué hacer:</strong> ${activeRec.route}</div>
+        <div style="margin-top:4px;"><strong>🎒 Llevar:</strong> ${activeRec.bring.join(', ')}.</div>
+        <div style="margin-top:4px;"><strong>🚫 Evitar:</strong> ${activeRec.avoid.join(', ')}.</div>
       `;
       document.getElementById('calcDate').value = new Date().toISOString().split('T')[0];
       document.getElementById('calcPeople').value = 2;
@@ -936,7 +1120,6 @@
       setTripType('day');
       document.getElementById('calcModal').classList.add('open');
     }
-
     function closeCalcModal() { document.getElementById('calcModal').classList.remove('open'); }
 
     function setTripType(type) {
@@ -972,8 +1155,7 @@
     function addCalculatedTripToMap() {
       if (!activeRec) return;
       const chosenDate = document.getElementById('calcDate').value;
-      if (!chosenDate) { RPD.toast('Por favor elige la fecha del viaje'); return; }
-      const checklist = activeRec.bring.map(text => ({ text, done: false }));
+      if (!chosenDate) { RPD.toast('Elige la fecha del viaje'); return; }
       memories.push({
         id: Date.now(),
         lat: activeRec.lat,
@@ -985,124 +1167,70 @@
         budget: formatCOP(lastCalculatedTotal),
         emoji: '✈️',
         photo: null,
-        note: `${activeRec.route} | No llevar: ${activeRec.avoid.join(', ')}.`,
-        checklist
+        note: `${activeRec.route} | Evitar: ${activeRec.avoid.join(', ')}.`,
+        checklist: activeRec.bring.map(text => ({ text, done: false })),
+        tagged: []
       });
-      persist();
-      renderMarkers();
-      renderBlog();
-      closeCalcModal();
-      switchTab('blog');
+      persist(); renderMarkers(); renderBlog(); closeCalcModal(); switchTab('blog');
       RPD.toast('¡Viaje agendado para el ' + chosenDate + '!');
     }
 
-    // ======= TARJETA VISUAL DESCARGABLE (CANVAS) =======
+    // ======= TARJETA VISUAL =======
     function openShareCard(memId) {
       const canvas = document.getElementById('shareCanvas');
       const ctx = canvas.getContext('2d');
       const w = canvas.width, h = canvas.height;
-
       const grad = ctx.createLinearGradient(0, 0, w, h);
-      grad.addColorStop(0, '#0f0f1a');
-      grad.addColorStop(0.55, '#1f1635');
-      grad.addColorStop(1, '#3b152a');
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
-
-      ctx.strokeStyle = 'rgba(255, 77, 109, 0.5)';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(28, 28, w - 56, h - 56);
-
-      ctx.fillStyle = '#ff8fa3';
-      ctx.font = 'bold 28px system-ui, sans-serif';
-      ctx.textAlign = 'center';
+      grad.addColorStop(0, '#0f0f1a'); grad.addColorStop(0.55, '#1f1635'); grad.addColorStop(1, '#3b152a');
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(255, 77, 109, 0.5)'; ctx.lineWidth = 4; ctx.strokeRect(28, 28, w - 56, h - 56);
+      ctx.fillStyle = '#ff8fa3'; ctx.font = 'bold 28px system-ui, sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('RINCÓN PARA DOS · COLOMBIA', w / 2, 110);
 
       const m = memId ? memories.find(x => x.id === memId) : null;
       if (m) {
         const daysLeft = m.status === 'planned' ? getDaysLeft(m.date) : null;
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 54px system-ui, sans-serif';
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 54px system-ui, sans-serif';
         ctx.fillText(m.status === 'planned' ? '✈️ PRÓXIMO VIAJE' : '❤️ RECUERDO', w / 2, 240);
-
-        ctx.fillStyle = '#ff4d6d';
-        ctx.font = 'bold 46px system-ui, sans-serif';
+        ctx.fillStyle = '#ff4d6d'; ctx.font = 'bold 46px system-ui, sans-serif';
         wrapText(ctx, m.name, w / 2, 340, w - 120, 56);
-
-        ctx.fillStyle = '#e5e7eb';
-        ctx.font = '32px system-ui, sans-serif';
+        ctx.fillStyle = '#e5e7eb'; ctx.font = '32px system-ui, sans-serif';
         ctx.fillText(`${m.city} · ${m.date || ''}`, w / 2, 470);
-
-        if (m.budget) {
-          ctx.fillStyle = '#4ade80';
-          ctx.font = 'bold 38px system-ui, sans-serif';
-          ctx.fillText(`Presupuesto: ${m.budget}`, w / 2, 560);
-        }
-        if (daysLeft !== null) {
-          ctx.fillStyle = '#fbbf24';
-          ctx.font = 'bold 42px system-ui, sans-serif';
-          ctx.fillText(daysLeft === 0 ? '¡ES HOY! 🎉' : `⏳ Faltan ${daysLeft} días`, w / 2, 650);
-        }
+        if (m.budget) { ctx.fillStyle = '#4ade80'; ctx.font = 'bold 38px system-ui, sans-serif'; ctx.fillText(`Presupuesto: ${m.budget}`, w / 2, 560); }
+        if (daysLeft !== null) { ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 42px system-ui, sans-serif'; ctx.fillText(daysLeft === 0 ? '¡ES HOY!' : `⏳ Faltan ${daysLeft} días`, w / 2, 650); }
       } else {
         const visited = memories.filter(x => (x.status || 'visited') === 'visited');
         const planned = memories.filter(x => x.status === 'planned').length;
         const uniqueCities = new Set(visited.map(x => (x.city || '').trim()).filter(Boolean)).size;
         const pct = Math.min(100, Math.round((uniqueCities / CITIES.length) * 100));
-
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 48px system-ui, sans-serif';
-        ctx.fillText('NUESTRO MAPA DE', w / 2, 240);
-        ctx.fillText('COLOMBIA', w / 2, 300);
-
-        ctx.fillStyle = '#ff4d6d';
-        ctx.font = 'bold 140px system-ui, sans-serif';
-        ctx.fillText(`${pct}%`, w / 2, 490);
-
-        ctx.fillStyle = '#f8f9fa';
-        ctx.font = 'bold 36px system-ui, sans-serif';
-        ctx.fillText(`${uniqueCities} / ${CITIES.length} ciudades conocidas`, w / 2, 575);
-
-        ctx.fillStyle = '#4ade80';
-        ctx.font = 'bold 34px system-ui, sans-serif';
-        ctx.fillText(`Nivel: ${getLevel(pct)}`, w / 2, 645);
-
-        ctx.fillStyle = '#60a5fa';
-        ctx.font = '32px system-ui, sans-serif';
-        ctx.fillText(`✈️ ${planned} viajes planeados`, w / 2, 710);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 48px system-ui, sans-serif';
+        ctx.fillText('NUESTRO MAPA DE', w / 2, 240); ctx.fillText('COLOMBIA', w / 2, 300);
+        ctx.fillStyle = '#ff4d6d'; ctx.font = 'bold 140px system-ui, sans-serif'; ctx.fillText(`${pct}%`, w / 2, 490);
+        ctx.fillStyle = '#f8f9fa'; ctx.font = 'bold 36px system-ui, sans-serif'; ctx.fillText(`${uniqueCities} / ${CITIES.length} ciudades conocidas`, w / 2, 575);
+        ctx.fillStyle = '#4ade80'; ctx.font = 'bold 34px system-ui, sans-serif'; ctx.fillText(`Nivel: ${getLevel(pct)}`, w / 2, 645);
+        ctx.fillStyle = '#60a5fa'; ctx.font = '32px system-ui, sans-serif'; ctx.fillText(`✈️ ${planned} viajes planeados`, w / 2, 710);
       }
-
-      ctx.fillStyle = 'rgba(255,255,255,0.65)';
-      ctx.font = '24px system-ui, sans-serif';
-      ctx.fillText('Crea tu mapa gratis en rinconparados.github.io', w / 2, 880);
-
+      ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.font = '24px system-ui, sans-serif';
+      ctx.fillText('rinconparados.github.io', w / 2, 880);
       document.getElementById('shareModal').classList.add('open');
     }
-
     function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
-      const words = text.split(' ');
-      let line = '';
+      const words = text.split(' '); let line = '';
       for (let n = 0; n < words.length; n++) {
         const testLine = line + words[n] + ' ';
-        if (ctx.measureText(testLine).width > maxWidth && n > 0) {
-          ctx.fillText(line, x, y);
-          line = words[n] + ' ';
-          y += lineHeight;
-        } else line = testLine;
+        if (ctx.measureText(testLine).width > maxWidth && n > 0) { ctx.fillText(line, x, y); line = words[n] + ' '; y += lineHeight; }
+        else line = testLine;
       }
       ctx.fillText(line, x, y);
     }
-
     function downloadShareCard() {
-      const link = document.createElement('a');
-      link.download = 'rinconparados-viaje.png';
-      link.href = document.getElementById('shareCanvas').toDataURL('image/png');
-      link.click();
-      RPD.toast('¡Tarjeta descargada para redes!');
+      const link = document.createElement('a'); link.download = 'rinconparados-viaje.png';
+      link.href = document.getElementById('shareCanvas').toDataURL('image/png'); link.click();
+      RPD.toast('¡Tarjeta descargada!');
     }
-
     function closeShareModal() { document.getElementById('shareModal').classList.remove('open'); }
 
-    // ======= PESTAÑAS Y FORMULARIO MANUAL =======
+    // ======= PESTAÑAS, CREAR Y EDITAR =======
     function switchTab(tab) {
       document.getElementById('mapWrap').style.display = tab === 'map' ? 'flex' : 'none';
       document.getElementById('blogView').style.display = tab === 'blog' ? 'flex' : 'none';
@@ -1122,19 +1250,17 @@
       document.getElementById('btnPlanned').className = 'toggle-btn' + (isPlanned ? ' active-planned' : '');
       document.getElementById('budgetField').style.display = isPlanned ? 'block' : 'none';
       document.getElementById('emojiField').style.display = isPlanned ? 'none' : 'block';
-      document.getElementById('dateLabel').textContent = isPlanned ? I18N[lang].datePlanned : I18N[lang].dateVisited;
+      document.getElementById('dateLabel').textContent = isPlanned ? 'Fecha tentativa del viaje' : 'Fecha del momento';
     }
 
     function handlePhoto(e) {
-      const file = e.target.files[0];
-      if (!file) { compressedPhoto = null; return; }
+      const file = e.target.files[0]; if (!file) { compressedPhoto = null; return; }
       const reader = new FileReader();
       reader.onload = ev => {
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          const MAX = 420;
-          let w = img.width, h = img.height;
+          const MAX = 420; let w = img.width, h = img.height;
           if (w > MAX) { h = Math.round(h * (MAX / w)); w = MAX; }
           canvas.width = w; canvas.height = h;
           canvas.getContext('2d').drawImage(img, 0, 0, w, h);
@@ -1148,8 +1274,10 @@
     }
 
     map.on('click', e => {
+      editingMemId = null;
       pendingCoords = e.latlng;
       compressedPhoto = null;
+      document.getElementById('modalTitle').textContent = 'Nuevo lugar en el mapa';
       citySelect.value = findNearestCity(e.latlng.lat, e.latlng.lng);
       document.getElementById('placeName').value = '';
       document.getElementById('placeDate').value = new Date().toISOString().split('T')[0];
@@ -1161,26 +1289,59 @@
       document.getElementById('modal').classList.add('open');
     });
 
-    function closeModal() { document.getElementById('modal').classList.remove('open'); pendingCoords = null; }
+    function openEditMemory(memId) {
+      const m = memories.find(x => x.id === memId);
+      if (!m) return;
+      editingMemId = memId;
+      pendingCoords = { lat: m.lat, lng: m.lng };
+      compressedPhoto = m.photo || null;
+      document.getElementById('modalTitle').textContent = 'Editar lugar';
+      citySelect.value = m.city || CITIES[0][0];
+      document.getElementById('placeName').value = m.name || '';
+      document.getElementById('placeDate').value = m.date || '';
+      document.getElementById('placeBudget').value = m.budget || '';
+      document.getElementById('placeEmoji').value = m.emoji || '❤️';
+      document.getElementById('placeNote').value = m.note || '';
+      const preview = document.getElementById('photoPreview');
+      if (compressedPhoto) { preview.src = compressedPhoto; preview.style.display = 'block'; }
+      else preview.style.display = 'none';
+      setStatus(m.status || 'visited');
+      document.getElementById('modal').classList.add('open');
+    }
+
+    function closeModal() { document.getElementById('modal').classList.remove('open'); pendingCoords = null; editingMemId = null; }
 
     function saveMemory() {
       const name = document.getElementById('placeName').value.trim();
       const city = citySelect.value;
       if (!name || !pendingCoords) return;
-      memories.push({
-        id: Date.now(),
-        lat: Number(pendingCoords.lat.toFixed(5)),
-        lng: Number(pendingCoords.lng.toFixed(5)),
-        status: currentStatus, city, name,
-        date: document.getElementById('placeDate').value,
-        budget: document.getElementById('placeBudget').value.trim(),
-        emoji: document.getElementById('placeEmoji').value,
-        photo: compressedPhoto,
-        note: document.getElementById('placeNote').value.trim(),
-        checklist: []
-      });
+
+      if (editingMemId) {
+        const m = memories.find(x => x.id === editingMemId);
+        if (m) {
+          m.status = currentStatus; m.city = city; m.name = name;
+          m.date = document.getElementById('placeDate').value;
+          m.budget = document.getElementById('placeBudget').value.trim();
+          m.emoji = document.getElementById('placeEmoji').value;
+          m.photo = compressedPhoto;
+          m.note = document.getElementById('placeNote').value.trim();
+        }
+      } else {
+        memories.push({
+          id: Date.now(),
+          lat: Number(pendingCoords.lat.toFixed(5)),
+          lng: Number(pendingCoords.lng.toFixed(5)),
+          status: currentStatus, city, name,
+          date: document.getElementById('placeDate').value,
+          budget: document.getElementById('placeBudget').value.trim(),
+          emoji: document.getElementById('placeEmoji').value,
+          photo: compressedPhoto,
+          note: document.getElementById('placeNote').value.trim(),
+          checklist: [], tagged: []
+        });
+      }
       persist(); renderMarkers(); renderBlog(); closeModal();
-      RPD.toast('¡Guardado en el mapa!');
+      RPD.toast(editingMemId ? '¡Lugar actualizado!' : '¡Guardado en el mapa!');
     }
 
     function deleteMemory(id) {
@@ -1196,7 +1357,7 @@
       else prompt('Copia este enlace:', url);
     }
 
-    // ======= CUENTA / SALA / GOOGLE (CONECTADO A SHARED) =======
+    // ======= CUENTA / SALA / GOOGLE / INVITADO =======
     function openAuthModal() { document.getElementById('authModal').classList.add('open'); updateModeUI(); }
     function closeAuthModal() { document.getElementById('authModal').classList.remove('open'); }
 
@@ -1207,22 +1368,28 @@
       const lBtn = document.getElementById('logoutBtn');
       if (currentRoom) {
         pill.textContent = `Sala: ${currentRoom}`;
-        txt.innerHTML = `Conectado a la sala: <strong>${currentRoom}</strong>`;
+        txt.innerHTML = `Conectado en vivo a la sala: <strong>${currentRoom}</strong>`;
       } else if (currentUser) {
-        pill.textContent = currentUser.displayName ? currentUser.displayName.split(' ')[0] : 'Google';
-        txt.innerHTML = `Sesión iniciada como <strong>${currentUser.email}</strong>`;
-        gBtn.style.display = 'none'; lBtn.style.display = 'block';
+        const isAnon = Boolean(currentUser.isAnonymous);
+        const label = (RPD.profile && RPD.profile.displayName) || currentUser.displayName || (isAnon ? 'Invitado' : 'Google');
+        pill.textContent = label.split(' ')[0];
+        txt.innerHTML = isAnon
+          ? `Sesión activa como <strong>Invitado</strong> (vincula Google desde el menú para no perder tus datos).`
+          : `Sesión iniciada como <strong>${currentUser.email || label}</strong>`;
+        gBtn.style.display = isAnon ? 'block' : 'none';
+        lBtn.style.display = 'block';
       } else {
-        pill.textContent = lang === 'es' ? 'Invitado' : 'Guest';
-        txt.innerHTML = 'Actualmente estás en <strong>Modo Invitado</strong> (se guarda en este celular).';
+        pill.textContent = 'Invitado';
+        txt.innerHTML = 'Actualmente estás en <strong>Modo Local</strong>.';
         gBtn.style.display = 'block'; lBtn.style.display = 'none';
       }
     }
 
     function loginWithGoogle() {
-      auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(err => alert(err.message));
+      auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(err => RPD.toast(err.message));
     }
     function logoutUser() {
+      if (unsubCloud) { unsubCloud(); unsubCloud = null; }
       auth.signOut();
       currentUser = null; currentRoom = RPD_setRoom('');
       updateModeUI();
@@ -1232,8 +1399,8 @@
       if (!code) return;
       currentRoom = code;
       updateModeUI();
-      loadFromCloud(`rooms/${code}`);
-      RPD.toast(`Sala "${code}" activada`);
+      listenCloud(`rooms/${code}`);
+      RPD.toast(`Sala "${code}" activada en vivo`);
       closeAuthModal();
     }
     function useGuestMode() {
@@ -1241,10 +1408,19 @@
       updateModeUI(); closeAuthModal();
     }
 
-    auth.onAuthStateChanged(user => {
+    auth.onAuthStateChanged(async user => {
       currentUser = user;
+      if (user) {
+        try {
+          const snap = await db.collection('profiles').doc(user.uid).get();
+          if (snap.exists) RPD.profile = snap.data();
+        } catch (e) {}
+        listenFriends(user.uid);
+        listenCloud(currentRoom ? `rooms/${currentRoom}` : `users/${user.uid}`);
+      } else if (currentRoom) {
+        listenCloud(`rooms/${currentRoom}`);
+      }
       updateModeUI();
-      if (user && !currentRoom) loadFromCloud(`users/${user.uid}`);
     });
 
     loadMemories(); updateModeUI(); renderMarkers(); renderBlog(); renderRecommended();
