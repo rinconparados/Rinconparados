@@ -1,11 +1,12 @@
+
 // shared/firebase-core.js
 const firebaseConfig = {
-  apiKey: "TU_API_KEY",
+  apiKey: "AIzaSyDDS5fI1VZbzrYF7QV0u4Tra1BKZ7NYOlI",
   authDomain: "rinconparados.firebaseapp.com",
   projectId: "rinconparados",
-  storageBucket: "rinconparados.appspot.com",
-  messagingSenderId: "TU_MESSAGING_SENDER_ID",
-  appId: "TU_APP_ID"
+  storageBucket: "rinconparados.firebasestorage.app",
+  messagingSenderId: "627009376841",
+  appId: "1:627009376841:web:0512d5d7681b6458ac2598"
 };
 
 if (!firebase.apps.length) {
@@ -91,7 +92,6 @@ const RPD = {
 
     // 1. Perfil del usuario
     const pRef = this.db.collection('profiles').doc(uid);
-    const statField = mode === 'pair' ? 'stats.pairPoints' : 'stats.soloPoints';
     batch.set(pRef, {
       stats: {
         gamesPlayed: firebase.firestore.FieldValue.increment(1),
