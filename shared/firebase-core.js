@@ -36,6 +36,11 @@ const RPD = {
     return clean;
   },
 
+  // ID único y determinístico para la sala de dos amigos (orden alfabético)
+  pairId(uid1, uid2) {
+    return [uid1, uid2].sort().join('_');
+  },
+
   toast(msg) {
     const el = document.getElementById('toast');
     if (!el) return;
@@ -88,12 +93,17 @@ const RPD = {
   },
 
   async ensureProfile(user) {
-    if (!user) return null;
+    if (!user) {
+      this.profile = null;
+      return null;
+    }
     const ref = this.db.collection('profiles').doc(user.uid);
     const snap = await ref.get();
     if (snap.exists) {
-      return snap.data();
+      this.profile = snap.data();
+      return this.profile;
     }
+    this.profile = null;
     return null;
   },
 
