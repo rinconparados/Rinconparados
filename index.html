@@ -3,145 +3,369 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rincón Para Dos</title>
+  <title>Rincón Para Dos | Juegos, Mapa y Viajes</title>
+  <link rel="stylesheet" href="shared/theme.css" />
   <style>
-    :root {
-      --bg: #0f0f1a;
-      --card: #1a1a2e;
-      --accent: #ff4d6d;
-      --accent-soft: #ff8fa3;
-      --text: #f8f9fa;
-      --muted: #a0a0b8;
+    .wrap { max-width: 520px; margin: 0 auto; padding: 14px 14px 40px; }
+    .hero {
+      background: linear-gradient(145deg, #1a1a2e 0%, #2a183b 60%, #42172f 100%);
+      border: 1px solid var(--border); border-radius: 22px; padding: 22px 18px;
+      text-align: center; margin-bottom: 14px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding: 24px 16px 40px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
+    .logo-circle {
+      width: 68px; height: 68px; border-radius: 20px; margin: 0 auto 10px;
+      background: rgba(255,77,109,0.2); border: 1px solid rgba(255,77,109,0.4);
+      display: flex; align-items: center; justify-content: center; font-size: 32px;
     }
-    header {
-      text-align: center;
-      max-width: 480px;
-      margin-bottom: 28px;
+    .hero h1 { font-size: 1.45rem; margin-bottom: 4px; }
+    .hero p { font-size: 0.84rem; color: var(--muted); line-height: 1.4; }
+    .hero-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+    .section-title { font-size: 0.86rem; color: var(--muted); font-weight: 700; margin: 14px 0 8px; display: flex; justify-content: space-between; align-items: center; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .stat-card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px;
     }
-    .badge {
-      display: inline-block;
-      background: rgba(255, 77, 109, 0.15);
-      color: var(--accent-soft);
-      font-size: 0.78rem;
-      font-weight: 600;
-      padding: 5px 12px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-      letter-spacing: 0.5px;
+    .stat-val { font-size: 1.25rem; font-weight: 800; color: var(--text); }
+    .stat-lbl { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .app-card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; margin-bottom: 10px;
     }
-    h1 { font-size: 1.9rem; margin-bottom: 8px; }
-    header p { color: var(--muted); font-size: 0.95rem; line-height: 1.4; }
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-      width: 100%;
-      max-width: 480px;
+    .app-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .app-icon { font-size: 26px; }
+    .app-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.38; margin-bottom: 10px; }
+    .row-2 { display: flex; gap: 8px; }
+    .row-2 > * { flex: 1; }
+    .list-item {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 6px;
+      display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem;
     }
-    .card {
-      background: var(--card);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 16px;
-      padding: 18px;
-      text-decoration: none;
-      color: inherit;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      transition: transform 0.15s ease, border-color 0.15s ease;
+    .empty { font-size: 0.8rem; color: var(--muted); text-align: center; padding: 14px; background: var(--panel); border-radius: 12px; }
+    .user-chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.08); padding: 6px 12px; border-radius: 999px;
+      font-size: 0.8rem; margin-bottom: 8px;
     }
-    .card.active:active, .card.active:hover {
-      transform: translateY(-2px);
-      border-color: var(--accent);
-    }
-    .card.soon { opacity: 0.55; cursor: default; }
-    .icon {
-      font-size: 1.8rem;
-      width: 52px;
-      height: 52px;
-      border-radius: 14px;
-      background: rgba(255, 77, 109, 0.12);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .info h2 { font-size: 1.05rem; margin-bottom: 4px; }
-    .info p { font-size: 0.85rem; color: var(--muted); line-height: 1.3; }
-    .tag {
-      margin-left: auto;
-      font-size: 0.7rem;
-      padding: 4px 8px;
-      border-radius: 8px;
-      font-weight: 600;
-      flex-shrink: 0;
-    }
-    .tag.live { background: #1e3a2f; color: #4ade80; }
-    .tag.next { background: rgba(255,255,255,0.08); color: var(--muted); }
-    footer {
-      margin-top: auto;
-      padding-top: 32px;
-      font-size: 0.8rem;
-      color: var(--muted);
-      text-align: center;
-    }
+    .user-chip img { width: 22px; height: 22px; border-radius: 50%; }
   </style>
 </head>
 <body>
-  <header>
-    <span class="badge">✨ Suite interactiva para parejas</span>
-    <h1>Rincón Para Dos</h1>
-    <p>Detalles, juegos y recuerdos en un solo lugar. Todo gratis y desde tu celular.</p>
-  </header>
-
-  <main class="grid">
-    <a href="./mapa/" class="card active">
-      <div class="icon">🗺️</div>
-      <div class="info">
-        <h2>El Mapa de Nuestros Momentos</h2>
-        <p>Marca los lugares que han visitado juntos y guarda la fecha y un recuerdo.</p>
+  <div class="wrap">
+    <!-- Hero / Login Centralizado -->
+    <section class="hero" id="heroSection">
+      <div class="logo-circle">💞</div>
+      <div id="userChipWrap"></div>
+      <h1 id="heroTitle">Rincón Para Dos</h1>
+      <p id="heroSubtitle">Inicia sesión una sola vez para guardar tu mapa, tus amigos, tus partidas y participar en el ranking semanal.</p>
+      <div class="hero-actions" id="heroActions">
+        <button class="btn btn-google" onclick="loginGoogle()">🔐 Iniciar sesión con Google</button>
+        <button class="btn btn-blue" onclick="openRoomModal()">🔑 Crear / Entrar con Código de Sala</button>
       </div>
-      <span class="tag live">Activa</span>
-    </a>
+    </section>
 
-    <div class="card soon">
-      <div class="icon">🎁</div>
-      <div class="info">
-        <h2>Raspa y Descubre</h2>
-        <p>Crea tarjetas interactivas con cupones y mensajes secretos.</p>
+    <!-- Estadísticas -->
+    <div class="section-title">
+      <span>📊 Tus Estadísticas</span>
+      <span class="badge badge-pink" id="weekBadge">Semana</span>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-val" id="stCities">0 / 100</div>
+        <div class="stat-lbl">Ciudades en el Mapa</div>
       </div>
-      <span class="tag next">Pronto</span>
+      <div class="stat-card">
+        <div class="stat-val" id="stFriends">0</div>
+        <div class="stat-lbl">Amigos agregados</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="stPoints">0 pts</div>
+        <div class="stat-lbl">Puntaje acumulado</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="stTime">0 min</div>
+        <div class="stat-lbl">Tiempo activo</div>
+      </div>
     </div>
 
-    <div class="card soon">
-      <div class="icon">⏳</div>
-      <div class="info">
-        <h2>Cápsula del Tiempo 2027</h2>
-        <p>Cartas con candado digital que solo se abren en una fecha especial.</p>
+    <!-- Apps y Juegos -->
+    <div class="section-title"><span>🎮 Experiencias y Juegos</span></div>
+
+    <div class="app-card">
+      <div class="app-head">
+        <div class="app-icon">🌉</div>
+        <div>
+          <strong>El Puente</strong>
+          <div><span class="badge badge-amber">Concurso Semanal</span></div>
+        </div>
       </div>
-      <span class="tag next">Pronto</span>
+      <p class="app-desc">Construye puentes resolviendo acertijos y secuencias. En <strong>Modo Pareja</strong> ambos deben estar conectados para avanzar y suman <strong>puntos ×3</strong> para la clasificación.</p>
+      <div class="row-2">
+        <a class="btn btn-primary" href="puente/?mode=pair">🤝 Modo Pareja (×3)</a>
+        <a class="btn btn-ghost" href="puente/?mode=solo">👤 Solitario (×1)</a>
+      </div>
     </div>
 
-    <div class="card soon">
-      <div class="icon">🎡</div>
-      <div class="info">
-        <h2>Ruleta de Planes</h2>
-        <p>¿No saben qué hacer o qué comer hoy? Giren la ruleta por presupuesto.</p>
+    <div class="app-card">
+      <div class="app-head">
+        <div class="app-icon">🗺️</div>
+        <div>
+          <strong>Mapa de Momentos</strong>
+          <div><span class="badge badge-green">Activo</span></div>
+        </div>
       </div>
-      <span class="tag next">Pronto</span>
+      <p class="app-desc">Registra tus viajes por Colombia, calcula presupuestos, lleva checklists y descarga tarjetas para tus redes.</p>
+      <a class="btn btn-blue" style="width:100%;" href="mapa/">Abrir Mapa de Momentos →</a>
     </div>
-  </main>
 
-  <footer>Hecho con ❤️ para <strong>@rinconparados</strong></footer>
+    <!-- Amigos -->
+    <div class="section-title">
+      <span>👥 Mis Amigos</span>
+      <button class="badge badge-blue" style="border:none;cursor:pointer;" onclick="openFriendModal()">+ Agregar</button>
+    </div>
+    <div id="friendsList"><div class="empty">Inicia sesión para agregar amigos por @usuario y jugar juntos.</div></div>
+
+    <!-- Ranking Semanal -->
+    <div class="section-title">
+      <span>🏆 Clasificación Semanal</span>
+      <span class="badge badge-amber">Premio oficial</span>
+    </div>
+    <div class="stat-card" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div style="font-size:0.74rem;color:var(--muted);">Cierre de temporada (Lunes 00:00 COL)</div>
+        <div id="seasonTimer" style="font-size:1.05rem;font-weight:800;color:var(--amber);">--d --h --m --s</div>
+      </div>
+      <span class="badge badge-amber">En vivo</span>
+    </div>
+    <div id="rankingList"><div class="empty">Cargando clasificación...</div></div>
+  </div>
+
+  <!-- Modal Crear Perfil (@usuario único) -->
+  <div class="modal-backdrop" id="profileModal">
+    <div class="modal">
+      <h3 style="margin-bottom:6px;">Elige tu identidad 🎮</h3>
+      <p style="font-size:0.8rem;color:var(--muted);margin-bottom:12px;">Tu <strong>@usuario</strong> es único y servirá para que tus amigos te encuentren y para el ranking semanal.</p>
+      <div class="field">
+        <label>Nombre breve</label>
+        <input type="text" id="profName" placeholder="Ej: Ángel" maxlength="24" />
+      </div>
+      <div class="field">
+        <label>Usuario único (sin espacios)</label>
+        <input type="text" id="profUser" placeholder="Ej: angelzules" maxlength="20" />
+      </div>
+      <button class="btn btn-primary" style="width:100%;" onclick="submitProfile()">Guardar perfil</button>
+    </div>
+  </div>
+
+  <!-- Modal Agregar Amigo -->
+  <div class="modal-backdrop" id="friendModal">
+    <div class="modal">
+      <h3 style="margin-bottom:8px;">Agregar amigo</h3>
+      <div class="field">
+        <label>Escribe su @usuario</label>
+        <input type="text" id="friendInput" placeholder="Ej: @valentina" />
+      </div>
+      <div class="row-2">
+        <button class="btn btn-ghost" onclick="closeModal('friendModal')">Cancelar</button>
+        <button class="btn btn-primary" onclick="submitFriend()">Agregar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Código de Sala -->
+  <div class="modal-backdrop" id="roomModal">
+    <div class="modal">
+      <h3 style="margin-bottom:8px;">Código de Sala Compartida</h3>
+      <p style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">Úsalo para compartir el mismo mapa entre dos celulares sin necesidad de cuenta.</p>
+      <div class="field">
+        <label>Código de Sala</label>
+        <input type="text" id="roomInput" placeholder="Ej: angel-y-val" />
+      </div>
+      <div class="row-2">
+        <button class="btn btn-ghost" onclick="closeModal('roomModal')">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveRoom()">Entrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="shared/firebase-core.js"></script>
+  <script>
+    const weekId = RPD.getWeekId();
+    document.getElementById('weekBadge').textContent = weekId;
+
+    // Cronómetro local de tiempo activo
+    let mins = parseInt(localStorage.getItem('rpd_active_mins') || '0', 10);
+    document.getElementById('stTime').textContent = `${mins} min`;
+    setInterval(() => {
+      mins++;
+      localStorage.setItem('rpd_active_mins', String(mins));
+      document.getElementById('stTime').textContent = `${mins} min`;
+    }, 60000);
+
+    function loadMapStats() {
+      try {
+        const mems = JSON.parse(localStorage.getItem('rinconparados_mapa_v4') || localStorage.getItem('rinconparados_mapa_v3') || '[]');
+        const visited = mems.filter(m => (m.status || 'visited') === 'visited');
+        const unique = new Set(visited.map(m => (m.city || '').trim()).filter(Boolean)).size;
+        document.getElementById('stCities').textContent = `${unique} / 100`;
+      } catch (e) {}
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function openRoomModal() {
+      document.getElementById('roomInput').value = RPD.getRoom();
+      openModal('roomModal');
+    }
+    function openFriendModal() {
+      if (!RPD.currentUser) { RPD.toast('Primero inicia sesión con Google'); return; }
+      openModal('friendModal');
+    }
+
+    function saveRoom() {
+      const code = RPD.setRoom(document.getElementById('roomInput').value);
+      closeModal('roomModal');
+      renderUserUI();
+      RPD.toast(code ? `Sala "${code}" activada` : 'Modo Sala desactivado');
+    }
+
+    function loginGoogle() {
+      RPD.auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())
+        .catch(err => alert(err.message));
+    }
+
+    function logout() {
+      RPD.auth.signOut();
+      RPD.currentUser = null;
+      RPD.profile = null;
+      renderUserUI();
+    }
+
+    async function submitProfile() {
+      try {
+        const name = document.getElementById('profName').value;
+        const user = document.getElementById('profUser').value;
+        await RPD.saveProfile(RPD.currentUser, name, user);
+        closeModal('profileModal');
+        renderUserUI();
+        RPD.toast('¡Perfil guardado!');
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+
+    async function submitFriend() {
+      try {
+        const f = await RPD.addFriendByUsername(document.getElementById('friendInput').value);
+        document.getElementById('friendInput').value = '';
+        closeModal('friendModal');
+        renderFriends();
+        RPD.toast(`¡Agregaste a @${f.username}!`);
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+
+    function renderFriends() {
+      const wrap = document.getElementById('friendsList');
+      const friends = RPD.profile?.friends || [];
+      document.getElementById('stFriends').textContent = friends.length;
+      if (!RPD.currentUser) {
+        wrap.innerHTML = `<div class="empty">Inicia sesión para agregar amigos por @usuario y jugar juntos.</div>`;
+        return;
+      }
+      if (!friends.length) {
+        wrap.innerHTML = `<div class="empty">Aún no tienes amigos. Toca <strong>+ Agregar</strong> y escribe su @usuario.</div>`;
+        return;
+      }
+      wrap.innerHTML = friends.map(f => `
+        <div class="list-item">
+          <div><strong>${f.displayName}</strong> <span style="color:var(--muted)">@${f.username}</span></div>
+          <a class="badge badge-pink" href="puente/?mode=pair&friend=${f.uid}">Jugar ×3</a>
+        </div>
+      `).join('');
+    }
+
+    async function renderRanking() {
+      const wrap = document.getElementById('rankingList');
+      try {
+        const list = await RPD.getWeeklyRanking(10);
+        if (!list.length) {
+          wrap.innerHTML = `<div class="empty">¡Aún nadie suma puntos en ${weekId}! Sé el #1 en <strong>El Puente</strong>.</div>`;
+          return;
+        }
+        wrap.innerHTML = list.map((p, i) => `
+          <div class="list-item">
+            <div><strong>#${i + 1}</strong> ${p.displayName || 'Jugador'} <span style="color:var(--muted)">@${p.username || ''}</span></div>
+            <span class="badge badge-amber">${p.points || 0} pts</span>
+          </div>
+        `).join('');
+      } catch (e) {
+        wrap.innerHTML = `<div class="empty">Ranking listo para estrenar esta semana.</div>`;
+      }
+    }
+
+    function renderUserUI() {
+      const chip = document.getElementById('userChipWrap');
+      const title = document.getElementById('heroTitle');
+      const sub = document.getElementById('heroSubtitle');
+      const actions = document.getElementById('heroActions');
+      const room = RPD.getRoom();
+
+      if (RPD.currentUser && RPD.profile) {
+        chip.innerHTML = `<div class="user-chip">${RPD.profile.photoURL ? `<img src="${RPD.profile.photoURL}"/>` : '👤'} @${RPD.profile.username}</div>`;
+        title.textContent = `¡Hola, ${RPD.profile.displayName}!`;
+        sub.textContent = room ? `Sala activa: ${room} · Tu progreso se guarda en la nube.` : `Todo listo para explorar, jugar y subir en el ranking semanal.`;
+        const pts = (RPD.profile.stats?.soloPoints || 0) + (RPD.profile.stats?.pairPoints || 0);
+        document.getElementById('stPoints').textContent = `${pts} pts`;
+        actions.innerHTML = `
+          <div class="row-2">
+            <button class="btn btn-ghost" onclick="openRoomModal()">🔑 Sala</button>
+            <button class="btn btn-ghost" onclick="logout()">Cerrar sesión</button>
+          </div>
+        `;
+      } else {
+        chip.innerHTML = room ? `<div class="user-chip">🔑 Sala: ${room}</div>` : '';
+        title.textContent = 'Rincón Para Dos';
+        sub.textContent = 'Inicia sesión una sola vez para guardar tu mapa, tus amigos, tus partidas y participar en el ranking semanal.';
+        actions.innerHTML = `
+          <button class="btn btn-google" onclick="loginGoogle()">🔐 Iniciar sesión con Google</button>
+          <button class="btn btn-blue" onclick="openRoomModal()">🔑 Crear / Entrar con Código de Sala</button>
+        `;
+      }
+      renderFriends();
+    }
+
+    function updateSeasonTimer() {
+      const el = document.getElementById('seasonTimer');
+      if (el) el.textContent = RPD.getNextResetCountdown().text;
+    }
+
+    RPD.auth.onAuthStateChanged(async user => {
+      RPD.currentUser = user;
+      if (user) {
+        const prof = await RPD.ensureProfile(user);
+        if (!prof) {
+          document.getElementById('profName').value = (user.displayName || '').split(' ')[0];
+          openModal('profileModal');
+        }
+      } else {
+        RPD.profile = null;
+      }
+      renderUserUI();
+    });
+
+    loadMapStats();
+    renderUserUI();
+    renderRanking();
+    updateSeasonTimer();
+    setInterval(updateSeasonTimer, 1000);
+  </script>
 </body>
 </html>
