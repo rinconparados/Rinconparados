@@ -7,7 +7,6 @@ const firebaseConfig = {
   appId: "1:627009376841:web:0512d5d7681b6458ac2598"
 };
 
-
 if (!firebase.apps.length) {
   firebase.initializeApp(firebaseConfig);
 }
@@ -18,7 +17,6 @@ window.RPD = {
   currentUser: null,
   profile: null,
 
-  // Constante de expiración: 15 minutos en milisegundos
   MATCH_TTL_MS: 15 * 60 * 1000,
 
   toast(msg) {
@@ -30,7 +28,6 @@ window.RPD = {
     window._rpdToastTimer = setTimeout(() => el.classList.remove('show'), 2800);
   },
 
-  // Espera a que Firebase Auth termine de cargar y trae el perfil automáticamente
   waitForAuth() {
     return new Promise((resolve) => {
       if (this.currentUser) {
