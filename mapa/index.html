@@ -372,15 +372,15 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <script>
-    // ======= CONFIGURA AQUÍ TU FIREBASE (GRATIS) =======
-    const firebaseConfig = {
-      // apiKey: "TU_API_KEY",
-      // authDomain: "tu-proyecto.firebaseapp.com",
-      // projectId: "tu-proyecto",
-      // storageBucket: "tu-proyecto.appspot.com",
-      // messagingSenderId: "000000000",
-      // appId: "1:000000:web:000000"
+      const firebaseConfig = {
+      apiKey: "AIzaSyDDS5fI1VZbzrYF7QV0u4Tra1BKZ7NYOlI",
+      authDomain: "rinconparados.firebaseapp.com",
+      projectId: "rinconparados",
+      storageBucket: "rinconparados.firebasestorage.app",
+      messagingSenderId: "627009376841",
+      appId: "1:627009376841:web:0512d5d7681b6458ac2598"
     };
+
     const FIREBASE_READY = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
     let auth = null, db = null, currentUser = null, currentRoom = localStorage.getItem('rinconparados_room') || '';
 
