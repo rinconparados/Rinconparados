@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Conquista el Territorio | Rincón Para Dos</title>
+  <link rel="stylesheet" href="../shared/theme.css" />
+  <style>
+    .wrap { max-width: 520px; margin: 0 auto; padding: 12px 14px 40px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .panel {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 18px; padding: 14px; margin-bottom: 10px;
+    }
+
+    /* Barra de dominio en vivo */
+    .dom-wrap { margin-bottom: 10px; }
+    .dom-labels {
+      display: flex; justify-content: space-between; font-size: 0.78rem;
+      font-weight: 800; margin-bottom: 5px;
+    }
+    .p1-txt { color: #38bdf8; }
+    .p2-txt { color: #f472b6; }
+    .dom-bar {
+      width: 100%; height: 14px; background: #1e293b; border-radius: 99px;
+      overflow: hidden; display: flex; border: 1px solid rgba(255,255,255,0.1);
+    }
+    .dom-p1 { background: linear-gradient(90deg, #0284c7, #38bdf8); transition: width 0.2s ease; }
+    .dom-p2 { background: linear-gradient(90deg, #f472b6, #db2777); transition: width 0.2s ease; margin-left: auto; }
+
+    .hud { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    .hud-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 8px; text-align: center; }
+    .hud-val { font-size: 1.15rem; font-weight: 900; color: var(--text); }
+    .hud-lbl { font-size: 0.66rem; color: var(--muted); }
+
+    /* Tablero 6x6 */
+    .board {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      background: #070b14;
+      padding: 10px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.1);
+      touch-action: manipulation;
+      user-select: none;
+    }
+    .cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      background: #1e293b;
+      border: 1px solid rgba(255,255,255,0.06);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.25rem; cursor: pointer;
+      transition: transform 0.08s ease, background 0.14s ease, box-shadow 0.14s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cell:active { transform: scale(0.9); }
+    .cell.p1 {
+      background: #0284c7;
+      border-color: #38bdf8;
+      box-shadow: 0 0 12px rgba(56,189,248,0.45);
+    }
+    .cell.p2 {
+      background: #be185d;
+      border-color: #f472b6;
+      box-shadow: 0 0 12px rgba(244,114,182,0.45);
+    }
+    .cell.bolt {
+      background: #f59e0b !important;
+      border-color: #fde68a !important;
+      box-shadow: 0 0 18px rgba(251,191,36,0.9) !important;
+      animation: pulseBolt 0.55s infinite alternate;
+    }
+    @keyframes pulseBolt {
+      from { transform: scale(0.96); }
+      to { transform: scale(1.06); }
+    }
+
+    .list-item {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 6px;
+      display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem;
+    }
+
+    .overlay {
+      position: fixed; inset: 0; background: rgba(10,10,20,0.82);
+      backdrop-filter: blur(5px); display: none; flex-direction: column;
+      align-items: center; justify-content: center; z-index: 999; padding: 20px; text-align: center;
+    }
+    .countdown-num {
+      font-size: 5rem; font-weight: 900; color: #38bdf8;
+      text-shadow: 0 0 28px rgba(56,189,248,0.8); line-height: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a href="../" class="btn btn-ghost" style="padding:6px 10px;font-size:0.76rem;">← Inicio</a>
+      <strong style="font-size:0.95rem;">⚔️ Conquista el Territorio</strong>
+      <span class="badge badge-amber">Versus ×3</span>
+    </header>
+
+    <!-- Selector de amigo -->
+    <div class="panel" id="lobbyPanel">
+      <strong style="font-size:0.9rem;">Reta a un amigo (1 vs 1)</strong>
+      <p style="font-size:0.76rem;color:var(--muted);margin:4px 0 10px;">
+        Pelea por las <strong>36 casillas</strong> en 30 segundos. El resultado se guarda directo en el chat de los dos.
+      </p>
+      <div id="friendsPicker"></div>
+    </div>
+
+    <!-- Sala de espera / Listo -->
+    <div class="panel" id="waitingPanel" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="font-size:0.9rem;" id="roomTitle">Sala Versus</strong>
+        <span class="badge badge-blue" id="myColorBadge">Tu color</span>
+      </div>
+      <div id="readyStatus" style="margin-bottom:10px;"></div>
+      <button class="btn btn-primary" id="btnReady" style="width:100%;margin-bottom:8px;" onclick="toggleReady()">✅ Estoy listo</button>
+      <div style="display:flex;gap:8px;">
+        <a class="btn btn-green" id="waInviteBtn" href="#" target="_blank" style="flex:1;font-size:0.76rem;text-align:center;">📲 Avisar por WhatsApp</a>
+        <button class="btn btn-ghost" onclick="leaveRoom()" style="flex:1;font-size:0.76rem;">Salir</button>
+      </div>
+    </div>
+
+    <!-- Arena de juego -->
+    <div class="panel" id="gamePanel" style="display:none;">
+      <div class="dom-wrap">
+        <div class="dom-labels">
+          <span class="p1-txt" id="p1Label">Tú: 0%</span>
+          <span class="p2-txt" id="p2Label">Rival: 0%</span>
+        </div>
+        <div class="dom-bar">
+          <div class="dom-p1" id="domP1" style="width:50%;"></div>
+          <div class="dom-p2" id="domP2" style="width:50%;"></div>
+        </div>
+      </div>
+
+      <div class="hud">
+        <div class="hud-box">
+          <div class="hud-val" id="hudTimer">30s</div>
+          <div class="hud-lbl">Tiempo</div>
+        </div>
+        <div class="hud-box">
+          <div class="hud-val" id="hudMyCount">0</div>
+          <div class="hud-lbl">Tus casillas</div>
+        </div>
+        <div class="hud-box">
+          <div class="hud-val" id="hudMyTaps">0</div>
+          <div class="hud-lbl">Toques</div>
+        </div>
+      </div>
+
+      <div class="board" id="board"></div>
+      <p style="font-size:0.72rem;color:var(--muted);text-align:center;margin-top:8px;">
+        ⚡ A los 15s sale un <strong>rayo dorado</strong>: ¡tócalo primero para pintar una cruz de 3×3!
+      </p>
+    </div>
+  </div>
+
+  <!-- Conteo regresivo -->
+  <div class="overlay" id="countdownOverlay">
+    <div class="countdown-num" id="countdownNum">3</div>
+    <p style="margin-top:10px;font-weight:700;color:#fff;">¡Prepárate para conquistar!</p>
+  </div>
+
+  <!-- Resultado final -->
+  <div class="overlay" id="resultOverlay">
+    <div class="panel" style="width:100%;max-width:360px;">
+      <div style="font-size:2.6rem;margin-bottom:4px;" id="resEmoji">🏆</div>
+      <strong style="font-size:1.25rem;" id="resTitle">¡Ganaste!</strong>
+      <p style="font-size:0.84rem;color:var(--muted);margin:6px 0 12px;" id="resSub"></p>
+      <div class="hud" style="grid-template-columns:1fr 1fr;">
+        <div class="hud-box">
+          <div class="hud-val p1-txt" id="resScore1">0</div>
+          <div class="hud-lbl" id="resName1">J1</div>
+        </div>
+        <div class="hud-box">
+          <div class="hud-val p2-txt" id="resScore2">0</div>
+          <div class="hud-lbl" id="resName2">J2</div>
+        </div>
+      </div>
+      <div style="font-size:0.82rem;font-weight:800;color:#fbbf24;margin-bottom:12px;" id="resPoints"></div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn btn-primary" onclick="requestRematch()">🔥 Pedir Revancha</button>
+        <a href="../" class="btn btn-ghost">← Volver al inicio</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="../shared/firebase-core.js"></script>
+
+  <script>
+    const SIZE = 6;
+    const TOTAL = SIZE * SIZE; // 36
+    const DURATION_SEC = 30;
+    const MIN_TAPS_FOR_POINTS = 5;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialFriendUid = urlParams.get('friend') || '';
+
+    let currentUser = null;
+    let activeFriend = null;
+    let roomId = null;
+    let roomRef = null;
+    let unsubRoom = null;
+    let myRole = 'p1'; // 'p1' (azul) o 'p2' (rosa)
+    let roomData = null;
+    let timerInterval = null;
+    let countdownRunning = false;
+    let finishedHandled = false;
+    let myLocalTaps = 0;
+
+    function makeRoomId(uidA, uidB) {
+      return [uidA, uidB].sort().join('_');
+    }
+
+    function isHost(rId, uid) {
+      return rId.split('_')[0] === uid;
+    }
+
+    function buildEmptyBoard() {
+      return Array(TOTAL).fill(0); // 0 = vacío, 1 = p1, 2 = p2
+    }
+
+    function renderFriendsPicker() {
+      const wrap = document.getElementById('friendsPicker');
+      if (!currentUser || !RPD.profile) {
+        wrap.innerHTML = `<div class="list-item"><span>Inicia sesión en el Inicio para retar amigos.</span><a class="badge badge-pink" href="../">Ir</a></div>`;
+        return;
+      }
+      const friends = RPD.profile.friends || [];
+      if (!friends.length) {
+        wrap.innerHTML = `<div class="list-item"><span>Agrega un amigo por @usuario en el Inicio.</span><a class="badge badge-blue" href="../">Ir</a></div>`;
+        return;
+      }
+      wrap.innerHTML = friends.map(f => `
+        <div class="list-item">
+          <div><strong>${f.displayName}</strong> <span style="color:var(--muted);">@${f.username}</span></div>
+          <button class="badge badge-blue" style="border:none;cursor:pointer;" onclick="enterRoom('${f.uid}', '${f.displayName}', '${f.username}')">Retar</button>
+        </div>
+      `).join('');
+    }
+
+    async function enterRoom(friendUid, friendName, friendUsername) {
+      if (!currentUser || !RPD.profile) return;
+      activeFriend = { uid: friendUid, displayName: friendName, username: friendUsername };
+      roomId = makeRoomId(currentUser.uid, friendUid);
+      const sorted = [currentUser.uid, friendUid].sort();
+      const p1Uid = sorted[0];
+      myRole = currentUser.uid === p1Uid ? 'p1' : 'p2';
+
+      roomRef = RPD.db.collection('conquista_rooms').doc(roomId);
+      const snap = await roomRef.get();
+      if (!snap.exists || snap.data().status === 'finished') {
+        const p1Obj = myRole === 'p1'
+          ? { uid: currentUser.uid, name: RPD.profile.displayName, username: RPD.profile.username }
+          : { uid: friendUid, name: friendName, username: friendUsername };
+        const p2Obj = myRole === 'p2'
+          ? { uid: currentUser.uid, name: RPD.profile.displayName, username: RPD.profile.username }
+          : { uid: friendUid, name: friendName, username: friendUsername };
+
+        await roomRef.set({
+          participants: sorted,
+          p1: p1Obj,
+          p2: p2Obj,
+          ready: { [sorted[0]]: false, [sorted[1]]: false },
+          status: 'waiting',
+          board: buildEmptyBoard(),
+          boltIndex: -1,
+          boltSpawned: false,
+          taps: { [sorted[0]]: 0, [sorted[1]]: 0 },
+          startedAtMs: 0,
+          endsAtMs: 0,
+          resultSaved: false,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      }
+
+      document.getElementById('lobbyPanel').style.display = 'none';
+      document.getElementById('waitingPanel').style.display = 'block';
+      document.getElementById('roomTitle').textContent = `Vs. @${friendUsername}`;
+      document.getElementById('myColorBadge').textContent = myRole === 'p1' ? '🔵 Azul' : '🩷 Rosa';
+      const wa = document.getElementById('waInviteBtn');
+      wa.href = `https://wa.me/?text=${encodeURIComponent(`¡Te reto en Conquista el Territorio (Versus ×3)! ${window.location.origin}${window.location.pathname}?friend=${currentUser.uid}`)}`;
+
+      finishedHandled = false;
+      myLocalTaps = 0;
+
+      if (unsubRoom) unsubRoom();
+      unsubRoom = roomRef.onSnapshot(doc => {
+        if (!doc.exists) return;
+        roomData = doc.data();
+        handleRoomUpdate(roomData);
+      });
+    }
+
+    function handleRoomUpdate(data) {
+      // Actualizar estado de sala de espera
+      if (data.status === 'waiting') {
+        document.getElementById('resultOverlay').style.display = 'none';
+        document.getElementById('gamePanel').style.display = 'none';
+        document.getElementById('waitingPanel').style.display = 'block';
+
+        const r1 = Boolean(data.ready && data.ready[data.p1.uid]);
+        const r2 = Boolean(data.ready && data.ready[data.p2.uid]);
+        const iAmReady = Boolean(data.ready && data.ready[currentUser.uid]);
+        document.getElementById('btnReady').textContent = iAmReady ? '⏳ Esperando al rival...' : '✅ Estoy listo';
+
+        document.getElementById('readyStatus').innerHTML = `
+          <div class="list-item"><span>🔵 ${data.p1.name}</span><span>${r1 ? '✅ Listo' : '⌛ Esperando'}</span></div>
+          <div class="list-item"><span>🩷 ${data.p2.name}</span><span>${r2 ? '✅ Listo' : '⌛ Esperando'}</span></div>
+        `;
+
+        if (r1 && r2 && isHost(roomId, currentUser.uid)) {
+          const now = Date.now();
+          const startAt = now + 2600; // espacio para conteo 3-2-1
+          roomRef.update({
+            status: 'countdown',
+            board: buildEmptyBoard(),
+            boltIndex: -1,
+            boltSpawned: false,
+            taps: { [data.p1.uid]: 0, [data.p2.uid]: 0 },
+            startedAtMs: startAt,
+            endsAtMs: startAt + DURATION_SEC * 1000,
+            resultSaved: false
+          });
+        }
+        return;
+      }
+
+      if (data.status === 'countdown') {
+        document.getElementById('waitingPanel').style.display = 'none';
+        document.getElementById('resultOverlay').style.display = 'none';
+        document.getElementById('gamePanel').style.display = 'block';
+        renderBoard(data.board, data.boltIndex, data);
+        if (!countdownRunning) {
+          countdownRunning = true;
+          runCountdown(() => {
+            countdownRunning = false;
+            if (isHost(roomId, currentUser.uid)) {
+              roomRef.update({ status: 'playing' });
+            }
+            startGameTimer();
+          });
+        }
+        return;
+      }
+
+      if (data.status === 'playing') {
+        document.getElementById('waitingPanel').style.display = 'none';
+        document.getElementById('gamePanel').style.display = 'block';
+        renderBoard(data.board, data.boltIndex, data);
+        if (!timerInterval) startGameTimer();
+        return;
+      }
+
+      if (data.status === 'finished') {
+        stopGameTimer();
+        document.getElementById('gamePanel').style.display = 'block';
+        renderBoard(data.board, -1, data);
+        if (!finishedHandled) {
+          finishedHandled = true;
+          showResultAndSave(data);
+        }
+      }
+    }
+
+    async function toggleReady() {
+      if (!roomRef || !roomData || roomData.status !== 'waiting') return;
+      const cur = Boolean(roomData.ready && roomData.ready[currentUser.uid]);
+      await roomRef.update({
+        [`ready.${currentUser.uid}`]: !cur
+      });
+    }
+
+    function runCountdown(cb) {
+      const ov = document.getElementById('countdownOverlay');
+      const el = document.getElementById('countdownNum');
+      let c = 3;
+      el.textContent = c;
+      ov.style.display = 'flex';
+      const iv = setInterval(() => {
+        c--;
+        if (c > 0) el.textContent = c;
+        else {
+          clearInterval(iv);
+          ov.style.display = 'none';
+          if (cb) cb();
+        }
+      }, 750);
+    }
+
+    function startGameTimer() {
+      stopGameTimer();
+      timerInterval = setInterval(() => {
+        if (!roomData || !roomData.endsAtMs) return;
+        const leftMs = roomData.endsAtMs - Date.now();
+        const leftSec = Math.max(0, Math.ceil(leftMs / 1000));
+        document.getElementById('hudTimer').textContent = `${leftSec}s`;
+
+        // A los 15 segundos, el host lanza el rayo dorado
+        if (leftSec <= 15 && !roomData.boltSpawned && isHost(roomId, currentUser.uid) && roomData.status === 'playing') {
+          const randIdx = Math.floor(Math.random() * TOTAL);
+          roomRef.update({ boltIndex: randIdx, boltSpawned: true });
+        }
+
+        if (leftMs <= 0 && roomData.status === 'playing') {
+          stopGameTimer();
+          if (isHost(roomId, currentUser.uid)) {
+            roomRef.update({ status: 'finished' });
+          }
+        }
+      }, 250);
+    }
+
+    function stopGameTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function renderBoard(board, boltIdx, data) {
+      const wrap = document.getElementById('board');
+      const p1Count = board.filter(v => v === 1).length;
+      const p2Count = board.filter(v => v === 2).length;
+      const totalOwned = p1Count + p2Count;
+      const p1Pct = totalOwned > 0 ? Math.round((p1Count / totalOwned) * 100) : 50;
+      const p2Pct = 100 - p1Pct;
+
+      document.getElementById('domP1').style.width = `${p1Pct}%`;
+      document.getElementById('domP2').style.width = `${p2Pct}%`;
+      document.getElementById('p1Label').textContent = `🔵 ${data.p1.name.split(' ')[0]}: ${p1Count} (${p1Pct}%)`;
+      document.getElementById('p2Label').textContent = `🩷 ${data.p2.name.split(' ')[0]}: ${p2Count} (${p2Pct}%)`;
+
+      const myVal = myRole === 'p1' ? 1 : 2;
+      document.getElementById('hudMyCount').textContent = myVal === 1 ? p1Count : p2Count;
+      document.getElementById('hudMyTaps').textContent = myLocalTaps;
+
+      wrap.innerHTML = board.map((v, i) => {
+        const isBolt = i === boltIdx;
+        const cls = isBolt ? 'cell bolt' : (v === 1 ? 'cell p1' : (v === 2 ? 'cell p2' : 'cell'));
+        return `<div class="${cls}" onclick="tapCell(${i})">${isBolt ? '⚡' : ''}</div>`;
+      }).join('');
+    }
+
+    async function tapCell(idx) {
+      if (!roomData || roomData.status !== 'playing') return;
+      const myVal = myRole === 'p1' ? 1 : 2;
+      const newBoard = [...roomData.board];
+      let clearBolt = false;
+
+      if (idx === roomData.boltIndex) {
+        // Cruz 3x3
+        clearBolt = true;
+        const r = Math.floor(idx / SIZE);
+        const c = idx % SIZE;
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            const nr = r + dr, nc = c + dc;
+            if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE) {
+              newBoard[nr * SIZE + nc] = myVal;
+            }
+          }
+        }
+        RPD.toast('⚡ ¡Cruz conquistada!');
+      } else {
+        if (newBoard[idx] === myVal) return;
+        newBoard[idx] = myVal;
+      }
+
+      myLocalTaps++;
+      const updates = {
+        board: newBoard,
+        [`taps.${currentUser.uid}`]: firebase.firestore.FieldValue.increment(1)
+      };
+      if (clearBolt) updates.boltIndex = -1;
+      await roomRef.update(updates);
+    }
+
+    async function showResultAndSave(data) {
+      const p1Count = data.board.filter(v => v === 1).length;
+      const p2Count = data.board.filter(v => v === 2).length;
+      const t1 = (data.taps && data.taps[data.p1.uid]) || 0;
+      const t2 = (data.taps && data.taps[data.p2.uid]) || 0;
+      const validMatch = t1 >= MIN_TAPS_FOR_POINTS && t2 >= MIN_TAPS_FOR_POINTS;
+
+      const myVal = myRole === 'p1' ? 1 : 2;
+      const iWon = (myVal === 1 && p1Count > p2Count) || (myVal === 2 && p2Count > p1Count);
+      const isDraw = p1Count === p2Count;
+
+      document.getElementById('resEmoji').textContent = isDraw ? '🤝' : (iWon ? '🏆' : '💪');
+      document.getElementById('resTitle').textContent = isDraw ? '¡Empate!' : (iWon ? '¡Ganaste!' : 'Buen intento');
+      document.getElementById('resSub').textContent = `${data.p1.name} vs ${data.p2.name}`;
+      document.getElementById('resName1').textContent = data.p1.name.split(' ')[0];
+      document.getElementById('resName2').textContent = data.p2.name.split(' ')[0];
+      document.getElementById('resScore1').textContent = p1Count;
+      document.getElementById('resScore2').textContent = p2Count;
+
+      // Calcular puntos ×3
+      const p1Pts = !validMatch ? 0 : (p1Count === p2Count ? (40 + p1Count) * 3 : (p1Count > p2Count ? (50 + p1Count) * 3 : (20 + p1Count) * 3));
+      const p2Pts = !validMatch ? 0 : (p1Count === p2Count ? (40 + p2Count) * 3 : (p2Count > p1Count ? (50 + p2Count) * 3 : (20 + p2Count) * 3));
+      const myPts = myVal === 1 ? p1Pts : p2Pts;
+
+      document.getElementById('resPoints').textContent = validMatch
+        ? `+${myPts} pts para el ranking semanal (×3)`
+        : 'Sin puntos (mínimo 5 toques por jugador)';
+      document.getElementById('resultOverlay').style.display = 'flex';
+
+      // El host guarda ranking + historial en el chat una sola vez
+      if (isHost(roomId, currentUser.uid) && !data.resultSaved) {
+        await roomRef.update({ resultSaved: true });
+        if (validMatch) {
+          const weekId = RPD.getWeekId();
+          const playersRef = RPD.db.collection('ranking').doc(weekId).collection('players');
+          await playersRef.doc(data.p1.uid).set({
+            uid: data.p1.uid, displayName: data.p1.name, username: data.p1.username,
+            points: firebase.firestore.FieldValue.increment(p1Pts),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+          await playersRef.doc(data.p2.uid).set({
+            uid: data.p2.uid, displayName: data.p2.name, username: data.p2.username,
+            points: firebase.firestore.FieldValue.increment(p2Pts),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+        }
+
+        // Guardar tarjeta de resultado en el Chat compartido
+        const chatId = makeRoomId(data.p1.uid, data.p2.uid);
+        await RPD.db.collection('chats').doc(chatId).collection('messages').add({
+          type: 'match_result',
+          game: 'conquista',
+          gameName: 'Conquista el Territorio',
+          senderUid: data.p1.uid,
+          p1Name: data.p1.name,
+          p1Score: p1Count,
+          p1Pts,
+          p2Name: data.p2.name,
+          p2Score: p2Count,
+          p2Pts,
+          text: `⚔️ Conquista el Territorio: ${data.p1.name.split(' ')[0]} ${p1Count} - ${p2Count} ${data.p2.name.split(' ')[0]}`,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      }
+    }
+
+    async function requestRematch() {
+      if (!roomRef || !roomData) return;
+      finishedHandled = false;
+      myLocalTaps = 0;
+      document.getElementById('resultOverlay').style.display = 'none';
+      await roomRef.update({
+        status: 'waiting',
+        ready: { [roomData.p1.uid]: false, [roomData.p2.uid]: false },
+        board: buildEmptyBoard(),
+        boltIndex: -1,
+        boltSpawned: false,
+        resultSaved: false
+      });
+    }
+
+    function leaveRoom() {
+      stopGameTimer();
+      if (unsubRoom) { unsubRoom(); unsubRoom = null; }
+      document.getElementById('waitingPanel').style.display = 'none';
+      document.getElementById('gamePanel').style.display = 'none';
+      document.getElementById('lobbyPanel').style.display = 'block';
+    }
+
+    (async () => {
+      currentUser = await RPD.waitForAuth();
+      renderFriendsPicker();
+      if (currentUser && initialFriendUid && RPD.profile && Array.isArray(RPD.profile.friends)) {
+        const f = RPD.profile.friends.find(x => x.uid === initialFriendUid);
+        if (f) enterRoom(f.uid, f.displayName, f.username);
+      }
+    })();
+  </script>
+</body>
+</html>
