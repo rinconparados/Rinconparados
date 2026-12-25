@@ -110,6 +110,21 @@
       font-weight: 600;
     }
 
+    .req-box {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .req-title {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #7dd3fc;
+      margin-bottom: 6px;
+    }
+
     .list-item {
       background: rgba(0, 0, 0, 0.24);
       border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
@@ -121,6 +136,26 @@
       justify-content: space-between;
       gap: 8px;
       font-size: 0.83rem;
+    }
+
+    .btn-mini {
+      padding: 5px 9px;
+      font-size: 0.72rem;
+      border-radius: 8px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-accept {
+      background: #22c55e;
+      color: #052e16;
+    }
+
+    .btn-reject {
+      background: rgba(248, 113, 113, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.35);
     }
 
     .countdown-bar {
@@ -135,7 +170,6 @@
       margin-bottom: 10px;
     }
 
-    /* Cuadrícula elegante de 2 columnas para los juegos */
     .games-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -317,7 +351,7 @@
           </div>
         </div>
 
-        <!-- Caja desplegable para cambiar el nombre de jugador (sin cambiar el @usuario) -->
+        <!-- Editor de nombre de jugador -->
         <div id="editNameBox" class="edit-name-box" style="display:none;">
           <div style="font-size:0.76rem;color:var(--muted,#94a3b8);">
             Cambia tu nombre visible de jugador. Tu <strong>@usuario</strong> no cambiará.
@@ -344,11 +378,19 @@
           </div>
         </div>
 
-        <!-- Agregar amigo por @usuario -->
+        <!-- Enviar solicitud de amistad -->
         <div class="input-row">
           <input type="text" id="friendInput" placeholder="Buscar amigo por @usuario" />
-          <button class="btn btn-primary" style="padding:8px 12px;font-size:0.78rem;" onclick="addFriendByHandle()">+ Agregar</button>
+          <button class="btn btn-primary" style="padding:8px 12px;font-size:0.78rem;" onclick="sendFriendRequest()">+ Solicitud</button>
         </div>
+
+        <!-- Bandeja de solicitudes recibidas -->
+        <div id="pendingRequestsBox" class="req-box" style="display:none;">
+          <div class="req-title">📩 Solicitudes de amistad</div>
+          <div id="pendingRequestsList"></div>
+        </div>
+
+        <!-- Lista de amigos mutuos -->
         <div id="friendsList" style="margin-top:8px;"></div>
       </div>
     </section>
@@ -361,7 +403,6 @@
       </div>
 
       <div class="games-grid">
-        <!-- 1. El Puente -->
         <article class="game-tile" style="--tile-accent: linear-gradient(90deg, #ff4d6d, #fb7185);">
           <div>
             <div class="tile-top">
@@ -377,7 +418,6 @@
           </div>
         </article>
 
-        <!-- 2. Torre en Equilibrio -->
         <article class="game-tile" style="--tile-accent: linear-gradient(90deg, #f59e0b, #fbbf24);">
           <div>
             <div class="tile-top">
@@ -393,7 +433,6 @@
           </div>
         </article>
 
-        <!-- 3. Aventura de Trivia -->
         <article class="game-tile" style="--tile-accent: linear-gradient(90deg, #a855f7, #ec4899);">
           <div>
             <div class="tile-top">
@@ -409,7 +448,6 @@
           </div>
         </article>
 
-        <!-- 4. Laberinto de Energía -->
         <article class="game-tile" style="--tile-accent: linear-gradient(90deg, #0ea5e9, #4ade80);">
           <div>
             <div class="tile-top">
@@ -426,7 +464,6 @@
         </article>
       </div>
 
-      <!-- Acceso al Mapa -->
       <a class="map-card" href="mapa/">
         <div style="display:flex;align-items:center;gap:10px;">
           <div class="tile-icon" style="border-color:rgba(56,189,248,0.35);">🗺️</div>
@@ -463,6 +500,10 @@
   <script src="shared/firebase-core.js"></script>
 
   <script>
+    let unsubIncoming = null;
+    let unsubAccepted = null;
+    let friendListCache = [];
+
     function formatPoints(n) {
       return Number(n || 0).toLocaleString('es-CO');
     }
@@ -494,6 +535,8 @@
     });
 
     async function logoutUser() {
+      if (unsubIncoming) unsubIncoming();
+      if (unsubAccepted) unsubAccepted();
       await RPD.auth.signOut();
     }
 
@@ -558,6 +601,7 @@
         msg.style.color = '#4ade80';
         msg.textContent = `✅ ¡Listo! Ahora eres @${raw}`;
         RPD.toast(`Bienvenido @${raw}`);
+        listenFriendsAndRequests(RPD.currentUser.uid);
         renderUserUI();
       } catch (e) {
         console.error('Error guardando usuario:', e);
@@ -568,7 +612,6 @@
       }
     }
 
-    // Mostrar/ocultar el editor de nombre de jugador
     function toggleEditName() {
       const box = document.getElementById('editNameBox');
       const input = document.getElementById('editNameInput');
@@ -582,7 +625,6 @@
       }
     }
 
-    // Guardar nuevo nombre de jugador sin modificar el @usuario
     async function saveDisplayName() {
       if (!RPD.currentUser || !RPD.profile || !RPD.profile.username) return;
       const input = document.getElementById('editNameInput');
@@ -606,26 +648,21 @@
         const weekId = RPD.getWeekId();
 
         const batch = RPD.db.batch();
-        const pRef = RPD.db.collection('profiles').doc(uid);
-        batch.set(pRef, {
+        batch.set(RPD.db.collection('profiles').doc(uid), {
           displayName: newName,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
 
-        const uRef = RPD.db.collection('usernames').doc(username);
-        batch.set(uRef, {
+        batch.set(RPD.db.collection('usernames').doc(username), {
           displayName: newName,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
 
         await batch.commit();
 
-        // Actualizar también en el ranking de la semana si ya tiene registro
         const rRef = RPD.db.collection('ranking').doc(weekId).collection('players').doc(uid);
         const rSnap = await rRef.get();
-        if (rSnap.exists) {
-          await rRef.update({ displayName: newName });
-        }
+        if (rSnap.exists) await rRef.update({ displayName: newName });
 
         RPD.profile.displayName = newName;
         msg.style.color = '#4ade80';
@@ -644,6 +681,140 @@
       } finally {
         btn.disabled = false;
       }
+    }
+
+    // Enviar solicitud de amistad
+    async function sendFriendRequest() {
+      if (!RPD.currentUser || !RPD.profile) return RPD.toast('Inicia sesión primero.');
+      const raw = document.getElementById('friendInput').value.trim().replace(/^@/, '').toLowerCase();
+      if (!raw) return RPD.toast('Escribe un @usuario.');
+      if (raw === (RPD.profile.username || '').toLowerCase()) return RPD.toast('No puedes agregarte a ti mismo.');
+
+      try {
+        const doc = await RPD.db.collection('usernames').doc(raw).get();
+        if (!doc.exists) return RPD.toast('No se encontró ese @usuario.');
+        const target = doc.data();
+        const myUid = RPD.currentUser.uid;
+        const reqId = [myUid, target.uid].sort().join('_');
+
+        const reqRef = RPD.db.collection('friend_requests').doc(reqId);
+        const existing = await reqRef.get();
+
+        if (existing.exists) {
+          const st = existing.data().status;
+          if (st === 'accepted') return RPD.toast(`Ya eres amigo de @${raw}`);
+          if (st === 'pending') return RPD.toast('Ya hay una solicitud pendiente con ese usuario.');
+        }
+
+        await reqRef.set({
+          fromUid: myUid,
+          fromUsername: RPD.profile.username,
+          fromName: RPD.profile.displayName || RPD.profile.username,
+          toUid: target.uid,
+          toUsername: raw,
+          toName: target.displayName || raw,
+          participants: [myUid, target.uid],
+          status: 'pending',
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        document.getElementById('friendInput').value = '';
+        RPD.toast(`📩 Solicitud enviada a @${raw}`);
+      } catch (e) {
+        console.error('Error enviando solicitud:', e);
+        RPD.toast('No se pudo enviar la solicitud.');
+      }
+    }
+
+    async function acceptRequest(reqId) {
+      try {
+        await RPD.db.collection('friend_requests').doc(reqId).update({
+          status: 'accepted',
+          acceptedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        RPD.toast('✅ ¡Ahora son amigos!');
+      } catch (e) {
+        console.error(e);
+        RPD.toast('Error al aceptar solicitud.');
+      }
+    }
+
+    async function rejectRequest(reqId) {
+      try {
+        await RPD.db.collection('friend_requests').doc(reqId).delete();
+        RPD.toast('Solicitud eliminada.');
+      } catch (e) {
+        console.error(e);
+        RPD.toast('Error al rechazar solicitud.');
+      }
+    }
+
+    // Escuchar solicitudes pendientes y amigos aceptados en tiempo real
+    function listenFriendsAndRequests(uid) {
+      if (unsubIncoming) unsubIncoming();
+      if (unsubAccepted) unsubAccepted();
+
+      unsubIncoming = RPD.db.collection('friend_requests')
+        .where('toUid', '==', uid)
+        .where('status', '==', 'pending')
+        .onSnapshot(snap => {
+          const box = document.getElementById('pendingRequestsBox');
+          const list = document.getElementById('pendingRequestsList');
+          if (snap.empty) {
+            box.style.display = 'none';
+            list.innerHTML = '';
+            return;
+          }
+          box.style.display = 'block';
+          list.innerHTML = snap.docs.map(d => {
+            const r = d.data();
+            return `
+              <div class="list-item">
+                <div>
+                  <strong>${r.fromName || 'Jugador'}</strong>
+                  <div style="font-size:0.72rem;color:var(--muted,#94a3b8);">@${r.fromUsername}</div>
+                </div>
+                <div style="display:flex;gap:5px;">
+                  <button class="btn-mini btn-accept" onclick="acceptRequest('${d.id}')">Aceptar</button>
+                  <button class="btn-mini btn-reject" onclick="rejectRequest('${d.id}')">✕</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        });
+
+      unsubAccepted = RPD.db.collection('friend_requests')
+        .where('participants', 'array-contains', uid)
+        .where('status', '==', 'accepted')
+        .onSnapshot(snap => {
+          friendListCache = snap.docs.map(d => {
+            const r = d.data();
+            const isFromMe = r.fromUid === uid;
+            return {
+              uid: isFromMe ? r.toUid : r.fromUid,
+              username: isFromMe ? r.toUsername : r.fromUsername,
+              displayName: isFromMe ? r.toName : r.fromName
+            };
+          });
+          renderFriendsList();
+        });
+    }
+
+    function renderFriendsList() {
+      const fWrap = document.getElementById('friendsList');
+      const stFriends = document.getElementById('stFriends');
+      if (stFriends) stFriends.textContent = friendListCache.length;
+
+      if (!friendListCache.length) {
+        fWrap.innerHTML = '';
+        return;
+      }
+      fWrap.innerHTML = friendListCache.map(f => `
+        <div class="list-item">
+          <div><strong>${f.displayName}</strong> <span style="color:var(--muted,#94a3b8)">@${f.username}</span></div>
+          <span class="badge badge-green">Amigo</span>
+        </div>
+      `).join('');
     }
 
     function renderUserUI() {
@@ -672,54 +843,12 @@
       const p = RPD.profile;
       const stats = p.stats || {};
       const pts = (stats.soloPoints || 0) + (stats.pairPoints || 0);
-      const friends = p.friends || [];
 
       document.getElementById('uName').textContent = p.displayName || 'Jugador';
       document.getElementById('uHandle').textContent = '@' + p.username;
       document.getElementById('stPoints').textContent = `${formatCompact(pts)} pts`;
       document.getElementById('stGames').textContent = stats.gamesPlayed || 0;
-      document.getElementById('stFriends').textContent = friends.length;
-
-      const fWrap = document.getElementById('friendsList');
-      if (!friends.length) {
-        fWrap.innerHTML = '';
-      } else {
-        fWrap.innerHTML = friends.map(f => `
-          <div class="list-item">
-            <div><strong>${f.displayName}</strong> <span style="color:var(--muted,#94a3b8)">@${f.username}</span></div>
-            <span class="badge badge-green">Amigo</span>
-          </div>
-        `).join('');
-      }
-    }
-
-    async function addFriendByHandle() {
-      if (!RPD.currentUser || !RPD.profile) return RPD.toast('Inicia sesión primero.');
-      const raw = document.getElementById('friendInput').value.trim().replace(/^@/, '').toLowerCase();
-      if (!raw) return RPD.toast('Escribe un @usuario.');
-      if (raw === (RPD.profile.username || '').toLowerCase()) return RPD.toast('No puedes agregarte a ti mismo.');
-
-      try {
-        const doc = await RPD.db.collection('usernames').doc(raw).get();
-        if (!doc.exists) return RPD.toast('No se encontró ese @usuario.');
-        const data = doc.data();
-        const friendObj = {
-          uid: data.uid,
-          username: raw,
-          displayName: data.displayName || raw
-        };
-
-        await RPD.db.collection('profiles').doc(RPD.currentUser.uid).update({
-          friends: firebase.firestore.FieldValue.arrayUnion(friendObj)
-        });
-        const snap = await RPD.db.collection('profiles').doc(RPD.currentUser.uid).get();
-        if (snap.exists) RPD.profile = snap.data();
-        document.getElementById('friendInput').value = '';
-        RPD.toast(`✅ @${raw} agregado`);
-        renderUserUI();
-      } catch (e) {
-        RPD.toast('Error al agregar amigo.');
-      }
+      renderFriendsList();
     }
 
     function renderRanking(items) {
@@ -807,6 +936,7 @@
           const snap = await RPD.db.collection('profiles').doc(user.uid).get();
           if (snap.exists && snap.data().username) {
             RPD.profile = snap.data();
+            listenFriendsAndRequests(user.uid);
           } else {
             RPD.profile = null;
           }
