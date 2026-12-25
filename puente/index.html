@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El Puente | Rincón Para Dos</title>
+  <link rel="stylesheet" href="../shared/theme.css" />
+  <style>
+    .wrap { max-width: 520px; margin: 0 auto; padding: 12px 14px 40px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 12px;
+    }
+    .panel {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 18px; padding: 16px; margin-bottom: 12px;
+    }
+    .mode-switch { display: flex; gap: 8px; margin-bottom: 12px; }
+    .mode-btn {
+      flex: 1; padding: 10px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--muted); font-weight: 700; font-size: 0.82rem; cursor: pointer;
+    }
+    .mode-btn.active { background: rgba(255,77,109,0.2); border-color: var(--accent); color: var(--accent-soft); }
+
+    .hud {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+    }
+    .hud-box {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px; text-align: center;
+    }
+    .hud-val { font-size: 1.05rem; font-weight: 800; color: var(--text); }
+    .hud-lbl { font-size: 0.68rem; color: var(--muted); }
+
+    /* Escenario 2D del Puente */
+    .stage {
+      background: linear-gradient(180deg, #16213e 0%, #0f3460 65%, #1a1a2e 100%);
+      border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px 12px 14px; margin-bottom: 12px; position: relative; overflow: hidden;
+    }
+    .cliff-row {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      height: 82px; position: relative;
+    }
+    .cliff {
+      width: 44px; height: 50px; background: #2d2d44;
+      border-top: 5px solid #4ade80; border-radius: 6px 6px 0 0;
+      display: flex; align-items: flex-start; justify-content: center;
+      position: relative; z-index: 2;
+    }
+    .player-sprite {
+      font-size: 28px; position: absolute; bottom: 52px; left: 8px;
+      transition: left 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 5; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.5));
+    }
+    .bridge-slots {
+      flex: 1; display: flex; gap: 4px; padding: 0 4px; margin-bottom: 42px;
+      align-items: center; justify-content: center;
+    }
+    .slot {
+      flex: 1; max-width: 44px; height: 14px; border-radius: 4px;
+      background: rgba(255,255,255,0.12); border: 1px dashed rgba(255,255,255,0.28);
+      transition: background 0.25s ease, transform 0.2s ease;
+    }
+    .slot.built {
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      border: 1px solid #fef08a; transform: scaleY(1.2);
+    }
+    .water {
+      position: absolute; bottom: 0; left: 0; right: 0; height: 22px;
+      background: linear-gradient(180deg, rgba(56,189,248,0.35), rgba(14,116,144,0.8));
+      font-size: 11px; color: rgba(255,255,255,0.6); text-align: center; line-height: 22px;
+    }
+
+    /* Botones de símbolos */
+    .pad-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+    .pad-btn {
+      padding: 16px 10px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.14);
+      font-size: 1.5rem; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      color: #fff; background: var(--card);
+    }
+    .pad-btn:active { transform: scale(0.95); }
+    .clue-box {
+      background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.35);
+      border-radius: 14px; padding: 14px; text-align: center; margin-top: 8px;
+    }
+    .clue-seq { font-size: 1.65rem; letter-spacing: 8px; margin-top: 6px; }
+    .list-item {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 6px;
+      display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem;
+    }
+    .row-2 { display: flex; gap: 8px; margin-top: 10px; }
+    .row-2 > * { flex: 1; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a href="../" class="btn btn-ghost" style="padding:7px 10px;font-size:0.78rem;">← Inicio</a>
+      <strong style="font-size:1rem;">🌉 El Puente</strong>
+      <span class="badge badge-amber" id="multBadge">×1</span>
+    </header>
+
+    <div class="mode-switch">
+      <button class="mode-btn active" id="btnModeSolo" onclick="switchMode('solo')">👤 Solitario (×1)</button>
+      <button class="mode-btn" id="btnModePair" onclick="switchMode('pair')">🤝 Pareja (×3)</button>
+    </div>
+
+    <!-- Selector de Amigo para Modo Pareja -->
+    <div class="panel" id="pairLobby" style="display:none;">
+      <strong style="font-size:0.9rem;">Elige con quién jugar</strong>
+      <p style="font-size:0.78rem;color:var(--muted);margin:4px 0 10px;">
+        Cada dúo tiene su <strong>propio progreso independiente</strong>. Si juegas con otra persona, arrancan desde el nivel que lleven juntos.
+      </p>
+      <div id="friendsPicker"></div>
+      <div class="row-2">
+        <a class="btn btn-green" id="waInviteBtn" href="#" target="_blank" style="display:none;">📲 Avisar por WhatsApp</a>
+        <button class="btn btn-ghost" onclick="leavePairRoom()" id="leavePairBtn" style="display:none;">Cambiar amigo</button>
+      </div>
+    </div>
+
+    <!-- HUD y Juego -->
+    <div id="gameArea">
+      <div class="hud">
+        <div class="hud-box">
+          <div class="hud-val" id="hudLevel">1</div>
+          <div class="hud-lbl">Nivel</div>
+        </div>
+        <div class="hud-box">
+          <div class="hud-val" id="hudScore">0</div>
+          <div class="hud-lbl">Puntos sesión</div>
+        </div>
+        <div class="hud-box">
+          <div class="hud-val" id="hudRole">Solitario</div>
+          <div class="hud-lbl">Tu Rol</div>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="player-sprite" id="playerSprite">🧗</div>
+        <div class="cliff-row">
+          <div class="cliff"></div>
+          <div class="bridge-slots" id="bridgeSlots"></div>
+          <div class="cliff"></div>
+        </div>
+        <div class="water">~~~~~ río profundo ~~~~~</div>
+      </div>
+
+      <div class="panel" id="actionPanel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <strong id="challengeTitle">Puente de Secuencias</strong>
+          <span class="badge badge-pink" id="challengeTag">Memoria</span>
+        </div>
+        <p id="challengeDesc" style="font-size:0.82rem;color:var(--muted);line-height:1.4;"></p>
+
+        <!-- Vista de Pista (Solitario al inicio / Guía en Pareja) -->
+        <div class="clue-box" id="clueBox" style="display:none;">
+          <div style="font-size:0.74rem;color:var(--amber);font-weight:700;" id="clueLabel">PISTA DEL PUENTE</div>
+          <div class="clue-seq" id="clueSeq"></div>
+        </div>
+
+        <!-- Controles de Secuencia (Explorador / Solitario) -->
+        <div class="pad-grid" id="padGrid" style="display:none;"></div>
+
+        <!-- Controles de Adivinanza -->
+        <div id="riddleBox" style="display:none;margin-top:10px;">
+          <div class="field"><input type="text" id="riddleInput" placeholder="Escribe la respuesta..." /></div>
+          <button class="btn btn-primary" style="width:100%;" onclick="checkRiddle()">Construir puente →</button>
+        </div>
+
+        <button class="btn btn-primary" id="startBtn" style="width:100%;margin-top:10px;" onclick="startSoloRound()">▶️ Empezar Nivel</button>
+      </div>
+    </div>
+
+    <div class="panel" style="text-align:center;">
+      <p style="font-size:0.76rem;color:var(--muted);" id="authNote">Inicia sesión con Google en el Inicio para que tus puntos cuenten en el <strong>Ranking Semanal oficial</strong>.</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="../shared/firebase-core.js"></script>
+
+  <script>
+    const SYMBOLS = [
+      { id: 0, icon: '🔥', label: 'Fuego', bg: '#7f1d1d' },
+      { id: 1, icon: '💧', label: 'Agua', bg: '#1e3a8a' },
+      { id: 2, icon: '🌿', label: 'Hoja', bg: '#14532d' },
+      { id: 3, icon: '⚡', label: 'Rayo', bg: '#713f12' }
+    ];
+
+    const RIDDLES = [
+      { q: 'Cuanto más hay, menos ves. ¿Qué es?', a: ['oscuridad', 'la oscuridad'] },
+      { q: 'Tengo ríos pero no agua, bosques pero no árboles, ciudades pero no casas.', a: ['mapa', 'un mapa', 'el mapa'] },
+      { q: 'Sube llena y baja vacía, y si no se da prisa la sopa se enfría.', a: ['cuchara', 'la cuchara', 'una cuchara'] },
+      { q: 'Tiene agujas pero no pincha, marca el tiempo sin hablar.', a: ['reloj', 'el reloj', 'un reloj'] },
+      { q: 'Vuela sin alas, llora sin ojos y siempre que va, la oscuridad lo sigue.', a: ['nube', 'la nube', 'una nube'] },
+      { q: 'Si me nombras desaparezco.', a: ['silencio', 'el silencio'] },
+      { q: 'Blanco por dentro, verde por fuera; si quieres que te lo diga, espera.', a: ['pera', 'la pera'] },
+      { q: 'Cuanto más le quitas, más grande se vuelve.', a: ['hueco', 'un hueco', 'el hueco', 'agujero', 'un agujero'] }
+    ];
+
+    let mode = new URLSearchParams(window.location.search).get('mode') === 'pair' ? 'pair' : 'solo';
+    let friendUidFromUrl = new URLSearchParams(window.location.search).get('friend') || '';
+    let level = 1;
+    let sessionScore = 0;
+    let currentSequence = [];
+    let currentStep = 0;
+    let currentRiddle = null;
+    let activePairId = null;
+    let activeFriend = null;
+    let unsubPair = null;
+    let pairData = null;
+
+    function norm(s) {
+      return (s || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function renderBridgeSlots(total, filled) {
+      const wrap = document.getElementById('bridgeSlots');
+      wrap.innerHTML = Array.from({ length: total }, (_, i) => `<div class="slot ${i < filled ? 'built' : ''}"></div>`).join('');
+      const sprite = document.getElementById('playerSprite');
+      const pct = total > 0 ? Math.min(82, 4 + Math.round((filled / total) * 78)) : 4;
+      sprite.style.left = pct + '%';
+    }
+
+    function buildPadGrid() {
+      document.getElementById('padGrid').innerHTML = SYMBOLS.map(s => `
+        <button class="pad-btn" style="background:${s.bg}" onclick="pressSymbol(${s.id})">${s.icon} <span style="font-size:0.85rem;">${s.label}</span></button>
+      `).join('');
+    }
+
+    function switchMode(newMode) {
+      mode = newMode;
+      if (unsubPair) { unsubPair(); unsubPair = null; }
+      activePairId = null;
+      document.getElementById('btnModeSolo').classList.toggle('active', mode === 'solo');
+      document.getElementById('btnModePair').classList.toggle('active', mode === 'pair');
+      document.getElementById('multBadge').textContent = mode === 'pair' ? '×3' : '×1';
+      document.getElementById('pairLobby').style.display = mode === 'pair' ? 'block' : 'none';
+      document.getElementById('gameArea').style.display = mode === 'solo' ? 'block' : 'none';
+
+      if (mode === 'solo') {
+        level = parseInt(localStorage.getItem('rpd_puente_solo_lvl') || '1', 10);
+        document.getElementById('hudLevel').textContent = level;
+        document.getElementById('hudRole').textContent = 'Solitario';
+        document.getElementById('startBtn').style.display = 'block';
+        document.getElementById('clueBox').style.display = 'none';
+        document.getElementById('padGrid').style.display = 'none';
+        document.getElementById('riddleBox').style.display = 'none';
+        document.getElementById('challengeTitle').textContent = 'Modo Solitario (×1)';
+        document.getElementById('challengeDesc').textContent = 'Memoriza la secuencia o resuelve el acertijo para construir el puente.';
+        renderBridgeSlots(Math.min(7, 3 + Math.floor(level / 2)), 0);
+      } else {
+        renderFriendsPicker();
+      }
+    }
+
+    function renderFriendsPicker() {
+      const wrap = document.getElementById('friendsPicker');
+      if (!RPD.currentUser || !RPD.profile) {
+        wrap.innerHTML = `<div class="list-item"><span>Inicia sesión con Google en el Inicio para jugar en Pareja.</span><a class="badge badge-pink" href="../">Ir al Inicio</a></div>`;
+        return;
+      }
+      const friends = RPD.profile.friends || [];
+      if (!friends.length) {
+        wrap.innerHTML = `<div class="list-item"><span>Aún no tienes amigos agregados.</span><a class="badge badge-blue" href="../">Agregar @usuario</a></div>`;
+        return;
+      }
+      wrap.innerHTML = friends.map(f => `
+        <div class="list-item">
+          <div><strong>${f.displayName}</strong> <span style="color:var(--muted)">@${f.username}</span></div>
+          <button class="badge badge-pink" style="border:none;cursor:pointer;" onclick="openPairRoom('${f.uid}', '${f.displayName}', '${f.username}')">Jugar</button>
+        </div>
+      `).join('');
+
+      if (friendUidFromUrl) {
+        const found = friends.find(x => x.uid === friendUidFromUrl);
+        if (found) openPairRoom(found.uid, found.displayName, found.username);
+        friendUidFromUrl = '';
+      }
+    }
+
+    function generateLevelData(lvl) {
+      if (lvl % 3 === 0) {
+        const r = RIDDLES[lvl % RIDDLES.length];
+        return { type: 'riddle', riddleIdx: lvl % RIDDLES.length, q: r.q, seq: [] };
+      }
+      const len = Math.min(7, 3 + Math.floor(lvl / 2));
+      const seq = Array.from({ length: len }, () => Math.floor(Math.random() * 4));
+      return { type: 'sequence', seq, riddleIdx: null };
+    }
+
+    async function openPairRoom(friendUid, friendName, friendUser) {
+      activeFriend = { uid: friendUid, displayName: friendName, username: friendUser };
+      activePairId = RPD.pairId(RPD.currentUser.uid, friendUid);
+      document.getElementById('friendsPicker').style.display = 'none';
+      document.getElementById('leavePairBtn').style.display = 'inline-flex';
+      const wa = document.getElementById('waInviteBtn');
+      wa.style.display = 'inline-flex';
+      const url = `${window.location.origin}${window.location.pathname}?mode=pair&friend=${RPD.currentUser.uid}`;
+      wa.href = `https://wa.me/?text=${encodeURIComponent(`¡Entra a El Puente conmigo para sumar puntos ×3! ${url}`)}`;
+
+      document.getElementById('gameArea').style.display = 'block';
+      document.getElementById('startBtn').style.display = 'none';
+
+      const ref = RPD.db.collection('pairs').doc(activePairId);
+      const snap = await ref.get();
+      if (!snap.exists) {
+        const first = generateLevelData(1);
+        await ref.set({
+          uids: [RPD.currentUser.uid, friendUid].sort(),
+          level: 1,
+          step: 0,
+          explorerUid: [RPD.currentUser.uid, friendUid].sort()[0],
+          ...first,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      }
+
+      if (unsubPair) unsubPair();
+      unsubPair = ref.onSnapshot(doc => {
+        if (!doc.exists) return;
+        pairData = doc.data();
+        renderPairState();
+      });
+    }
+
+    function leavePairRoom() {
+      if (unsubPair) { unsubPair(); unsubPair = null; }
+      activePairId = null;
+      document.getElementById('friendsPicker').style.display = 'block';
+      document.getElementById('leavePairBtn').style.display = 'none';
+      document.getElementById('waInviteBtn').style.display = 'none';
+      document.getElementById('gameArea').style.display = 'none';
+    }
+
+    function renderPairState() {
+      if (!pairData) return;
+      level = pairData.level;
+      currentStep = pairData.step || 0;
+      currentSequence = pairData.seq || [];
+      const isExplorer = pairData.explorerUid === RPD.currentUser.uid;
+      document.getElementById('hudLevel').textContent = level;
+      document.getElementById('hudRole').textContent = isExplorer ? 'Explorador' : 'Guía';
+
+      if (pairData.type === 'riddle') {
+        const r = RIDDLES[pairData.riddleIdx || 0];
+        currentRiddle = r;
+        document.getElementById('challengeTitle').textContent = 'Puente de Adivinanza (×3)';
+        document.getElementById('challengeTag').textContent = 'Acertijo';
+        renderBridgeSlots(1, 0);
+        if (isExplorer) {
+          document.getElementById('challengeDesc').textContent = 'Tu pareja (el Guía) ve la adivinanza. Pídele que te la lea y escribe la respuesta aquí:';
+          document.getElementById('clueBox').style.display = 'none';
+          document.getElementById('padGrid').style.display = 'none';
+          document.getElementById('riddleBox').style.display = 'block';
+        } else {
+          document.getElementById('challengeDesc').textContent = 'Léele esta adivinanza a tu pareja por WhatsApp o llamada para que cruce el puente:';
+          document.getElementById('clueBox').style.display = 'block';
+          document.getElementById('clueLabel').textContent = 'ADIVINANZA PARA TU PAREJA';
+          document.getElementById('clueSeq').style.fontSize = '1rem';
+          document.getElementById('clueSeq').style.letterSpacing = '0px';
+          document.getElementById('clueSeq').textContent = r.q;
+          document.getElementById('padGrid').style.display = 'none';
+          document.getElementById('riddleBox').style.display = 'none';
+        }
+      } else {
+        document.getElementById('challengeTitle').textContent = 'Puente de Secuencias (×3)';
+        document.getElementById('challengeTag').textContent = 'Cooperativo';
+        renderBridgeSlots(currentSequence.length, currentStep);
+        if (isExplorer) {
+          document.getElementById('challengeDesc').textContent = 'Toca los símbolos en el orden exacto que te dicte tu pareja (el Guía).';
+          document.getElementById('clueBox').style.display = 'none';
+          document.getElementById('padGrid').style.display = 'grid';
+          document.getElementById('riddleBox').style.display = 'none';
+        } else {
+          document.getElementById('challengeDesc').textContent = 'Dicta estos símbolos EN ORDEN a tu pareja para que construya el puente:';
+          document.getElementById('clueBox').style.display = 'block';
+          document.getElementById('clueLabel').textContent = 'SECUENCIA SECRETA';
+          document.getElementById('clueSeq').style.fontSize = '1.65rem';
+          document.getElementById('clueSeq').style.letterSpacing = '8px';
+          document.getElementById('clueSeq').textContent = currentSequence.map(i => SYMBOLS[i].icon).join('');
+          document.getElementById('padGrid').style.display = 'none';
+          document.getElementById('riddleBox').style.display = 'none';
+        }
+      }
+    }
+
+    function startSoloRound() {
+      const data = generateLevelData(level);
+      currentStep = 0;
+      document.getElementById('startBtn').style.display = 'none';
+
+      if (data.type === 'riddle') {
+        currentRiddle = RIDDLES[data.riddleIdx];
+        document.getElementById('challengeTitle').textContent = 'Puente de Adivinanza (×1)';
+        document.getElementById('challengeTag').textContent = 'Acertijo';
+        document.getElementById('challengeDesc').textContent = currentRiddle.q;
+        document.getElementById('clueBox').style.display = 'none';
+        document.getElementById('padGrid').style.display = 'none';
+        document.getElementById('riddleBox').style.display = 'block';
+        renderBridgeSlots(1, 0);
+      } else {
+        currentSequence = data.seq;
+        document.getElementById('challengeTitle').textContent = 'Puente de Secuencias (×1)';
+        document.getElementById('challengeTag').textContent = 'Memoria';
+        document.getElementById('challengeDesc').textContent = 'Memoriza el orden antes de que desaparezca...';
+        document.getElementById('clueBox').style.display = 'block';
+        document.getElementById('clueLabel').textContent = 'MEMORIZA ESTA SECUENCIA';
+        document.getElementById('clueSeq').style.fontSize = '1.65rem';
+        document.getElementById('clueSeq').style.letterSpacing = '8px';
+        document.getElementById('clueSeq').textContent = currentSequence.map(i => SYMBOLS[i].icon).join('');
+        document.getElementById('padGrid').style.display = 'none';
+        document.getElementById('riddleBox').style.display = 'none';
+        renderBridgeSlots(currentSequence.length, 0);
+
+        setTimeout(() => {
+          document.getElementById('clueBox').style.display = 'none';
+          document.getElementById('challengeDesc').textContent = '¡Ahora toca los símbolos en el mismo orden!';
+          document.getElementById('padGrid').style.display = 'grid';
+        }, Math.min(4500, 1800 + currentSequence.length * 450));
+      }
+    }
+
+    async function pressSymbol(id) {
+      if (id === currentSequence[currentStep]) {
+        currentStep++;
+        renderBridgeSlots(currentSequence.length, currentStep);
+        if (mode === 'pair' && activePairId) {
+          if (currentStep >= currentSequence.length) {
+            await completeLevel(true);
+          } else {
+            await RPD.db.collection('pairs').doc(activePairId).update({ step: currentStep });
+          }
+        } else {
+          if (currentStep >= currentSequence.length) await completeLevel(false);
+        }
+      } else {
+        RPD.toast('¡Oh no! Bloque incorrecto, intenta de nuevo');
+        currentStep = 0;
+        renderBridgeSlots(currentSequence.length, 0);
+        if (mode === 'pair' && activePairId) {
+          await RPD.db.collection('pairs').doc(activePairId).update({ step: 0 });
+        } else {
+          document.getElementById('padGrid').style.display = 'none';
+          document.getElementById('startBtn').style.display = 'block';
+        }
+      }
+    }
+
+    async function checkRiddle() {
+      const val = norm(document.getElementById('riddleInput').value);
+      if (!currentRiddle || !val) return;
+      if (currentRiddle.a.some(ans => norm(ans) === val || val.includes(norm(ans)))) {
+        document.getElementById('riddleInput').value = '';
+        renderBridgeSlots(1, 1);
+        await completeLevel(mode === 'pair');
+      } else {
+        RPD.toast('No es esa respuesta, ¡pide o piensa otra pista!');
+      }
+    }
+
+    async function recordScore(pts, isPair) {
+      if (!RPD.currentUser || !RPD.profile) return;
+      const weekId = RPD.getWeekId();
+      const playersRef = RPD.db.collection('ranking').doc(weekId).collection('players');
+
+      const updateOne = async (uid, displayName, username) => {
+        await playersRef.doc(uid).set({
+          uid, displayName, username,
+          points: firebase.firestore.FieldValue.increment(pts),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+      };
+
+      await updateOne(RPD.currentUser.uid, RPD.profile.displayName, RPD.profile.username);
+      if (isPair && activeFriend) {
+        await updateOne(activeFriend.uid, activeFriend.displayName, activeFriend.username);
+      }
+
+      // Ticket de auditoría para verificar ganadores del concurso
+      await RPD.db.collection('match_logs').add({
+        uid1: RPD.currentUser.uid,
+        uid2: isPair && activeFriend ? activeFriend.uid : null,
+        mode: isPair ? 'pair' : 'solo',
+        level,
+        points: pts,
+        weekId,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      const field = isPair ? 'stats.pairPoints' : 'stats.soloPoints';
+      await RPD.db.collection('profiles').doc(RPD.currentUser.uid).update({
+        [field]: firebase.firestore.FieldValue.increment(pts),
+        'stats.gamesPlayed': firebase.firestore.FieldValue.increment(1)
+      }).catch(() => {});
+    }
+
+    async function completeLevel(isPair) {
+      const mult = isPair ? 3 : 1;
+      const earned = (50 + level * 15) * mult;
+      sessionScore += earned;
+      document.getElementById('hudScore').textContent = sessionScore;
+      RPD.toast(`¡Puente superado! +${earned} pts (${isPair ? '×3 Pareja' : '×1 Solo'})`);
+
+      await recordScore(earned, isPair);
+
+      if (isPair && activePairId && pairData) {
+        const nextLvl = level + 1;
+        const nextData = generateLevelData(nextLvl);
+        const uids = pairData.uids || [];
+        const nextExplorer = uids.find(u => u !== pairData.explorerUid) || uids[0];
+        setTimeout(() => {
+          RPD.db.collection('pairs').doc(activePairId).update({
+            level: nextLvl, step: 0, explorerUid: nextExplorer, ...nextData,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        }, 700);
+      } else {
+        level++;
+        localStorage.setItem('rpd_puente_solo_lvl', String(level));
+        document.getElementById('hudLevel').textContent = level;
+        document.getElementById('padGrid').style.display = 'none';
+        document.getElementById('riddleBox').style.display = 'none';
+        document.getElementById('startBtn').style.display = 'block';
+      }
+    }
+
+    buildPadGrid();
+    RPD.auth.onAuthStateChanged(async user => {
+      RPD.currentUser = user;
+      if (user) {
+        await RPD.ensureProfile(user);
+        document.getElementById('authNote').innerHTML = `✅ Conectado como <strong>@${RPD.profile?.username || 'usuario'}</strong>. Tus puntos suman al Ranking Semanal.`;
+      }
+      switchMode(mode);
+    });
+  </script>
+</body>
+</html>
