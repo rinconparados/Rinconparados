@@ -1,4 +1,3 @@
-
 // shared/firebase-core.js
 const firebaseConfig = {
   apiKey: "AIzaSyDDS5fI1VZbzrYF7QV0u4Tra1BKZ7NYOlI",
@@ -18,6 +17,24 @@ const RPD = {
   db: firebase.firestore(),
   currentUser: null,
   profile: null,
+  roomKey: 'rinconparados_room',
+
+  getRoom() {
+    try {
+      return localStorage.getItem(this.roomKey) || '';
+    } catch (e) {
+      return '';
+    }
+  },
+
+  setRoom(code) {
+    const clean = String(code || '').trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
+    try {
+      if (clean) localStorage.setItem(this.roomKey, clean);
+      else localStorage.removeItem(this.roomKey);
+    } catch (e) {}
+    return clean;
+  },
 
   toast(msg) {
     const el = document.getElementById('toast');
