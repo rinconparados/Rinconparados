@@ -28,48 +28,40 @@
     }
     header {
       background: var(--panel);
-      padding: 10px 12px;
+      padding: 8px 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 5px;
       border-bottom: 1px solid rgba(255,255,255,0.08);
       z-index: 1000;
     }
     .btn-top {
       color: var(--text);
       text-decoration: none;
-      font-size: 0.82rem;
+      font-size: 0.76rem;
       background: rgba(255,255,255,0.08);
       border: none;
-      padding: 6px 10px;
-      border-radius: 10px;
+      padding: 6px 8px;
+      border-radius: 9px;
       cursor: pointer;
       white-space: nowrap;
-    }
-    .btn-share {
-      background: rgba(255, 77, 109, 0.2);
-      color: var(--accent-soft);
       font-weight: 600;
     }
-    .title { font-weight: 700; font-size: 0.92rem; text-align: center; flex: 1; }
+    .btn-accent { background: rgba(255, 77, 109, 0.22); color: var(--accent-soft); }
+    .title { font-weight: 700; font-size: 0.85rem; text-align: center; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    /* Barra de estadísticas */
+    /* Estadísticas */
     .stats-bar {
       background: var(--panel);
-      padding: 8px 12px 10px;
+      padding: 6px 12px 8px;
       border-bottom: 1px solid rgba(255,255,255,0.08);
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 4px;
       z-index: 999;
     }
-    .stats-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.78rem;
-    }
+    .stats-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; }
     .level-badge {
       background: rgba(74, 222, 128, 0.15);
       color: var(--green);
@@ -77,28 +69,83 @@
       border-radius: 999px;
       font-weight: 600;
     }
-    .progress-bg {
-      width: 100%;
-      height: 7px;
-      background: rgba(255,255,255,0.1);
-      border-radius: 999px;
-      overflow: hidden;
+    .progress-bg { width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), #ff8fa3); transition: width 0.3s ease; }
+
+    /* Pestañas */
+    .tabs {
+      display: flex;
+      background: var(--panel);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      z-index: 998;
     }
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--accent), #ff8fa3);
-      transition: width 0.3s ease;
+    .tab-btn {
+      flex: 1;
+      padding: 8px 4px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
     }
+    .tab-btn.active { color: var(--accent-soft); border-bottom-color: var(--accent); }
 
     #map { flex: 1; width: 100%; z-index: 1; }
+    #blogView, #recView {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .filter-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .filter-bar label { font-size: 0.75rem; color: var(--muted); }
+    .filter-bar select {
+      width: 100%;
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .card-item {
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .card-item img { width: 100%; max-height: 180px; object-fit: cover; border-radius: 10px; margin: 8px 0; }
+    .card-meta { font-size: 0.74rem; color: var(--accent-soft); margin-top: 2px; font-weight: 600; }
+    .card-desc { font-size: 0.84rem; color: var(--muted); margin-top: 5px; line-height: 1.38; }
+    .card-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .btn-plan {
+      flex: 1;
+      background: rgba(96, 165, 250, 0.2);
+      color: var(--blue);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .blog-empty { text-align: center; color: var(--muted); margin-top: 40px; font-size: 0.88rem; }
 
     .hint {
       background: rgba(26, 26, 46, 0.95);
       color: var(--text);
-      text-align: center;
-      padding: 8px 12px;
-      font-size: 0.8rem;
+      padding: 7px 12px;
+      font-size: 0.74rem;
       border-top: 1px solid rgba(255,255,255,0.08);
       display: flex;
       justify-content: space-between;
@@ -106,11 +153,14 @@
       gap: 8px;
     }
     .mode-pill {
-      font-size: 0.72rem;
-      color: var(--muted);
-      background: rgba(255,255,255,0.06);
-      padding: 4px 8px;
+      font-size: 0.7rem;
+      color: var(--accent-soft);
+      background: rgba(255, 77, 109, 0.14);
+      padding: 3px 8px;
       border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
     }
 
     /* Modales */
@@ -118,7 +168,7 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.7);
+      background: rgba(0,0,0,0.72);
       z-index: 2000;
       align-items: flex-end;
       justify-content: center;
@@ -128,180 +178,143 @@
       background: var(--panel);
       width: 100%;
       max-width: 480px;
-      max-height: 90dvh;
+      max-height: 92dvh;
       overflow-y: auto;
       border-radius: 20px 20px 0 0;
       padding: 18px 16px 26px;
       border-top: 1px solid rgba(255,255,255,0.12);
     }
     .modal h3 { margin-bottom: 12px; font-size: 1.05rem; }
-    .toggle-group {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    .toggle-group { display: flex; gap: 8px; margin-bottom: 12px; }
     .toggle-btn {
-      flex: 1;
-      padding: 9px;
-      border-radius: 10px;
+      flex: 1; padding: 9px; border-radius: 10px;
       border: 1px solid rgba(255,255,255,0.12);
-      background: var(--bg);
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 0.85rem;
-      cursor: pointer;
+      background: var(--bg); color: var(--muted);
+      font-weight: 600; font-size: 0.84rem; cursor: pointer;
     }
-    .toggle-btn.active-visited {
-      background: rgba(255, 77, 109, 0.2);
-      border-color: var(--accent);
-      color: var(--accent-soft);
-    }
-    .toggle-btn.active-planned {
-      background: rgba(96, 165, 250, 0.2);
-      border-color: var(--blue);
-      color: var(--blue);
-    }
+    .toggle-btn.active-visited { background: rgba(255, 77, 109, 0.2); border-color: var(--accent); color: var(--accent-soft); }
+    .toggle-btn.active-planned { background: rgba(96, 165, 250, 0.2); border-color: var(--blue); color: var(--blue); }
     .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
+    .field label { display: block; font-size: 0.77rem; color: var(--muted); margin-bottom: 4px; }
     .field input, .field textarea, .field select {
-      width: 100%;
-      background: var(--bg);
-      color: var(--text);
+      width: 100%; background: var(--bg); color: var(--text);
       border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 10px;
-      padding: 9px 10px;
-      font-size: 0.9rem;
+      border-radius: 10px; padding: 9px 10px; font-size: 0.9rem;
     }
-    .preview-img {
-      width: 100%;
-      max-height: 150px;
-      object-fit: cover;
-      border-radius: 10px;
-      margin-top: 6px;
-      display: none;
-    }
+    .preview-img { width: 100%; max-height: 150px; object-fit: cover; border-radius: 10px; margin-top: 6px; display: none; }
     .actions { display: flex; gap: 10px; margin-top: 14px; }
     .btn {
-      flex: 1;
-      padding: 11px;
-      border: none;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 0.92rem;
-      cursor: pointer;
+      flex: 1; padding: 11px; border: none; border-radius: 12px;
+      font-weight: 700; font-size: 0.92rem; cursor: pointer;
     }
     .btn-save { background: var(--accent); color: white; }
+    .btn-google { background: #ffffff; color: #111827; width: 100%; margin-bottom: 10px; }
+    .btn-room { background: var(--blue); color: #0f172a; width: 100%; margin-top: 6px; }
     .btn-cancel { background: rgba(255,255,255,0.1); color: var(--text); }
     .popup-btn {
-      margin-top: 6px;
-      background: #dc2626;
-      color: white;
-      border: none;
-      padding: 4px 8px;
-      border-radius: 6px;
-      font-size: 0.75rem;
-      cursor: pointer;
+      margin-top: 6px; background: #dc2626; color: white;
+      border: none; padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; cursor: pointer;
     }
-    .popup-img {
-      width: 100%;
-      max-height: 120px;
-      object-fit: cover;
-      border-radius: 8px;
-      margin: 6px 0;
+    .popup-img { width: 100%; max-height: 120px; object-fit: cover; border-radius: 8px; margin: 6px 0; }
+    .auth-box {
+      background: var(--bg);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
     }
+    .auth-box p { font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; line-height: 1.35; }
     .toast {
-      position: fixed;
-      bottom: 58px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #22c55e;
-      color: #052e16;
-      font-weight: 700;
-      font-size: 0.82rem;
-      padding: 8px 16px;
-      border-radius: 999px;
-      z-index: 3000;
-      display: none;
+      position: fixed; bottom: 56px; left: 50%; transform: translateX(-50%);
+      background: #22c55e; color: #052e16; font-weight: 700; font-size: 0.8rem;
+      padding: 7px 14px; border-radius: 999px; z-index: 3000; display: none;
     }
   </style>
 </head>
 <body>
   <header>
-    <a href="../" class="btn-top">← Menú</a>
-    <span class="title">Mapa de Momentos</span>
-    <button class="btn-top btn-share" onclick="shareMap()">🔗 Compartir</button>
+    <a href="../" class="btn-top" data-i18n="menu">← Menú</a>
+    <span class="title" data-i18n="title">Mapa de Momentos</span>
+    <button class="btn-top" onclick="toggleLang()" id="langBtn">EN</button>
+    <button class="btn-top btn-accent" onclick="openAuthModal()" data-i18n="account">👤 Cuenta</button>
+    <button class="btn-top btn-accent" onclick="shareMap()">🔗</button>
   </header>
 
   <div class="stats-bar">
     <div class="stats-row">
-      <span id="statsText"><strong>0 / 50</strong> ciudades (0%) · 0 planes</span>
+      <span id="statsText"><strong>0 / 100</strong> ciudades (0%) · 0 planes</span>
       <span class="level-badge" id="levelBadge">Turista Local</span>
     </div>
-    <div class="progress-bg">
-      <div class="progress-fill" id="progressFill"></div>
-    </div>
+    <div class="progress-bg"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tabMap" onclick="switchTab('map')" data-i18n="tabMap">🗺️ Mapa</button>
+    <button class="tab-btn" id="tabBlog" onclick="switchTab('blog')" data-i18n="tabBlog">📖 Blog</button>
+    <button class="tab-btn" id="tabRec" onclick="switchTab('rec')" data-i18n="tabRec">✨ Recomendados</button>
   </div>
 
   <div id="map"></div>
+  <div id="blogView"></div>
 
-  <div class="hint">
-    <span>Toca el mapa para agregar un recuerdo 📍</span>
-    <span class="mode-pill">Modo Invitado</span>
+  <div id="recView">
+    <div class="filter-bar">
+      <label data-i18n="nearLabel">Buscar destinos recomendados cerca de:</label>
+      <select id="regionFilter" onchange="renderRecommended()">
+        <option value="all">🇨🇴 Todos los destinos nacionales</option>
+        <option value="cali">📍 Cerca de Cali (Valle y Cauca)</option>
+        <option value="eje">☕ Eje Cafetero (Quindío, Risaralda, Caldas)</option>
+        <option value="medellin">🌄 Cerca de Medellín (Antioquia)</option>
+        <option value="bogota">🏛️ Cerca de Bogotá (Cundinamarca y Boyacá)</option>
+        <option value="caribe">🏖️ Costa Caribe y San Andrés</option>
+        <option value="santander">🪂 Santanderes</option>
+        <option value="narino">🌋 Sur (Nariño, Huila y Putumayo)</option>
+        <option value="llanos">🌴 Llanos, Meta y Amazonía</option>
+        <option value="pacifico">🐋 Pacífico Colombiano</option>
+      </select>
+    </div>
+    <div id="recList" style="display:flex;flex-direction:column;gap:10px;"></div>
   </div>
 
-  <div class="toast" id="toast">¡Enlace copiado!</div>
+  <div class="hint">
+    <span data-i18n="hint">Toca el mapa para agregar un recuerdo 📍</span>
+    <button class="mode-pill" id="modePill" onclick="openAuthModal()">Invitado</button>
+  </div>
+
+  <div class="toast" id="toast">¡Listo!</div>
 
   <!-- Modal Nuevo Recuerdo / Viaje -->
   <div class="modal-backdrop" id="modal">
     <div class="modal">
-      <h3>Nuevo lugar en el mapa</h3>
+      <h3 data-i18n="newPlace">Nuevo lugar en el mapa</h3>
 
       <div class="toggle-group">
-        <button type="button" class="toggle-btn active-visited" id="btnVisited" onclick="setStatus('visited')">✅ Ya fuimos</button>
-        <button type="button" class="toggle-btn" id="btnPlanned" onclick="setStatus('planned')">✈️ Próximo viaje</button>
+        <button type="button" class="toggle-btn active-visited" id="btnVisited" onclick="setStatus('visited')" data-i18n="visited">✅ Ya fuimos</button>
+        <button type="button" class="toggle-btn" id="btnPlanned" onclick="setStatus('planned')" data-i18n="planned">✈️ Próximo viaje</button>
       </div>
 
       <div class="field">
-        <label>Ciudad o destino de Colombia (para el porcentaje)</label>
-        <input list="ciudadesList" id="placeCity" placeholder="Ej: Cartagena, Medellín, San Andrés..." />
-        <datalist id="ciudadesList">
-          <option value="Bogotá"></option><option value="Medellín"></option><option value="Cali"></option>
-          <option value="Barranquilla"></option><option value="Cartagena"></option><option value="Santa Marta"></option>
-          <option value="San Andrés"></option><option value="Bucaramanga"></option><option value="Pereira"></option>
-          <option value="Manizales"></option><option value="Armenia"></option><option value="Salento"></option>
-          <option value="Filandia"></option><option value="Guatapé"></option><option value="Villa de Leyva"></option>
-          <option value="Barichara"></option><option value="San Gil"></option><option value="Popayán"></option>
-          <option value="Pasto"></option><option value="Ipiales"></option><option value="Cúcuta"></option>
-          <option value="Ibagué"></option><option value="Neiva"></option><option value="Desierto de la Tatacoa"></option>
-          <option value="Villavicencio"></option><option value="Leticia"></option><option value="Montería"></option>
-          <option value="Valledupar"></option><option value="Riohacha"></option><option value="Cabo de la Vela"></option>
-          <option value="Sincelejo"></option><option value="Tunja"></option><option value="Yopal"></option>
-          <option value="Mocoa"></option><option value="Quibdó"></option><option value="Buenaventura"></option>
-          <option value="Buga"></option><option value="Palmira"></option><option value="Jamundí"></option>
-          <option value="Tuluá"></option><option value="Lago Calima"></option><option value="Jardín"></option>
-          <option value="Jericó"></option><option value="Santa Fe de Antioquia"></option><option value="Mompox"></option>
-          <option value="Palomino"></option><option value="Tayrona"></option><option value="Río Claro"></option>
-          <option value="Paipa"></option><option value="Girardot"></option>
-        </datalist>
+        <label data-i18n="cityLabel">Ciudad / Municipio (detectada automáticamente)</label>
+        <select id="placeCity"></select>
       </div>
 
       <div class="field">
-        <label>Nombre exacto del lugar</label>
-        <input type="text" id="placeName" placeholder="Ej: Mirador, Playa Spratt Bight, Restaurante..." />
+        <label data-i18n="placeLabel">Nombre exacto del lugar</label>
+        <input type="text" id="placeName" placeholder="Ej: Mirador, Playa, Restaurante..." />
       </div>
 
       <div class="field">
-        <label id="dateLabel">Fecha del momento</label>
+        <label id="dateLabel" data-i18n="dateVisited">Fecha del momento</label>
         <input type="date" id="placeDate" />
       </div>
 
       <div class="field" id="budgetField" style="display:none;">
-        <label>Presupuesto estimado (COP)</label>
+        <label data-i18n="budgetLabel">Presupuesto estimado (COP)</label>
         <input type="text" id="placeBudget" placeholder="Ej: $500.000" />
       </div>
 
       <div class="field" id="emojiField">
-        <label>Categoría</label>
+        <label data-i18n="catLabel">Categoría</label>
         <select id="placeEmoji">
           <option value="❤️">❤️ Momento especial</option>
           <option value="🏖️">🏖️ Playa / Viaje</option>
@@ -312,34 +325,230 @@
       </div>
 
       <div class="field">
-        <label>Foto (opcional — se comprime automático)</label>
+        <label data-i18n="photoLabel">Foto (opcional — se comprime automático)</label>
         <input type="file" id="placePhoto" accept="image/*" onchange="handlePhoto(event)" />
-        <img id="photoPreview" class="preview-img" alt="Vista previa" />
+        <img id="photoPreview" class="preview-img" alt="Preview" />
       </div>
 
       <div class="field">
-        <label>Nota corta</label>
-        <textarea id="placeNote" rows="2" placeholder="¿Qué hace inolvidable este lugar o qué planean hacer?"></textarea>
+        <label data-i18n="noteLabel">Nota corta / Historia</label>
+        <textarea id="placeNote" rows="2" placeholder="¿Qué hace inolvidable este lugar?"></textarea>
       </div>
 
       <div class="actions">
-        <button class="btn btn-cancel" onclick="closeModal()">Cancelar</button>
-        <button class="btn btn-save" onclick="saveMemory()">Guardar</button>
+        <button class="btn btn-cancel" onclick="closeModal()" data-i18n="cancel">Cancelar</button>
+        <button class="btn btn-save" onclick="saveMemory()" data-i18n="save">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Cuenta / Modo Invitado / Código de Sala / Google -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <h3 data-i18n="accessTitle">Acceso y Sincronización</h3>
+
+      <div class="auth-box">
+        <p id="userStatusText">Actualmente estás en <strong>Modo Invitado</strong> (se guarda solo en este celular).</p>
+        <button class="btn btn-google" id="googleBtn" onclick="loginWithGoogle()">🔐 Iniciar sesión con Google</button>
+        <button class="btn btn-cancel" id="logoutBtn" style="display:none;width:100%;" onclick="logoutUser()">Cerrar sesión</button>
+      </div>
+
+      <div class="auth-box">
+        <p data-i18n="roomDesc">O entra con un <strong>Código de Sala</strong> compartido con tu pareja:</p>
+        <input type="text" id="roomCodeInput" placeholder="Ej: angel-y-val" />
+        <button class="btn btn-room" onclick="joinRoom()" data-i18n="joinRoom">Entrar a la Sala</button>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-cancel" onclick="useGuestMode()" data-i18n="guestBtn">Seguir como Invitado</button>
+        <button class="btn btn-save" onclick="closeAuthModal()" data-i18n="close">Cerrar</button>
       </div>
     </div>
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
   <script>
-    const STORAGE_KEY = 'rinconparados_mapa_v2';
-    const TOTAL_CIUDADES = 50;
+    // ======= CONFIGURA AQUÍ TU FIREBASE (GRATIS) =======
+    const firebaseConfig = {
+      // apiKey: "TU_API_KEY",
+      // authDomain: "tu-proyecto.firebaseapp.com",
+      // projectId: "tu-proyecto",
+      // storageBucket: "tu-proyecto.appspot.com",
+      // messagingSenderId: "000000000",
+      // appId: "1:000000:web:000000"
+    };
+    const FIREBASE_READY = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
+    let auth = null, db = null, currentUser = null, currentRoom = localStorage.getItem('rinconparados_room') || '';
+
+    if (FIREBASE_READY) {
+      firebase.initializeApp(firebaseConfig);
+      auth = firebase.auth();
+      db = firebase.firestore();
+      auth.onAuthStateChanged(user => {
+        currentUser = user;
+        updateModeUI();
+        if (user && !currentRoom) loadFromCloud(`users/${user.uid}`);
+      });
+    }
+
+    // ======= 100 CIUDADES Y MUNICIPIOS DE COLOMBIA =======
+    const CITIES = [
+      ["Bogotá",4.711,-74.0721],["Medellín",6.2442,-75.5812],["Cali",3.4516,-76.532],["Barranquilla",10.9685,-74.7813],
+      ["Cartagena",10.391,-75.4794],["Santa Marta",11.2408,-74.199],["San Andrés",12.5847,-81.7006],["Providencia",13.3507,-81.375],
+      ["Bucaramanga",7.1254,-73.1198],["Pereira",4.8133,-75.6961],["Manizales",5.0689,-75.5174],["Armenia",4.5339,-75.6811],
+      ["Salento",4.6376,-75.5703],["Filandia",4.6744,-75.6594],["Quimbaya",4.6231,-75.7633],["Santa Rosa de Cabal",4.8681,-75.6214],
+      ["Guatapé",6.2336,-75.1586],["El Peñol",6.2194,-75.2422],["Jardín",5.5986,-75.8206],["Jericó",5.7928,-75.7867],
+      ["Santa Fe de Antioquia",6.5572,-75.8286],["Rionegro",6.1536,-75.3742],["Envigado",6.1719,-75.5861],["Sabaneta",6.1515,-75.6166],
+      ["Bello",6.3373,-75.5579],["Itagüí",6.1846,-75.5991],["El Retiro",6.0586,-75.5031],["Río Claro",5.9022,-74.8556],
+      ["Villa de Leyva",5.6336,-73.5269],["Paipa",5.7806,-73.1169],["Tunja",5.5353,-73.3678],["Duitama",5.8245,-73.0341],
+      ["Sogamoso",5.7143,-72.9339],["Ráquira",5.5378,-73.6336],["Barichara",6.6356,-73.2244],["San Gil",6.5594,-73.1333],
+      ["Floridablanca",7.0622,-73.0864],["Piedecuesta",6.9875,-73.0494],["Girón",7.0681,-73.1694],["Zapatoca",6.8147,-73.2683],
+      ["Popayán",2.4419,-76.6063],["Silvia",2.6114,-76.3806],["Villa Rica",3.1753,-76.4628],["Santander de Quilichao",3.0086,-76.4792],
+      ["Cajibío",2.6228,-76.5719],["Puracé",2.345,-76.4472],["Pasto",1.2136,-77.2811],["Ipiales",0.8247,-77.6419],
+      ["Laguna de la Cocha",1.1069,-77.1528],["Tumaco",1.8067,-78.7647],["Cúcuta",7.8939,-72.5078],["Pamplona",7.3756,-72.6481],
+      ["Chinácota",7.6061,-72.6019],["Ocaña",8.2377,-73.356],["Ibagué",4.4389,-75.2322],["Melgar",4.2044,-74.6408],
+      ["Honda",5.2086,-74.7358],["Mariquita",5.1989,-74.8939],["Neiva",2.9273,-75.2819],["Desierto de la Tatacoa",3.2333,-75.1667],
+      ["San Agustín",1.8797,-76.2672],["Pitalito",1.8539,-76.0508],["Villavicencio",4.142,-73.6266],["La Macarena",2.1833,-73.7833],
+      ["Acacías",3.9869,-73.7575],["Leticia",-4.2153,-69.9406],["Puerto Nariño",-3.7703,-70.3831],["Montería",8.7479,-75.8814],
+      ["Coveñas",9.4067,-75.6914],["Tolú",9.5247,-75.5819],["Valledupar",10.4631,-73.2532],["Riohacha",11.5444,-72.9072],
+      ["Cabo de la Vela",12.2036,-72.1489],["Punta Gallinas",12.4567,-71.6683],["Palomino",11.2467,-73.5594],["Tayrona",11.3075,-74.0628],
+      ["Minca",11.1428,-74.1169],["Sincelejo",9.3047,-75.3978],["Mompox",9.2422,-74.4264],["Yopal",5.3378,-72.3959],
+      ["Mocoa",1.1478,-76.6478],["Sibundoy",1.2039,-77.0019],["Quibdó",5.6947,-76.6611],["Nuquí",5.7128,-77.2708],
+      ["Bahía Solano",6.225,-77.4039],["Buenaventura",3.8801,-77.0312],["Buga",3.9009,-76.2978],["Palmira",3.5394,-76.3036],
+      ["Jamundí",3.2608,-76.535],["Tuluá",4.0847,-76.1954],["Cartago",4.7464,-75.9117],["Lago Calima",3.8872,-76.4847],
+      ["Zipaquirá",5.0221,-74.0048],["Chía",4.8588,-74.0587],["Guatavita",4.9333,-73.8333],["Girardot",4.3008,-74.8075],
+      ["La Mesa",4.6308,-74.4628],["Villeta",5.0131,-74.4733],["Chocontá",5.145,-73.685],["Suesca",5.1031,-73.7989]
+    ];
+
+    // ======= DESTINOS RECOMENDADOS PARA FUTUROS VIAJES =======
+    const RECOMMENDED = [
+      // Eje Cafetero
+      { name: "Santa Rosa de Cabal (Termales)", city: "Santa Rosa de Cabal", region: "eje", lat: 4.8681, lng: -75.6214, desc: "Aguas termales en medio de cascadas y bosque de niebla. Ideal en pareja." },
+      { name: "Salento y Valle del Cocora", city: "Salento", region: "eje", lat: 4.6376, lng: -75.5703, desc: "Palmas de cera gigantes, calles coloridas y el mejor café de especialidad." },
+      { name: "Filandia (Mirador Colina Iluminada)", city: "Filandia", region: "eje", lat: 4.6744, lng: -75.6594, desc: "Pueblo mágico del Quindío con balcones de colores y atardeceres increíbles." },
+      { name: "Nevado del Ruiz / Termales del Otoño", city: "Manizales", region: "eje", lat: 4.8925, lng: -75.3242, desc: "Paisajes volcánicos de altura y aguas termales calientes." },
+      // Cerca de Cali (Valle y Cauca)
+      { name: "Lago Calima", city: "Lago Calima", region: "cali", lat: 3.8872, lng: -76.4847, desc: "Cabañas con vista al embalse, deportes náuticos y clima fresco." },
+      { name: "Pance y Chorrera del Indio", city: "Cali", region: "cali", lat: 3.3289, lng: -76.6119, desc: "Naturaleza, ríos cristalinos y caminata ecológica cerca de la ciudad." },
+      { name: "San Cipriano", city: "Buenaventura", region: "cali", lat: 3.8414, lng: -76.9006, desc: "Reserva natural de aguas esmeralda a la que llegas en brujita." },
+      { name: "Popayán (Ciudad Blanca)", city: "Popayán", region: "cali", lat: 2.4419, lng: -76.6063, desc: "Arquitectura colonial, atardeceres desde El Morro y gran gastronomía." },
+      { name: "Silvia (Cauca)", city: "Silvia", region: "cali", lat: 2.6114, lng: -76.3806, desc: "Montañas tranquilas, cultura Misak y clima frío ideal para escapar." },
+      { name: "Termales de San Juan (Puracé)", city: "Puracé", region: "cali", lat: 2.345, lng: -76.4472, desc: "Aguas azufradas, páramo de frailejones y avistamiento de cóndores." },
+      { name: "Buga y Reserva Laguna de Sonso", city: "Buga", region: "cali", lat: 3.9009, lng: -76.2978, desc: "Tradición, buena comida y paseos ecológicos tranquilos." },
+      // Costa Caribe y San Andrés
+      { name: "Ciudad Perdida (Teyuna)", city: "Santa Marta", region: "caribe", lat: 11.0381, lng: -73.9253, desc: "Aventura inolvidable en la Sierra Nevada hacia ruinas indígenas antiguas." },
+      { name: "Parque Nacional Natural Tayrona", city: "Tayrona", region: "caribe", lat: 11.3075, lng: -74.0628, desc: "Playas vírgenes como Cabo San Juan rodeadas de selva y montaña." },
+      { name: "Minca (Sierra Nevada)", city: "Minca", region: "caribe", lat: 11.1428, lng: -74.1169, desc: "Hamacas gigantes con vista al mar, cascadas y fincas de café." },
+      { name: "Palomino", city: "Palomino", region: "caribe", lat: 11.2467, lng: -73.5594, desc: "Donde el río baja de la nieve al mar. Ambiente relajado y romántico." },
+      { name: "Cartagena (Centro Histórico)", city: "Cartagena", region: "caribe", lat: 10.391, lng: -75.4794, desc: "Murallas al atardecer, Getsemaní y escapadas a Islas del Rosario." },
+      { name: "San Andrés Islas", city: "San Andrés", region: "caribe", lat: 12.5847, lng: -81.7006, desc: "El mar de los siete colores, snorkeling y vuelta a la isla en mulita." },
+      { name: "Providencia y Santa Catalina", city: "Providencia", region: "caribe", lat: 13.3507, lng: -81.375, desc: "Paraíso tranquilo de arrecifes y aguas cristalinas sin multitudes." },
+      { name: "Cabo de la Vela", city: "Cabo de la Vela", region: "caribe", lat: 12.2036, lng: -72.1489, desc: "Desierto frente al mar Caribe, Pilón de Azúcar y cielo lleno de estrellas." },
+      { name: "Punta Gallinas", city: "Punta Gallinas", region: "caribe", lat: 12.4567, lng: -71.6683, desc: "Dunas gigantes de Taroa y el punto más al norte de Suramérica." },
+      { name: "Mompox", city: "Mompox", region: "caribe", lat: 9.2422, lng: -74.4264, desc: "Pueblo patrimonio donde parece que el tiempo se detuvo." },
+      // Medellín y Antioquia
+      { name: "Guatapé y Piedra del Peñol", city: "Guatapé", region: "medellin", lat: 6.2336, lng: -75.1586, desc: "740 escalones hacia la mejor vista de represas y zócalos coloridos." },
+      { name: "Jardín (Antioquia)", city: "Jardín", region: "medellin", lat: 5.5986, lng: -75.8206, desc: "Cueva del Esplendor, garrucha y uno de los parques más lindos del país." },
+      { name: "Jericó", city: "Jericó", region: "medellin", lat: 5.7928, lng: -75.7867, desc: "Pueblo patrimonio con miradores espectaculares y arquitectura tradicional." },
+      { name: "Santa Fe de Antioquia", city: "Santa Fe de Antioquia", region: "medellin", lat: 6.5572, lng: -75.8286, desc: "Clima cálido, piscinas, calles empedradas y el Puente de Occidente." },
+      { name: "Cañón del Río Claro", city: "Río Claro", region: "medellin", lat: 5.9022, lng: -74.8556, desc: "Aguas transparentes sobre mármol, cavernas y reserva natural." },
+      // Bogotá, Cundinamarca y Boyacá
+      { name: "Villa de Leyva", city: "Villa de Leyva", region: "bogota", lat: 5.6336, lng: -73.5269, desc: "Pozos Azules, plaza gigante y noches románticas de vino y chimenea." },
+      { name: "Laguna de Guatavita", city: "Guatavita", region: "bogota", lat: 4.9333, lng: -73.8333, desc: "La leyenda de El Dorado y un pueblo blanco hermoso para caminar." },
+      { name: "Catedral de Sal de Zipaquirá", city: "Zipaquirá", region: "bogota", lat: 5.0221, lng: -74.0048, desc: "Maravilla arquitectónica subterránea iluminada con luces de neón." },
+      { name: "Paipa y Lago Sochagota", city: "Paipa", region: "bogota", lat: 5.7806, lng: -73.1169, desc: "Famosa por sus termales, hoteles campestres y vistas al lago." },
+      // Santanderes
+      { name: "Barichara", city: "Barichara", region: "santander", lat: 6.6356, lng: -73.2244, desc: "Considerado el pueblito más lindo de Colombia, todo en piedra." },
+      { name: "San Gil y Cañón del Chicamocha", city: "San Gil", region: "santander", lat: 6.5594, lng: -73.1333, desc: "Parapente, rafting, teleférico y deportes extremos en pareja." },
+      { name: "Zapatoca", city: "Zapatoca", region: "santander", lat: 6.8147, lng: -73.2683, desc: "La ciudad del clima de seda, perfecta para descansar y ver el cielo." },
+      // Sur (Nariño, Huila, Putumayo)
+      { name: "Desierto de la Tatacoa", city: "Desierto de la Tatacoa", region: "narino", lat: 3.2333, lng: -75.1667, desc: "El mejor lugar de Colombia para ver estrellas y astrofotografía." },
+      { name: "Laguna de la Cocha", city: "Laguna de la Cocha", region: "narino", lat: 1.1069, lng: -77.1528, desc: "Casitas estilo suizo sobre el agua, trucha fresca y paseo en lancha." },
+      { name: "Santuario de Las Lajas", city: "Ipiales", region: "narino", lat: 0.8056, lng: -77.5861, desc: "Basílica gótica impresionante construida sobre el cañón del río Guáitara." },
+      { name: "Parque Arqueológico de San Agustín", city: "San Agustín", region: "narino", lat: 1.8797, lng: -76.2672, desc: "Estatuas milenarias, estrecho del Magdalena y montañas verdes." },
+      { name: "Fin del Mundo (Mocoa)", city: "Mocoa", region: "narino", lat: 1.0725, lng: -76.6156, desc: "Cascada imponente en la puerta de la Amazonía con pozos naturales." },
+      // Llanos y Amazonía
+      { name: "Caño Cristales", city: "La Macarena", region: "llanos", lat: 2.2639, lng: -73.7944, desc: "El río de los cinco colores, una joya natural única en el mundo." },
+      { name: "Leticia y Puerto Nariño", city: "Leticia", region: "llanos", lat: -4.2153, lng: -69.9406, desc: "Delfines rosados, selva amazónica y cruce de fronteras." },
+      // Pacífico
+      { name: "Nuquí y Bahía Solano", city: "Nuquí", region: "pacifico", lat: 5.7128, lng: -77.2708, desc: "Selva que se encuentra con el mar, termales y ballenas jorobadas." }
+    ];
+
+    const citySelect = document.getElementById('placeCity');
+    CITIES.forEach(([name]) => {
+      const opt = document.createElement('option');
+      opt.value = name; opt.textContent = name;
+      citySelect.appendChild(opt);
+    });
+
+    function findNearestCity(lat, lng) {
+      let best = CITIES[0][0], minD = Infinity;
+      for (const [name, clat, clng] of CITIES) {
+        const d = Math.hypot(lat - clat, lng - clng);
+        if (d < minD) { minD = d; best = name; }
+      }
+      return best;
+    }
+
+    // ======= TRADUCCIONES ES / EN =======
+    let lang = 'es';
+    const I18N = {
+      es: {
+        menu: '← Menú', title: 'Mapa de Momentos', account: '👤 Cuenta',
+        tabMap: '🗺️ Mapa', tabBlog: '📖 Blog', tabRec: '✨ Recomendados',
+        nearLabel: 'Buscar destinos recomendados cerca de:',
+        hint: 'Toca el mapa para agregar un recuerdo 📍',
+        newPlace: 'Nuevo lugar en el mapa', visited: '✅ Ya fuimos', planned: '✈️ Próximo viaje',
+        cityLabel: 'Ciudad / Municipio (detectada automáticamente)', placeLabel: 'Nombre exacto del lugar',
+        dateVisited: 'Fecha del momento', datePlanned: 'Fecha tentativa del viaje', budgetLabel: 'Presupuesto estimado (COP)',
+        catLabel: 'Categoría', photoLabel: 'Foto (opcional — se comprime automático)', noteLabel: 'Nota corta / Historia',
+        cancel: 'Cancelar', save: 'Guardar', accessTitle: 'Acceso y Sincronización',
+        roomDesc: 'O entra con un Código de Sala compartido con tu pareja:', joinRoom: 'Entrar a la Sala',
+        guestBtn: 'Seguir como Invitado', close: 'Cerrar', emptyBlog: 'Aún no hay recuerdos. ¡Toca el mapa o agrega uno desde Recomendados!',
+        planBtn: '✈️ Planear este viaje'
+      },
+      en: {
+        menu: '← Menu', title: 'Moments Map', account: '👤 Account',
+        tabMap: '🗺️ Map', tabBlog: '📖 Blog', tabRec: '✨ Recommended',
+        nearLabel: 'Find recommended destinations near:',
+        hint: 'Tap the map to add a memory 📍',
+        newPlace: 'New place on the map', visited: '✅ Visited', planned: '✈️ Upcoming trip',
+        cityLabel: 'City / Town (auto-detected)', placeLabel: 'Exact place name',
+        dateVisited: 'Memory date', datePlanned: 'Planned trip date', budgetLabel: 'Estimated budget (COP)',
+        catLabel: 'Category', photoLabel: 'Photo (optional — auto-compressed)', noteLabel: 'Short note / Story',
+        cancel: 'Cancel', save: 'Save', accessTitle: 'Access & Sync',
+        roomDesc: 'Or join with a shared Room Code:', joinRoom: 'Join Room',
+        guestBtn: 'Continue as Guest', close: 'Close', emptyBlog: 'No memories yet. Tap the map or add one from Recommended!',
+        planBtn: '✈️ Plan this trip'
+      }
+    };
+
+    function toggleLang() {
+      lang = lang === 'es' ? 'en' : 'es';
+      document.getElementById('langBtn').textContent = lang === 'es' ? 'EN' : 'ES';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (I18N[lang][key]) el.textContent = I18N[lang][key];
+      });
+      updateStats(); renderBlog(); renderRecommended();
+    }
+
+    // ======= ESTADO Y MAPA =======
+    const STORAGE_KEY = 'rinconparados_mapa_v3';
     let memories = [];
     let pendingCoords = null;
     let currentStatus = 'visited';
     let compressedPhoto = null;
     const markersLayer = L.layerGroup();
 
-    // Cargar desde URL compartida si existe, o desde localStorage
+    const map = L.map('map').setView([4.5709, -74.2973], 6);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(map);
+    markersLayer.addTo(map);
+
     function loadMemories() {
       const params = new URLSearchParams(window.location.search);
       const shared = params.get('data');
@@ -349,40 +558,49 @@
           if (Array.isArray(decoded)) {
             memories = decoded;
             localStorage.setItem(STORAGE_KEY, JSON.stringify(memories));
-            showToast('¡Mapa compartido cargado!');
-            // Limpiar URL para que quede bonita
+            showToast(lang === 'es' ? '¡Mapa compartido cargado!' : 'Shared map loaded!');
             window.history.replaceState({}, document.title, window.location.pathname);
             return;
           }
-        } catch (e) { console.warn('Enlace inválido'); }
+        } catch (e) {}
       }
       memories = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
     }
 
-    const map = L.map('map').setView([4.5709, -74.2973], 6);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap'
-    }).addTo(map);
-    markersLayer.addTo(map);
+    function saveToCloud() {
+      if (!FIREBASE_READY || !db) return;
+      const path = currentRoom ? `rooms/${currentRoom}` : (currentUser ? `users/${currentUser.uid}` : null);
+      if (path) db.doc(path).set({ memories, updatedAt: Date.now() }).catch(err => console.warn(err));
+    }
+
+    function loadFromCloud(path) {
+      if (!FIREBASE_READY || !db) return;
+      db.doc(path).get().then(snap => {
+        if (snap.exists && Array.isArray(snap.data().memories)) {
+          memories = snap.data().memories;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(memories));
+          renderMarkers(); renderBlog();
+          showToast(lang === 'es' ? '¡Sincronizado!' : 'Synced!');
+        }
+      });
+    }
 
     function getLevel(pct) {
-      if (pct >= 60) return 'Leyenda Viajera 🏆';
-      if (pct >= 30) return 'Ruteros Pro 🏍️';
-      if (pct >= 12) return 'Exploradores 🧭';
-      if (pct > 0) return 'Primeros Pasos ❤️';
-      return 'Turista Local';
+      if (pct >= 60) return lang === 'es' ? 'Leyenda Viajera 🏆' : 'Travel Legend 🏆';
+      if (pct >= 30) return lang === 'es' ? 'Ruteros Pro 🏍️' : 'Pro Riders 🏍️';
+      if (pct >= 12) return lang === 'es' ? 'Exploradores 🧭' : 'Explorers 🧭';
+      if (pct > 0) return lang === 'es' ? 'Primeros Pasos ❤️' : 'First Steps ❤️';
+      return lang === 'es' ? 'Turista Local' : 'Local Tourist';
     }
 
     function updateStats() {
       const visited = memories.filter(m => (m.status || 'visited') === 'visited');
       const planned = memories.filter(m => m.status === 'planned').length;
-      const uniqueCities = new Set(
-        visited.map(m => (m.city || m.name || '').trim().toLowerCase()).filter(Boolean)
-      ).size;
-
-      const pct = Math.min(100, Math.round((uniqueCities / TOTAL_CIUDADES) * 100));
-      document.getElementById('statsText').innerHTML =
-        `<strong>${uniqueCities} / ${TOTAL_CIUDADES}</strong> ciudades (${pct}%) · ${planned} planeados`;
+      const uniqueCities = new Set(visited.map(m => (m.city || '').trim()).filter(Boolean)).size;
+      const pct = Math.min(100, Math.round((uniqueCities / CITIES.length) * 100));
+      document.getElementById('statsText').innerHTML = lang === 'es'
+        ? `<strong>${uniqueCities} / ${CITIES.length}</strong> ciudades (${pct}%) · ${planned} planes`
+        : `<strong>${uniqueCities} / ${CITIES.length}</strong> cities (${pct}%) · ${planned} plans`;
       document.getElementById('progressFill').style.width = `${pct}%`;
       document.getElementById('levelBadge').textContent = getLevel(pct);
     }
@@ -394,23 +612,80 @@
         const displayEmoji = isPlanned ? '✈️' : (m.emoji || '❤️');
         const icon = L.divIcon({
           html: `<div style="font-size:26px;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.6))">${displayEmoji}</div>`,
-          className: '',
-          iconSize: [28, 28],
-          iconAnchor: [14, 24]
+          className: '', iconSize: [28, 28], iconAnchor: [14, 24]
         });
         const marker = L.marker([m.lat, m.lng], { icon }).addTo(markersLayer);
         marker.bindPopup(`
           <div style="min-width:165px;max-width:210px">
             <strong>${displayEmoji} ${m.name}</strong><br/>
-            <small style="color:#555">${m.city ? m.city + ' · ' : ''}${m.date || 'Sin fecha'}</small>
-            ${isPlanned ? `<div style="margin-top:3px;font-size:11px;color:#2563eb;font-weight:700">Próximo viaje ${m.budget ? '('+m.budget+')' : ''}</div>` : ''}
+            <small style="color:#555">${m.city || ''} · ${m.date || ''}</small>
+            ${isPlanned ? `<div style="margin-top:3px;font-size:11px;color:#2563eb;font-weight:700">${lang==='es'?'Próximo viaje':'Upcoming'} ${m.budget ? '('+m.budget+')' : ''}</div>` : ''}
             ${m.photo ? `<img src="${m.photo}" class="popup-img" />` : ''}
             ${m.note ? `<p style="margin:6px 0 4px;font-size:12.5px">${m.note}</p>` : ''}
-            <button class="popup-btn" onclick="deleteMemory(${m.id})">Eliminar</button>
+            <button class="popup-btn" onclick="deleteMemory(${m.id})">${lang==='es'?'Eliminar':'Delete'}</button>
           </div>
         `);
       });
       updateStats();
+    }
+
+    function renderBlog() {
+      const container = document.getElementById('blogView');
+      if (!memories.length) { container.innerHTML = `<div class="blog-empty">${I18N[lang].emptyBlog}</div>`; return; }
+      container.innerHTML = [...memories].reverse().map(m => {
+        const isPlanned = m.status === 'planned';
+        const emoji = isPlanned ? '✈️' : (m.emoji || '❤️');
+        return `
+          <div class="card-item">
+            <strong>${emoji} ${m.name}</strong>
+            <div class="card-meta">${m.city || ''} · ${m.date || ''} ${isPlanned && m.budget ? '· ' + m.budget : ''}</div>
+            ${m.photo ? `<img src="${m.photo}" alt="${m.name}" />` : ''}
+            ${m.note ? `<p class="card-desc">${m.note}</p>` : ''}
+            <button class="popup-btn" onclick="deleteMemory(${m.id})">${lang==='es'?'Eliminar':'Delete'}</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderRecommended() {
+      const filter = document.getElementById('regionFilter').value;
+      const list = filter === 'all' ? RECOMMENDED : RECOMMENDED.filter(r => r.region === filter);
+      document.getElementById('recList').innerHTML = list.map((r, i) => `
+        <div class="card-item">
+          <strong>📍 ${r.name}</strong>
+          <div class="card-meta">${r.city}</div>
+          <p class="card-desc">${r.desc}</p>
+          <div class="card-actions">
+            <button class="btn-plan" onclick="planFromRec('${r.name.replace(/'/g,"\\'")}', '${r.city}', ${r.lat}, ${r.lng}, '${r.desc.replace(/'/g,"\\'")}')">${I18N[lang].planBtn}</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function planFromRec(name, city, lat, lng, desc) {
+      pendingCoords = { lat, lng };
+      compressedPhoto = null;
+      citySelect.value = city;
+      document.getElementById('placeName').value = name;
+      document.getElementById('placeDate').value = new Date().toISOString().split('T')[0];
+      document.getElementById('placeBudget').value = '';
+      document.getElementById('placeNote').value = desc;
+      document.getElementById('placePhoto').value = '';
+      document.getElementById('photoPreview').style.display = 'none';
+      setStatus('planned');
+      document.getElementById('modal').classList.add('open');
+    }
+
+    function switchTab(tab) {
+      document.getElementById('map').style.display = tab === 'map' ? 'block' : 'none';
+      document.getElementById('blogView').style.display = tab === 'blog' ? 'flex' : 'none';
+      document.getElementById('recView').style.display = tab === 'rec' ? 'flex' : 'none';
+      document.getElementById('tabMap').classList.toggle('active', tab === 'map');
+      document.getElementById('tabBlog').classList.toggle('active', tab === 'blog');
+      document.getElementById('tabRec').classList.toggle('active', tab === 'rec');
+      if (tab === 'map') map.invalidateSize();
+      else if (tab === 'blog') renderBlog();
+      else renderRecommended();
     }
 
     function setStatus(status) {
@@ -420,38 +695,35 @@
       document.getElementById('btnPlanned').className = 'toggle-btn' + (isPlanned ? ' active-planned' : '');
       document.getElementById('budgetField').style.display = isPlanned ? 'block' : 'none';
       document.getElementById('emojiField').style.display = isPlanned ? 'none' : 'block';
-      document.getElementById('dateLabel').textContent = isPlanned ? 'Fecha tentativa del viaje' : 'Fecha del momento';
+      document.getElementById('dateLabel').textContent = isPlanned ? I18N[lang].datePlanned : I18N[lang].dateVisited;
     }
 
-    // Compresor automático de fotos (máx 420px, JPEG 60%)
     function handlePhoto(e) {
       const file = e.target.files[0];
       if (!file) { compressedPhoto = null; return; }
       const reader = new FileReader();
-      reader.onload = (ev) => {
+      reader.onload = ev => {
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
           const MAX = 420;
           let w = img.width, h = img.height;
           if (w > MAX) { h = Math.round(h * (MAX / w)); w = MAX; }
-          canvas.width = w;
-          canvas.height = h;
+          canvas.width = w; canvas.height = h;
           canvas.getContext('2d').drawImage(img, 0, 0, w, h);
           compressedPhoto = canvas.toDataURL('image/jpeg', 0.6);
           const preview = document.getElementById('photoPreview');
-          preview.src = compressedPhoto;
-          preview.style.display = 'block';
+          preview.src = compressedPhoto; preview.style.display = 'block';
         };
         img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
     }
 
-    map.on('click', (e) => {
+    map.on('click', e => {
       pendingCoords = e.latlng;
       compressedPhoto = null;
-      document.getElementById('placeCity').value = '';
+      citySelect.value = findNearestCity(e.latlng.lat, e.latlng.lng);
       document.getElementById('placeName').value = '';
       document.getElementById('placeDate').value = new Date().toISOString().split('T')[0];
       document.getElementById('placeBudget').value = '';
@@ -462,66 +734,105 @@
       document.getElementById('modal').classList.add('open');
     });
 
-    function closeModal() {
-      document.getElementById('modal').classList.remove('open');
-      pendingCoords = null;
-    }
+    function closeModal() { document.getElementById('modal').classList.remove('open'); pendingCoords = null; }
 
     function saveMemory() {
       const name = document.getElementById('placeName').value.trim();
-      const city = document.getElementById('placeCity').value.trim();
+      const city = citySelect.value;
       if (!name || !pendingCoords) return;
-
       memories.push({
         id: Date.now(),
         lat: Number(pendingCoords.lat.toFixed(5)),
         lng: Number(pendingCoords.lng.toFixed(5)),
-        status: currentStatus,
-        city,
-        name,
+        status: currentStatus, city, name,
         date: document.getElementById('placeDate').value,
         budget: document.getElementById('placeBudget').value.trim(),
         emoji: document.getElementById('placeEmoji').value,
         photo: compressedPhoto,
         note: document.getElementById('placeNote').value.trim()
       });
-
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(memories));
-      } catch (err) {
-        alert('Límite de espacio local alcanzado. Prueba borrando alguna foto antigua.');
-      }
-      renderMarkers();
-      closeModal();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(memories)); } catch (err) {}
+      saveToCloud(); renderMarkers(); renderBlog(); closeModal();
+      showToast(lang === 'es' ? '¡Guardado en el mapa!' : 'Saved to map!');
     }
 
     function deleteMemory(id) {
       memories = memories.filter(m => m.id !== id);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(memories));
-      renderMarkers();
+      saveToCloud(); renderMarkers(); renderBlog();
     }
 
     function shareMap() {
-      // Exporta los pines sin la foto base64 para que el enlace de WhatsApp no sea gigante
       const lightweight = memories.map(({ photo, ...rest }) => rest);
       const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(lightweight))));
       const url = `${window.location.origin}${window.location.pathname}?data=${encoded}`;
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(url).then(() => showToast('¡Enlace copiado para WhatsApp!'));
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => showToast(lang==='es'?'¡Enlace copiado para WhatsApp!':'Link copied!'));
+      else prompt('Copia este enlace:', url);
+    }
+
+    // ======= CUENTA / SALA / GOOGLE =======
+    function openAuthModal() { document.getElementById('authModal').classList.add('open'); updateModeUI(); }
+    function closeAuthModal() { document.getElementById('authModal').classList.remove('open'); }
+
+    function updateModeUI() {
+      const pill = document.getElementById('modePill');
+      const txt = document.getElementById('userStatusText');
+      const gBtn = document.getElementById('googleBtn');
+      const lBtn = document.getElementById('logoutBtn');
+      if (currentRoom) {
+        pill.textContent = `Sala: ${currentRoom}`;
+        txt.innerHTML = `Conectado a la sala: <strong>${currentRoom}</strong>`;
+      } else if (currentUser) {
+        pill.textContent = currentUser.displayName ? currentUser.displayName.split(' ')[0] : 'Google';
+        txt.innerHTML = `Sesión iniciada como <strong>${currentUser.email}</strong>`;
+        gBtn.style.display = 'none'; lBtn.style.display = 'block';
       } else {
-        prompt('Copia este enlace y envíaselo a tu pareja:', url);
+        pill.textContent = lang === 'es' ? 'Invitado' : 'Guest';
+        txt.innerHTML = lang === 'es'
+          ? 'Actualmente estás en <strong>Modo Invitado</strong> (se guarda en este celular).'
+          : 'You are in <strong>Guest Mode</strong> (saved on this device).';
+        gBtn.style.display = 'block'; lBtn.style.display = 'none';
       }
+    }
+
+    function loginWithGoogle() {
+      if (!FIREBASE_READY) {
+        alert('Pega tu firebaseConfig en el código de mapa/index.html para activar el login real con Google.');
+        return;
+      }
+      auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(err => alert(err.message));
+    }
+
+    function logoutUser() {
+      if (auth) auth.signOut();
+      currentUser = null; currentRoom = '';
+      localStorage.removeItem('rinconparados_room');
+      updateModeUI();
+    }
+
+    function joinRoom() {
+      const code = document.getElementById('roomCodeInput').value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
+      if (!code) return;
+      currentRoom = code;
+      localStorage.setItem('rinconparados_room', code);
+      updateModeUI();
+      if (FIREBASE_READY) loadFromCloud(`rooms/${code}`);
+      showToast(`Sala "${code}" activada`);
+      closeAuthModal();
+    }
+
+    function useGuestMode() {
+      currentRoom = ''; localStorage.removeItem('rinconparados_room');
+      updateModeUI(); closeAuthModal();
     }
 
     function showToast(msg) {
       const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.style.display = 'block';
+      t.textContent = msg; t.style.display = 'block';
       setTimeout(() => t.style.display = 'none', 2600);
     }
 
-    loadMemories();
-    renderMarkers();
+    loadMemories(); updateModeUI(); renderMarkers(); renderBlog(); renderRecommended();
   </script>
 </body>
 </html>
