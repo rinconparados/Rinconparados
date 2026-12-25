@@ -95,6 +95,13 @@
       outline: none;
     }
 
+    .handle-msg {
+      font-size: 0.78rem;
+      margin-top: 6px;
+      min-height: 18px;
+      font-weight: 600;
+    }
+
     .list-item {
       background: rgba(0, 0, 0, 0.24);
       border: 1px solid var(--border, rgba(255, 255, 255, 0.08));
@@ -237,7 +244,6 @@
       border: 1px solid rgba(255, 255, 255, 0.1);
     }
 
-    /* Tarjeta especial para el Mapa */
     .map-card {
       display: flex;
       align-items: center;
@@ -269,13 +275,28 @@
 
     <!-- Sesión y Perfil -->
     <section class="panel" id="authPanel">
+      <!-- 1. Vista sin sesión -->
       <div id="loggedOutView" style="text-align:center;">
         <p style="font-size:0.84rem;color:var(--muted,#94a3b8);margin-bottom:10px;">
-          Inicia sesión con Google para guardar tu <strong>@usuario</strong>, agregar amigos y sumar al Ranking Semanal.
+          Inicia sesión con Google para crear tu <strong>@usuario</strong> único, agregar amigos y sumar al Ranking Semanal.
         </p>
         <button class="btn btn-primary" style="width:100%;" onclick="loginGoogle()">🔑 Iniciar sesión con Google</button>
       </div>
 
+      <!-- 2. Vista para escoger @usuario único -->
+      <div id="chooseHandleView" style="display:none;">
+        <strong style="font-size:0.96rem;">✨ Elige tu @usuario único</strong>
+        <p style="font-size:0.78rem;color:var(--muted,#94a3b8);margin-top:3px;">
+          Así te encontrarán tus amigos y aparecerás en el Ranking Semanal. Solo letras, números y guion bajo.
+        </p>
+        <div class="input-row">
+          <input type="text" id="newHandleInput" placeholder="Ej: angel_27" maxlength="20" />
+          <button class="btn btn-primary" id="saveHandleBtn" style="padding:8px 14px;font-size:0.78rem;" onclick="saveCustomHandle()">Guardar</button>
+        </div>
+        <div class="handle-msg" id="handleMsg"></div>
+      </div>
+
+      <!-- 3. Vista con sesión iniciada -->
       <div id="loggedInView" style="display:none;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
@@ -444,7 +465,6 @@
       }
     }
 
-    // Procesa el regreso si se usó redirect
     RPD.auth.getRedirectResult().catch(e => {
       console.error('Error redirect:', e);
       RPD.toast(`Error: ${e.code || e.message}`);
@@ -454,34 +474,109 @@
       await RPD.auth.signOut();
     }
 
+    async function saveCustomHandle() {
+      if (!RPD.currentUser) return;
+      const input = document.getElementById('newHandleInput');
+      const msg = document.getElementById('handleMsg');
+      const btn = document.getElementById('saveHandleBtn');
+
+      const raw = input.value.trim().replace(/^@/, '').toLowerCase();
+      if (!/^[a-z0-9_]{3,20}$/.test(raw)) {
+        msg.style.color = '#f87171';
+        msg.textContent = 'Usa de 3 a 20 caracteres: solo letras, números o _.';
+        return;
+      }
+
+      btn.disabled = true;
+      msg.style.color = '#fbbf24';
+      msg.textContent = 'Verificando disponibilidad...';
+
+      try {
+        const uRef = RPD.db.collection('usernames').doc(raw);
+        const uDoc = await uRef.get();
+
+        // Si ya existe y pertenece a otro usuario, está ocupado
+        if (uDoc.exists && uDoc.data().uid !== RPD.currentUser.uid) {
+          msg.style.color = '#f87171';
+          msg.textContent = `❌ El usuario @${raw} ya está ocupado. Prueba con otro.`;
+          btn.disabled = false;
+          return;
+        }
+
+        const displayName = RPD.currentUser.displayName || raw;
+        const pRef = RPD.db.collection('profiles').doc(RPD.currentUser.uid);
+
+        const batch = RPD.db.batch();
+        batch.set(uRef, {
+          uid: RPD.currentUser.uid,
+          username: raw,
+          displayName,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+
+        batch.set(pRef, {
+          uid: RPD.currentUser.uid,
+          username: raw,
+          displayName,
+          email: RPD.currentUser.email || '',
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+
+        await batch.commit();
+
+        RPD.profile = {
+          ...(RPD.profile || {}),
+          uid: RPD.currentUser.uid,
+          username: raw,
+          displayName,
+          stats: (RPD.profile && RPD.profile.stats) || {},
+          friends: (RPD.profile && RPD.profile.friends) || []
+        };
+
+        msg.style.color = '#4ade80';
+        msg.textContent = `✅ ¡Listo! Ahora eres @${raw}`;
+        RPD.toast(`Bienvenido @${raw}`);
+        renderUserUI();
+      } catch (e) {
+        console.error('Error guardando usuario:', e);
+        msg.style.color = '#f87171';
+        msg.textContent = 'No se pudo guardar. Intenta de nuevo.';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
     function renderUserUI() {
       const loggedOut = document.getElementById('loggedOutView');
+      const chooseHandle = document.getElementById('chooseHandleView');
       const loggedIn = document.getElementById('loggedInView');
 
-      // Solo mostramos la vista de login si NO hay usuario en Firebase
       if (!RPD.currentUser) {
         loggedOut.style.display = 'block';
+        chooseHandle.style.display = 'none';
+        loggedIn.style.display = 'none';
+        return;
+      }
+
+      // Si no tiene username guardado en Firestore, mostramos el selector
+      if (!RPD.profile || !RPD.profile.username) {
+        loggedOut.style.display = 'none';
+        chooseHandle.style.display = 'block';
         loggedIn.style.display = 'none';
         return;
       }
 
       loggedOut.style.display = 'none';
+      chooseHandle.style.display = 'none';
       loggedIn.style.display = 'block';
 
-      // Si RPD.profile falló al cargar, usamos los datos básicos de Google para no sacarte
-      const p = RPD.profile || {
-        displayName: RPD.currentUser.displayName || 'Jugador',
-        username: (RPD.currentUser.email || 'usuario').split('@')[0],
-        stats: {},
-        friends: []
-      };
-
+      const p = RPD.profile;
       const stats = p.stats || {};
       const pts = (stats.soloPoints || 0) + (stats.pairPoints || 0);
       const friends = p.friends || [];
 
       document.getElementById('uName').textContent = p.displayName || 'Jugador';
-      document.getElementById('uHandle').textContent = '@' + (p.username || 'usuario');
+      document.getElementById('uHandle').textContent = '@' + p.username;
       document.getElementById('stPoints').textContent = `${formatCompact(pts)} pts`;
       document.getElementById('stGames').textContent = stats.gamesPlayed || 0;
       document.getElementById('stFriends').textContent = friends.length;
@@ -518,7 +613,8 @@
         await RPD.db.collection('profiles').doc(RPD.currentUser.uid).update({
           friends: firebase.firestore.FieldValue.arrayUnion(friendObj)
         });
-        RPD.profile = await RPD.ensureProfile(RPD.currentUser);
+        const snap = await RPD.db.collection('profiles').doc(RPD.currentUser.uid).get();
+        if (snap.exists) RPD.profile = snap.data();
         document.getElementById('friendInput').value = '';
         RPD.toast(`✅ @${raw} agregado`);
         renderUserUI();
@@ -572,9 +668,8 @@
             }
           }
         }
-        // Respaldo exacto en hora de Colombia (UTC-5, lunes 00:00)
         const nowCol = new Date(Date.now() - 5 * 3600 * 1000);
-        const day = nowCol.getUTCDay(); // 0=dom, 1=lun
+        const day = nowCol.getUTCDay();
         const daysToMon = day === 0 ? 1 : (8 - day);
         const nextMon = new Date(Date.UTC(
           nowCol.getUTCFullYear(),
@@ -610,10 +705,14 @@
       RPD.currentUser = user;
       if (user) {
         try {
-          const prof = await RPD.ensureProfile(user);
-          RPD.profile = prof || RPD.profile || null;
+          const snap = await RPD.db.collection('profiles').doc(user.uid).get();
+          if (snap.exists && snap.data().username) {
+            RPD.profile = snap.data();
+          } else {
+            RPD.profile = null;
+          }
         } catch (err) {
-          console.error('Error en ensureProfile:', err);
+          console.error('Error leyendo perfil:', err);
           RPD.profile = null;
         }
       } else {
