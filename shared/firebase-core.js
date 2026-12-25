@@ -16,9 +16,50 @@ window.RPD = {
   db: firebase.firestore(),
   currentUser: null,
   profile: null,
+  _authResolved: false,
+  _authPromise: null,
 
   // Constante de expiración: 15 minutos en milisegundos
   MATCH_TTL_MS: 15 * 60 * 1000,
+
+  // Persiste la sesión entre páginas HTML (index -> juegos)
+  initPersistence() {
+    try {
+      this.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+    } catch (e) {}
+  },
+
+  // Promesa que ESPERA a que Firebase recupere la sesión antes de verificar si hay usuario
+  waitForAuth() {
+    if (this._authPromise) return this._authPromise;
+    this._authPromise = new Promise((resolve) => {
+      const unsub = this.auth.onAuthStateChanged(async (user) => {
+        this.currentUser = user || null;
+        if (user) {
+          try {
+            const snap = await this.db.collection('profiles').doc(user.uid).get();
+            if (snap.exists) {
+              this.profile = snap.data();
+            }
+          } catch (e) {
+            console.warn('No se pudo cargar el perfil aún:', e);
+          }
+        } else {
+          this.profile = null;
+        }
+        this._authResolved = true;
+        unsub();
+        resolve(this.currentUser);
+      });
+    });
+    return this._authPromise;
+  },
+
+  // Úsalo en los juegos antes de exigir login: await RPD.requireAuth()
+  async requireAuth() {
+    const user = await this.waitForAuth();
+    return user;
+  },
 
   toast(msg) {
     const el = document.getElementById('toast');
@@ -64,7 +105,6 @@ window.RPD = {
     return `${d}d ${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
   },
 
-  // Verifica si una partida ya superó los 15 minutos desde la última jugada
   isMatchExpired(matchData) {
     if (!matchData) return true;
     const now = Date.now();
@@ -82,12 +122,13 @@ window.RPD = {
 
   // Guarda el progreso de cualquier juego en active_matches
   async saveMatchState({ game, gameName, friendUid, friendName, friendUsername, state = {}, score = 0, label = '' }) {
-    if (!this.currentUser || !friendUid) return null;
-    const myUid = this.currentUser.uid;
+    const user = await this.waitForAuth();
+    if (!user || !friendUid) return null;
+    const myUid = user.uid;
     const matchId = this.getMatchId(game, myUid, friendUid);
     const nowMs = Date.now();
 
-    const myName = (this.profile && (this.profile.displayName || this.profile.username)) || this.currentUser.displayName || 'Jugador';
+    const myName = (this.profile && (this.profile.displayName || this.profile.username)) || user.displayName || 'Jugador';
     const myUsername = (this.profile && this.profile.username) || 'usuario';
 
     const payload = {
@@ -117,10 +158,11 @@ window.RPD = {
     }
   },
 
-  // Carga el estado guardado. Si pasaron más de 15 minutos, lo borra y devuelve null (inicia de cero).
+  // Carga el estado guardado (espera auth automáticamente)
   async loadMatchState(game, friendUid) {
-    if (!this.currentUser || !friendUid) return null;
-    const matchId = this.getMatchId(game, this.currentUser.uid, friendUid);
+    const user = await this.waitForAuth();
+    if (!user || !friendUid) return null;
+    const matchId = this.getMatchId(game, user.uid, friendUid);
     try {
       const ref = this.db.collection('active_matches').doc(matchId);
       const snap = await ref.get();
@@ -137,10 +179,38 @@ window.RPD = {
     }
   },
 
-  // Elimina/reinicia una partida activa
+  // Escucha en tiempo real TODAS tus partidas en pareja activas
+  listenActiveMatches(callback) {
+    this.waitForAuth().then((user) => {
+      if (!user) {
+        callback([]);
+        return;
+      }
+      this.db.collection('active_matches')
+        .where('participants', 'array-contains', user.uid)
+        .onSnapshot((snap) => {
+          const list = [];
+          snap.forEach((doc) => {
+            const data = doc.data();
+            if (!this.isMatchExpired(data)) {
+              list.push({ id: doc.id, ...data });
+            } else {
+              doc.ref.delete().catch(() => {});
+            }
+          });
+          list.sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0));
+          callback(list);
+        }, (err) => {
+          console.error('Error escuchando partidas activas:', err);
+          callback([]);
+        });
+    });
+  },
+
   async clearMatchState(game, friendUid) {
-    if (!this.currentUser || !friendUid) return;
-    const matchId = this.getMatchId(game, this.currentUser.uid, friendUid);
+    const user = await this.waitForAuth();
+    if (!user || !friendUid) return;
+    const matchId = this.getMatchId(game, user.uid, friendUid);
     try {
       await this.db.collection('active_matches').doc(matchId).delete();
     } catch (e) {
@@ -148,3 +218,7 @@ window.RPD = {
     }
   }
 };
+
+// Inicia persistencia y detección de sesión desde el primer milisegundo
+window.RPD.initPersistence();
+window.RPD.waitForAuth();
