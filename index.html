@@ -147,7 +147,7 @@
       box-shadow: 0 2px 6px rgba(255, 77, 109, 0.5);
     }
 
-    /* Modales (Notificaciones y Selector de juego) */
+    /* Modales */
     .notif-backdrop {
       position: fixed;
       inset: 0;
@@ -325,6 +325,18 @@
       justify-content: space-between;
       gap: 8px;
       font-size: 0.83rem;
+    }
+
+    .active-match-item {
+      background: linear-gradient(135deg, rgba(255, 77, 109, 0.1), rgba(15, 15, 28, 0.85));
+      border: 1px solid rgba(255, 77, 109, 0.32);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
     .status-dot {
@@ -693,6 +705,18 @@
           <span style="font-size:0.8rem;font-weight:700;color:#fff;">Ver →</span>
         </a>
       </section>
+
+      <!-- Sección: Partidas en curso (se guardan por 15 min) -->
+      <section class="panel" id="activeMatchesPanel" style="display:none;">
+        <div class="section-title">
+          <span>⏳ Partidas en curso</span>
+          <span class="badge badge-amber" id="activeMatchesCount">0</span>
+        </div>
+        <p style="font-size:0.73rem;color:var(--muted,#94a3b8);margin-bottom:8px;">
+          Tu progreso con cada amigo se guarda hasta <strong>15 minutos</strong> desde la última jugada.
+        </p>
+        <div id="activeMatchesList"></div>
+      </section>
     </div>
 
     <!-- ==================== PESTAÑA 2: AMIGOS ==================== -->
@@ -890,11 +914,14 @@
   <script>
     let unsubSocial = null;
     let unsubInvites = null;
+    let unsubActiveMatches = null;
     let friendListCache = [];
     let pendingCache = [];
     let gameInvitesCache = [];
+    let activeMatchesCache = [];
     let activePopupInviteId = null;
     let presenceTimer = null;
+    let activeMatchTickTimer = null;
     let selectedFriendForInvite = null;
 
     const GAME_NAMES = {
@@ -902,6 +929,13 @@
       torre: 'Torre en Equilibrio',
       trivia: 'Aventura de Trivia',
       neon: 'Laberinto de Energía'
+    };
+
+    const GAME_ICONS = {
+      puente: '🌉',
+      torre: '🏗️',
+      trivia: '🧠',
+      neon: '⚡'
     };
 
     (function captureAddParam() {
@@ -991,7 +1025,9 @@
     async function logoutUser() {
       if (unsubSocial) unsubSocial();
       if (unsubInvites) unsubInvites();
+      if (unsubActiveMatches) unsubActiveMatches();
       if (presenceTimer) clearInterval(presenceTimer);
+      if (activeMatchTickTimer) clearInterval(activeMatchTickTimer);
       await RPD.auth.signOut();
     }
 
@@ -1068,6 +1104,7 @@
         RPD.toast(`¡Bienvenido @${raw}!`);
         listenSocial(RPD.currentUser.uid);
         listenGameInvites(RPD.currentUser.uid);
+        listenActiveMatches(RPD.currentUser.uid);
         startPresence(RPD.currentUser.uid);
         renderUserUI();
         checkAutoAddParam();
@@ -1277,6 +1314,72 @@
           console.error('Error escuchando amigos/solicitudes:', err);
           showFloatNotif(`Permiso Firestore: ${err.code || err.message}`);
         });
+    }
+
+    // Escuchar partidas en curso (con límite de 15 minutos)
+    function listenActiveMatches(uid) {
+      if (unsubActiveMatches) unsubActiveMatches();
+      unsubActiveMatches = RPD.db.collection('active_matches')
+        .where('participants', 'array-contains', uid)
+        .onSnapshot(snap => {
+          activeMatchesCache = snap.docs
+            .map(d => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.updatedAtMs || 0) - (a.updatedAtMs || 0));
+          renderActiveMatches();
+        }, err => console.error('Error escuchando partidas en curso:', err));
+
+      if (activeMatchTickTimer) clearInterval(activeMatchTickTimer);
+      activeMatchTickTimer = setInterval(renderActiveMatches, 30000);
+    }
+
+    function renderActiveMatches() {
+      const panel = document.getElementById('activeMatchesPanel');
+      const list = document.getElementById('activeMatchesList');
+      const badge = document.getElementById('activeMatchesCount');
+      if (!RPD.currentUser || !panel || !list) return;
+
+      const myUid = RPD.currentUser.uid;
+      const alive = activeMatchesCache.filter(m => !RPD.isMatchExpired(m));
+
+      if (!alive.length) {
+        panel.style.display = 'none';
+        return;
+      }
+
+      panel.style.display = 'block';
+      badge.textContent = alive.length;
+
+      list.innerHTML = alive.map(m => {
+        const otherUid = (m.participants || []).find(id => id !== myUid);
+        const other = (m.players && m.players[otherUid]) || { displayName: 'Amigo', username: 'amigo' };
+        const remMin = RPD.getRemainingMinutes(m);
+        const icon = GAME_ICONS[m.game] || '🎮';
+        const gName = m.gameName || GAME_NAMES[m.game] || m.game;
+        const extra = m.label ? ` • ${m.label}` : '';
+
+        return `
+          <div class="active-match-item">
+            <div style="min-width:0;">
+              <strong style="font-size:0.86rem;">${icon} ${gName}</strong>
+              <div style="font-size:0.74rem;color:var(--muted,#94a3b8);margin-top:2px;">
+                Con <strong>@${other.username}</strong>${extra}
+              </div>
+              <div style="font-size:0.68rem;color:#fbbf24;margin-top:2px;">
+                ⏱️ Expira en ${remMin} min • ${formatPoints(m.score)} pts
+              </div>
+            </div>
+            <div style="display:flex;gap:5px;flex-shrink:0;">
+              <a class="btn-mini btn-accept" href="${m.game}/?mode=pair&friend=${otherUid}">Continuar</a>
+              <button class="btn-mini btn-reject" title="Reiniciar / cerrar" onclick="removeActiveMatch('${m.game}', '${otherUid}')">🔄</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function removeActiveMatch(game, friendUid) {
+      await RPD.clearMatchState(game, friendUid);
+      RPD.toast('Partida cerrada. La próxima empezará de cero.');
     }
 
     // Enviar invitación en vivo al juego seleccionado
@@ -1601,6 +1704,7 @@
             RPD.profile = snap.data();
             listenSocial(user.uid);
             listenGameInvites(user.uid);
+            listenActiveMatches(user.uid);
             startPresence(user.uid);
             checkAutoAddParam();
           } else {
