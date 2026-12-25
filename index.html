@@ -20,6 +20,31 @@
       padding: 12px 14px 24px;
     }
 
+    /* Notificación flotante superior */
+    .float-notif {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-140%);
+      width: calc(100% - 28px);
+      max-width: 480px;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      z-index: 200;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+
+    .float-notif.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
     /* Barra superior fija */
     .topbar {
       display: flex;
@@ -717,6 +742,7 @@
   </nav>
 
   <div class="toast" id="toast"></div>
+  <div class="float-notif" id="floatNotif"></div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -728,6 +754,24 @@
     let friendListCache = [];
     let pendingCache = [];
     let presenceTimer = null;
+
+    // Captura ?add= apenas carga la página y lo guarda por si el usuario debe iniciar sesión primero
+    (function captureAddParam() {
+      const addUser = new URLSearchParams(window.location.search).get('add');
+      if (addUser) {
+        const clean = addUser.trim().replace(/^@/, '').toLowerCase();
+        if (clean) localStorage.setItem('rpd_pending_add', clean);
+      }
+    })();
+
+    function showFloatNotif(msg) {
+      const el = document.getElementById('floatNotif');
+      if (!el) return RPD.toast(msg);
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window._floatTimer);
+      window._floatTimer = setTimeout(() => el.classList.remove('show'), 4500);
+    }
 
     function switchTab(tab) {
       document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
@@ -785,7 +829,6 @@
       await RPD.auth.signOut();
     }
 
-    // Actualiza presencia ("en línea") del usuario cada 60 segundos
     function startPresence(uid) {
       if (presenceTimer) clearInterval(presenceTimer);
       const ping = () => {
@@ -864,7 +907,7 @@
       } catch (e) {
         console.error('Error guardando usuario:', e);
         msg.style.color = '#f87171';
-        msg.textContent = 'No se pudo guardar. Intenta de nuevo.';
+        msg.textContent = `Error: ${e.code || 'No se pudo guardar.'}`;
       } finally {
         btn.disabled = false;
       }
@@ -951,17 +994,22 @@
       RPD.toast('🔗 Enlace copiado. ¡Mándaselo a tu pareja!');
     }
 
-    // Enviar solicitud de amistad
-    async function sendFriendRequest(forcedUsername = '') {
-      if (!RPD.currentUser || !RPD.profile) return RPD.toast('Inicia sesión primero.');
+    async function sendFriendRequest(forcedUsername = '', fromLink = false) {
+      if (!RPD.currentUser || !RPD.profile) {
+        return showFloatNotif('Inicia sesión primero para agregar amigos.');
+      }
       const input = document.getElementById('friendInput');
       const raw = (forcedUsername || input.value).trim().replace(/^@/, '').toLowerCase();
       if (!raw) return RPD.toast('Escribe un @usuario.');
-      if (raw === (RPD.profile.username || '').toLowerCase()) return RPD.toast('No puedes agregarte a ti mismo.');
+      if (raw === (RPD.profile.username || '').toLowerCase()) {
+        return RPD.toast('No puedes agregarte a ti mismo.');
+      }
 
       try {
         const doc = await RPD.db.collection('usernames').doc(raw).get();
-        if (!doc.exists) return RPD.toast(`No existe el usuario @${raw}.`);
+        if (!doc.exists) {
+          return showFloatNotif(`No se encontró al usuario @${raw}.`);
+        }
         const target = doc.data();
         const myUid = RPD.currentUser.uid;
         const reqId = [myUid, target.uid].sort().join('_');
@@ -971,8 +1019,16 @@
 
         if (existing.exists) {
           const st = existing.data().status;
-          if (st === 'accepted') return RPD.toast(`Ya eres amigo de @${raw}`);
-          if (st === 'pending') return RPD.toast('Ya hay una solicitud pendiente.');
+          if (st === 'accepted') {
+            return showFloatNotif(`Ya eres amigo de ${target.displayName || raw} (@${raw})`);
+          }
+          if (st === 'pending' && fromLink) {
+            await reqRef.update({ status: 'accepted', acceptedAt: firebase.firestore.FieldValue.serverTimestamp() });
+            return showFloatNotif(`🤝 ¡Agregaste a tu amigo ${target.displayName || raw} (@${raw})!`);
+          }
+          if (st === 'pending') {
+            return RPD.toast(`Ya hay una solicitud pendiente con @${raw}.`);
+          }
         }
 
         await reqRef.set({
@@ -983,15 +1039,19 @@
           toUsername: raw,
           toName: target.displayName || raw,
           participants: [myUid, target.uid],
-          status: 'pending',
+          status: fromLink ? 'accepted' : 'pending',
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
 
-        input.value = '';
-        RPD.toast(`📩 Solicitud enviada a @${raw}`);
+        if (input) input.value = '';
+        if (fromLink) {
+          showFloatNotif(`🤝 ¡Agregaste a tu amigo ${target.displayName || raw} (@${raw})!`);
+        } else {
+          RPD.toast(`📩 Solicitud enviada a @${raw}`);
+        }
       } catch (e) {
         console.error('Error enviando solicitud:', e);
-        RPD.toast(`Error: ${e.code || 'No se pudo enviar la solicitud'}`);
+        showFloatNotif(`Error de Firebase: ${e.code || e.message}`);
       }
     }
 
@@ -1001,7 +1061,7 @@
           status: 'accepted',
           acceptedAt: firebase.firestore.FieldValue.serverTimestamp()
         });
-        RPD.toast('✅ ¡Ahora son amigos!');
+        showFloatNotif('✅ ¡Ahora son amigos!');
       } catch (e) {
         console.error(e);
         RPD.toast('Error al aceptar solicitud.');
@@ -1017,7 +1077,6 @@
       }
     }
 
-    // UNA sola consulta simple (no requiere índices compuestos en Firebase)
     function listenSocial(uid) {
       if (unsubSocial) unsubSocial();
       unsubSocial = RPD.db.collection('friend_requests')
@@ -1040,7 +1099,6 @@
             }
           });
 
-          // Sincroniza profiles/{uid}.friends para que El Puente y demás juegos vean la lista
           RPD.db.collection('profiles').doc(uid).set({
             friends: friendListCache
           }, { merge: true }).catch(() => {});
@@ -1050,7 +1108,7 @@
           renderFriendsList();
         }, err => {
           console.error('Error escuchando amigos/solicitudes:', err);
-          RPD.toast(`Permiso Firestore: ${err.code || err.message}`);
+          showFloatNotif(`Permiso Firestore: ${err.code || err.message}`);
         });
     }
 
@@ -1095,7 +1153,6 @@
         return;
       }
 
-      // Consulta ligera de estado ("En línea") por amigo
       const htmlItems = await Promise.all(friendListCache.map(async f => {
         let online = false;
         let statusTxt = 'Desconectado';
@@ -1214,16 +1271,17 @@
       document.getElementById('stPoints').textContent = `${formatCompact(pts)} pts`;
       document.getElementById('stGames').textContent = stats.gamesPlayed || 0;
 
-      const msg = `¡Agrégate a mí en Rincón Para Dos para jugar en pareja ×3! ${getMyInviteUrl()}`;
+      const msg = `¡Agrégate a mí en Rincón Para Dos para jugar en juegos en pareja y ganar puntos por tres! ${getMyInviteUrl()}`;
       waLink.href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
       renderFriendsList();
     }
 
     function checkAutoAddParam() {
-      const addUser = new URLSearchParams(window.location.search).get('add');
-      if (addUser && RPD.currentUser && RPD.profile && RPD.profile.username) {
+      const pending = localStorage.getItem('rpd_pending_add');
+      if (pending && RPD.currentUser && RPD.profile && RPD.profile.username) {
+        localStorage.removeItem('rpd_pending_add');
         window.history.replaceState({}, '', window.location.pathname);
-        sendFriendRequest(addUser);
+        sendFriendRequest(pending, true);
       }
     }
 
