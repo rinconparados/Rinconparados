@@ -2,194 +2,184 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Conquista el Territorio | Rincón Para Dos</title>
   <link rel="stylesheet" href="../shared/theme.css" />
   <style>
-    .wrap { max-width: 520px; margin: 0 auto; padding: 12px 14px 40px; }
-    header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-    .panel {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 18px; padding: 14px; margin-bottom: 10px;
-    }
-
-    /* Barra de dominio en vivo */
-    .dom-wrap { margin-bottom: 10px; }
-    .dom-labels {
-      display: flex; justify-content: space-between; font-size: 0.78rem;
-      font-weight: 800; margin-bottom: 5px;
-    }
-    .p1-txt { color: #38bdf8; }
-    .p2-txt { color: #f472b6; }
-    .dom-bar {
-      width: 100%; height: 14px; background: #1e293b; border-radius: 99px;
-      overflow: hidden; display: flex; border: 1px solid rgba(255,255,255,0.1);
-    }
-    .dom-p1 { background: linear-gradient(90deg, #0284c7, #38bdf8); transition: width 0.2s ease; }
-    .dom-p2 { background: linear-gradient(90deg, #f472b6, #db2777); transition: width 0.2s ease; margin-left: auto; }
-
-    .hud { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
-    .hud-box { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 8px; text-align: center; }
-    .hud-val { font-size: 1.15rem; font-weight: 900; color: var(--text); }
-    .hud-lbl { font-size: 0.66rem; color: var(--muted); }
-
-    /* Tablero 6x6 */
-    .board {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 6px;
-      background: #070b14;
-      padding: 10px;
-      border-radius: 16px;
-      border: 1px solid rgba(255,255,255,0.1);
-      touch-action: manipulation;
+    body {
+      margin: 0; padding: 12px 12px 28px;
+      background: #0d0d1d; color: #fff;
+      font-family: system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
       user-select: none;
     }
+    .wrap { max-width: 500px; margin: 0 auto; }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px; padding: 10px 12px; border-radius: 16px;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    }
+    .back-btn {
+      color: #fff; text-decoration: none; font-size: 0.82rem; font-weight: 700;
+      padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,0.08);
+    }
+    .ping-badge {
+      font-size: 0.7rem; font-weight: 700; padding: 4px 8px; border-radius: 999px;
+      background: rgba(34,197,94,0.18); color: #4ade80; border: 1px solid rgba(34,197,94,0.35);
+    }
+
+    .panel {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 18px; padding: 14px; margin-bottom: 12px;
+    }
+
+    .diff-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 12px; }
+    .diff-btn {
+      padding: 10px 6px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(0,0,0,0.3); color: #cbd5e1; font-size: 0.76rem; font-weight: 700;
+      cursor: pointer; text-align: center; transition: 0.15s;
+    }
+    .diff-btn small { display: block; font-size: 0.65rem; font-weight: 500; opacity: 0.8; margin-top: 2px; }
+    .diff-btn.active {
+      background: linear-gradient(135deg, rgba(14,165,233,0.3), rgba(219,39,119,0.28));
+      border-color: #38bdf8; color: #fff;
+    }
+
+    .hud {
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
+      margin-bottom: 10px; padding: 10px 12px; border-radius: 16px;
+      background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.1);
+    }
+    .score-box { display: flex; flex-direction: column; }
+    .score-box.right { text-align: right; }
+    .score-name { font-size: 0.72rem; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .score-val { font-size: 1.35rem; font-weight: 900; line-height: 1.1; }
+    .p1-color { color: #38bdf8; }
+    .p2-color { color: #fb7185; }
+    .timer-pill {
+      padding: 6px 14px; border-radius: 999px; font-size: 1.1rem; font-weight: 900;
+      background: rgba(245,158,11,0.2); border: 1px solid rgba(245,158,11,0.5); color: #fbbf24;
+    }
+
+    .board {
+      display: grid; gap: 5px; width: 100%; aspect-ratio: 1 / 1;
+      padding: 8px; border-radius: 18px; box-sizing: border-box;
+      background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.12);
+      touch-action: manipulation;
+    }
+    .board.frozen { filter: grayscale(0.6) brightness(0.7); pointer-events: none; }
+
     .cell {
-      aspect-ratio: 1 / 1;
-      border-radius: 10px;
-      background: #1e293b;
-      border: 1px solid rgba(255,255,255,0.06);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.25rem; cursor: pointer;
-      transition: transform 0.08s ease, background 0.14s ease, box-shadow 0.14s ease;
-      -webkit-tap-highlight-color: transparent;
+      position: relative; border-radius: 10px; border: 1px solid rgba(255,255,255,0.08);
+      background: #1a1a33; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      font-size: 1.15rem; font-weight: 900; transition: transform 0.06s ease, background 0.08s ease;
     }
     .cell:active { transform: scale(0.9); }
-    .cell.p1 {
-      background: #0284c7;
-      border-color: #38bdf8;
-      box-shadow: 0 0 12px rgba(56,189,248,0.45);
-    }
-    .cell.p2 {
-      background: #be185d;
-      border-color: #f472b6;
-      box-shadow: 0 0 12px rgba(244,114,182,0.45);
-    }
+    .cell.p1 { background: linear-gradient(135deg, #0284c7, #38bdf8); border-color: #7dd3fc; }
+    .cell.p2 { background: linear-gradient(135deg, #e11d48, #fb7185); border-color: #fda4af; }
     .cell.bolt {
-      background: #f59e0b !important;
-      border-color: #fde68a !important;
-      box-shadow: 0 0 18px rgba(251,191,36,0.9) !important;
-      animation: pulseBolt 0.55s infinite alternate;
+      background: linear-gradient(135deg, #f59e0b, #fde047) !important;
+      color: #422006; box-shadow: 0 0 12px rgba(250,204,21,0.8);
     }
-    @keyframes pulseBolt {
-      from { transform: scale(0.96); }
-      to { transform: scale(1.06); }
+    .cell.bomb {
+      background: linear-gradient(135deg, #1f2937, #7f1d1d) !important;
+      border-color: #ef4444; box-shadow: 0 0 10px rgba(239,68,68,0.6);
+    }
+    .cell.shield::after {
+      content: "🛡️"; position: absolute; font-size: 0.78rem; bottom: 2px; right: 2px;
+    }
+    .cell.locked { opacity: 0.72; }
+
+    .btn-main {
+      width: 100%; padding: 11px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #ff4d6d, #e11d48);
+      color: #fff; font-size: 0.9rem; font-weight: 800; cursor: pointer;
+    }
+    .btn-sub {
+      width: 100%; padding: 10px; border-radius: 12px; margin-top: 8px;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
+      color: #e2e8f0; font-size: 0.82rem; font-weight: 700; cursor: pointer;
     }
 
-    .list-item {
-      background: var(--bg); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px 12px; margin-bottom: 6px;
-      display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem;
+    .status-line {
+      text-align: center; font-size: 0.8rem; color: #94a3b8; margin-top: 8px; min-height: 18px;
     }
-
-    .overlay {
-      position: fixed; inset: 0; background: rgba(10,10,20,0.82);
-      backdrop-filter: blur(5px); display: none; flex-direction: column;
-      align-items: center; justify-content: center; z-index: 999; padding: 20px; text-align: center;
+    .freeze-banner {
+      display: none; text-align: center; padding: 6px 10px; border-radius: 10px;
+      background: rgba(239,68,68,0.22); border: 1px solid #ef4444; color: #fecaca;
+      font-size: 0.8rem; font-weight: 800; margin-bottom: 8px;
     }
-    .countdown-num {
-      font-size: 5rem; font-weight: 900; color: #38bdf8;
-      text-shadow: 0 0 28px rgba(56,189,248,0.8); line-height: 1;
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: rgba(15,15,28,0.95); border: 1px solid rgba(255,255,255,0.18);
+      color: #fff; padding: 8px 14px; border-radius: 999px; font-size: 0.78rem;
+      font-weight: 700; opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 99;
     }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <header>
-      <a href="../" class="btn btn-ghost" style="padding:6px 10px;font-size:0.76rem;">← Inicio</a>
-      <strong style="font-size:0.95rem;">⚔️ Conquista el Territorio</strong>
-      <span class="badge badge-amber">Versus ×3</span>
-    </header>
-
-    <!-- Selector de amigo -->
-    <div class="panel" id="lobbyPanel">
-      <strong style="font-size:0.9rem;">Reta a un amigo (1 vs 1)</strong>
-      <p style="font-size:0.76rem;color:var(--muted);margin:4px 0 10px;">
-        Pelea por las <strong>36 casillas</strong> en 30 segundos. El resultado se guarda directo en el chat de los dos.
-      </p>
-      <div id="friendsPicker">
-        <div class="list-item"><span>Cargando amigos...</span></div>
-      </div>
+    <div class="topbar">
+      <a class="back-btn" href="../">← Volver</a>
+      <strong style="font-size:0.92rem;">⚔️ Conquista el Territorio</strong>
+      <span class="ping-badge" id="pingBadge">● Sync</span>
     </div>
 
-    <!-- Sala de espera / Listo -->
-    <div class="panel" id="waitingPanel" style="display:none;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <strong style="font-size:0.9rem;" id="roomTitle">Sala Versus</strong>
-        <span class="badge badge-blue" id="myColorBadge">Tu color</span>
-      </div>
-      <div id="readyStatus" style="margin-bottom:10px;"></div>
-      <button class="btn btn-primary" id="btnReady" style="width:100%;margin-bottom:8px;" onclick="toggleReady()">✅ Estoy listo</button>
-      <div style="display:flex;gap:8px;">
-        <a class="btn btn-green" id="waInviteBtn" href="#" target="_blank" style="flex:1;font-size:0.76rem;text-align:center;">📲 Avisar por WhatsApp</a>
-        <button class="btn btn-ghost" onclick="leaveRoom()" style="flex:1;font-size:0.76rem;">Salir</button>
-      </div>
-    </div>
-
-    <!-- Arena de juego -->
-    <div class="panel" id="gamePanel" style="display:none;">
-      <div class="dom-wrap">
-        <div class="dom-labels">
-          <span class="p1-txt" id="p1Label">Tú: 0%</span>
-          <span class="p2-txt" id="p2Label">Rival: 0%</span>
-        </div>
-        <div class="dom-bar">
-          <div class="dom-p1" id="domP1" style="width:50%;"></div>
-          <div class="dom-p2" id="domP2" style="width:50%;"></div>
-        </div>
+    <!-- Lobby / Selector de dificultad -->
+    <section class="panel" id="lobbyPanel">
+      <div style="text-align:center;">
+        <strong style="font-size:1.05rem;">Elige la dificultad</strong>
+        <p id="lobbySub" style="font-size:0.78rem;color:#94a3b8;margin:4px 0 0;">
+          Preparando sala...
+        </p>
       </div>
 
+      <div class="diff-grid">
+        <button class="diff-btn active" id="diff-normal" onclick="selectDiff('normal')">
+          Normal<small>6×6 · 30s</small>
+        </button>
+        <button class="diff-btn" id="diff-dificil" onclick="selectDiff('dificil')">
+          Difícil<small>8×8 · 45s · 🛡️</small>
+        </button>
+        <button class="diff-btn" id="diff-caos" onclick="selectDiff('caos')">
+          Caos (×3)<small>6×6 · 35s · 💣🛡️</small>
+        </button>
+      </div>
+
+      <button class="btn-main" id="startBtn" onclick="startOnlineOrReady()">⚔️ Empezar partida</button>
+      <button class="btn-sub" onclick="startBotMatch()">🤖 Probar solo (vs Bot)</button>
+      <div class="status-line" id="lobbyStatus"></div>
+    </section>
+
+    <!-- Juego -->
+    <section id="gamePanel" style="display:none;">
       <div class="hud">
-        <div class="hud-box">
-          <div class="hud-val" id="hudTimer">30s</div>
-          <div class="hud-lbl">Tiempo</div>
+        <div class="score-box">
+          <span class="score-name p1-color" id="p1Name">Tú</span>
+          <span class="score-val p1-color" id="p1Score">0</span>
         </div>
-        <div class="hud-box">
-          <div class="hud-val" id="hudMyCount">0</div>
-          <div class="hud-lbl">Tus casillas</div>
-        </div>
-        <div class="hud-box">
-          <div class="hud-val" id="hudMyTaps">0</div>
-          <div class="hud-lbl">Toques</div>
+        <div class="timer-pill" id="timerDisplay">30</div>
+        <div class="score-box right">
+          <span class="score-name p2-color" id="p2Name">Rival</span>
+          <span class="score-val p2-color" id="p2Score">0</span>
         </div>
       </div>
 
+      <div class="freeze-banner" id="freezeBanner">💥 ¡Bomba! Congelado 1.5s (-2 casillas)</div>
       <div class="board" id="board"></div>
-      <p style="font-size:0.72rem;color:var(--muted);text-align:center;margin-top:8px;">
-        ⚡ A los 15s sale un <strong>rayo dorado</strong>: ¡tócalo primero para pintar una cruz de 3×3!
-      </p>
-    </div>
-  </div>
+      <div class="status-line" id="gameStatus">Toca las casillas rápido. ⚡ = Cruz 3×3 · 🛡️ = Doble toque · 💣 = Trampa</div>
+    </section>
 
-  <!-- Conteo regresivo -->
-  <div class="overlay" id="countdownOverlay">
-    <div class="countdown-num" id="countdownNum">3</div>
-    <p style="margin-top:10px;font-weight:700;color:#fff;">¡Prepárate para conquistar!</p>
-  </div>
-
-  <!-- Resultado final -->
-  <div class="overlay" id="resultOverlay">
-    <div class="panel" style="width:100%;max-width:360px;">
-      <div style="font-size:2.6rem;margin-bottom:4px;" id="resEmoji">🏆</div>
-      <strong style="font-size:1.25rem;" id="resTitle">¡Ganaste!</strong>
-      <p style="font-size:0.84rem;color:var(--muted);margin:6px 0 12px;" id="resSub"></p>
-      <div class="hud" style="grid-template-columns:1fr 1fr;">
-        <div class="hud-box">
-          <div class="hud-val p1-txt" id="resScore1">0</div>
-          <div class="hud-lbl" id="resName1">J1</div>
-        </div>
-        <div class="hud-box">
-          <div class="hud-val p2-txt" id="resScore2">0</div>
-          <div class="hud-lbl" id="resName2">J2</div>
-        </div>
-      </div>
-      <div style="font-size:0.82rem;font-weight:800;color:#fbbf24;margin-bottom:12px;" id="resPoints"></div>
-      <div style="display:flex;flex-direction:column;gap:8px;">
-        <button class="btn btn-primary" onclick="requestRematch()">🔥 Pedir Revancha</button>
-        <a href="../" class="btn btn-ghost">← Volver al inicio</a>
-      </div>
-    </div>
+    <!-- Resultado -->
+    <section class="panel" id="resultPanel" style="display:none;text-align:center;">
+      <div id="resultEmoji" style="font-size:2.4rem;">🏆</div>
+      <h2 id="resultTitle" style="margin:6px 0 4px;">¡Fin de la partida!</h2>
+      <p id="resultSub" style="font-size:0.84rem;color:#cbd5e1;margin:0 0 14px;"></p>
+      <button class="btn-main" onclick="location.reload()">🔥 Revancha</button>
+      <a class="btn-sub" href="../" style="display:block;text-decoration:none;box-sizing:border-box;">← Volver al inicio</a>
+    </section>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -200,415 +190,330 @@
   <script src="../shared/firebase-core.js"></script>
 
   <script>
-    const SIZE = 6;
-    const TOTAL = SIZE * SIZE; // 36
-    const DURATION_SEC = 30;
-    const MIN_TAPS_FOR_POINTS = 5;
+    const DIFFS = {
+      normal:  { size: 6, duration: 30, shields: false, bombs: false, cooldownMs: 0,    label: 'Normal' },
+      dificil: { size: 8, duration: 45, shields: true,  bombs: false, cooldownMs: 1500, label: 'Difícil' },
+      caos:    { size: 6, duration: 35, shields: true,  bombs: true,  cooldownMs: 1000, label: 'Caos (×3)' }
+    };
 
-    const urlParams = new URLSearchParams(window.location.search);
-    const initialFriendUid = urlParams.get('friend') || '';
+    const params = new URLSearchParams(window.location.search);
+    const friendUid = params.get('friend') || '';
 
-    let currentUser = null;
-    let activeFriend = null;
+    let currentDiff = 'normal';
+    let isBotMode = false;
     let roomId = null;
     let roomRef = null;
     let unsubRoom = null;
-    let myRole = 'p1'; // 'p1' (azul) o 'p2' (rosa)
-    let roomData = null;
-    let timerInterval = null;
-    let countdownRunning = false;
-    let finishedHandled = false;
-    let myLocalTaps = 0;
 
-    function makeRoomId(uidA, uidB) {
-      return [uidA, uidB].sort().join('_');
+    let myUid = '';
+    let myRole = 'p1'; // p1 | p2
+    let myName = 'Tú';
+    let rivalName = 'Rival';
+
+    let boardState = {};      // { "0": { o: 'p1', s: 1, t: 123456 } }
+    let specialIdx = -1;      // rayo dorado
+    let bombIdx = -1;         // bomba
+    let gameActive = false;
+    let endsAtMs = 0;
+    let tickTimer = null;
+    let botTimer = null;
+    let specialTimer = null;
+    let frozenUntil = 0;
+
+    function selectDiff(key) {
+      currentDiff = key;
+      document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`diff-${key}`).classList.add('active');
     }
 
-    function isHost(rId, uid) {
-      return rId.split('_')[0] === uid;
+    function updatePingBadge(ms) {
+      const el = document.getElementById('pingBadge');
+      if (!el) return;
+      el.textContent = ms < 120 ? `● ${ms}ms` : `● ${ms}ms`;
+      el.style.color = ms < 180 ? '#4ade80' : '#fbbf24';
     }
 
-    function buildEmptyBoard() {
-      return Array(TOTAL).fill(0);
-    }
-
-    function renderFriendsPicker() {
-      const wrap = document.getElementById('friendsPicker');
-      if (!currentUser || !RPD.profile) {
-        wrap.innerHTML = `<div class="list-item"><span>Inicia sesión en el Inicio para retar amigos.</span><a class="badge badge-pink" href="../">Ir</a></div>`;
-        return;
+    function buildBoardDOM(size) {
+      const board = document.getElementById('board');
+      board.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+      board.innerHTML = '';
+      const total = size * size;
+      for (let i = 0; i < total; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        cell.id = `cell-${i}`;
+        cell.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          handleCellTap(i);
+        });
+        board.appendChild(cell);
       }
-      const friends = RPD.profile.friends || [];
-      if (!friends.length) {
-        wrap.innerHTML = `<div class="list-item"><span>Agrega un amigo por @usuario en el Inicio.</span><a class="badge badge-blue" href="../">Ir</a></div>`;
-        return;
-      }
-      wrap.innerHTML = friends.map(f => `
-        <div class="list-item">
-          <div><strong>${f.displayName}</strong> <span style="color:var(--muted);">@${f.username}</span></div>
-          <button class="badge badge-blue" style="border:none;cursor:pointer;" onclick="enterRoom('${f.uid}', '${f.displayName.replace(/'/g, "\\'")}', '${f.username}')">Retar</button>
-        </div>
-      `).join('');
     }
 
-    async function enterRoom(friendUid, friendName, friendUsername) {
-      if (!currentUser || !RPD.profile) {
-        return RPD.toast('Inicia sesión primero en el Inicio.');
-      }
-      activeFriend = { uid: friendUid, displayName: friendName, username: friendUsername };
-      roomId = makeRoomId(currentUser.uid, friendUid);
-      const sorted = [currentUser.uid, friendUid].sort();
-      const p1Uid = sorted[0];
-      myRole = currentUser.uid === p1Uid ? 'p1' : 'p2';
+    function renderBoard() {
+      const cfg = DIFFS[currentDiff];
+      const total = cfg.size * cfg.size;
+      const now = Date.now();
+      let c1 = 0, c2 = 0;
 
-      roomRef = RPD.db.collection('conquista_rooms').doc(roomId);
-      try {
-        const snap = await roomRef.get();
-        if (!snap.exists || snap.data().status === 'finished') {
-          const p1Obj = myRole === 'p1'
-            ? { uid: currentUser.uid, name: RPD.profile.displayName || RPD.profile.username, username: RPD.profile.username || 'jugador' }
-            : { uid: friendUid, name: friendName || 'Amigo', username: friendUsername || 'amigo' };
-          const p2Obj = myRole === 'p2'
-            ? { uid: currentUser.uid, name: RPD.profile.displayName || RPD.profile.username, username: RPD.profile.username || 'jugador' }
-            : { uid: friendUid, name: friendName || 'Amigo', username: friendUsername || 'amigo' };
+      for (let i = 0; i < total; i++) {
+        const el = document.getElementById(`cell-${i}`);
+        if (!el) continue;
+        const cell = boardState[String(i)];
+        el.className = 'cell';
+        el.textContent = '';
 
-          await roomRef.set({
-            participants: sorted,
-            p1: p1Obj,
-            p2: p2Obj,
-            ready: { [sorted[0]]: false, [sorted[1]]: false },
-            status: 'waiting',
-            board: buildEmptyBoard(),
-            boltIndex: -1,
-            boltSpawned: false,
-            taps: { [sorted[0]]: 0, [sorted[1]]: 0 },
-            startedAtMs: 0,
-            endsAtMs: 0,
-            resultSaved: false,
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-          });
+        if (cell && cell.o === 'p1') { el.classList.add('p1'); c1++; }
+        if (cell && cell.o === 'p2') { el.classList.add('p2'); c2++; }
+        if (cell && cell.s > 0) el.classList.add('shield');
+        if (cell && cfg.cooldownMs > 0 && (now - (cell.t || 0)) < cfg.cooldownMs) {
+          el.classList.add('locked');
         }
-      } catch (e) {
-        console.error('Error entrando a sala:', e);
-        return RPD.toast('Error al conectar con la sala.');
+        if (i === specialIdx) { el.classList.add('bolt'); el.textContent = '⚡'; }
+        else if (i === bombIdx) { el.classList.add('bomb'); el.textContent = '💣'; }
       }
 
-      document.getElementById('lobbyPanel').style.display = 'none';
-      document.getElementById('waitingPanel').style.display = 'block';
-      document.getElementById('roomTitle').textContent = `Vs. @${friendUsername}`;
-      document.getElementById('myColorBadge').textContent = myRole === 'p1' ? '🔵 Azul' : '🩷 Rosa';
-      const wa = document.getElementById('waInviteBtn');
-      wa.href = `https://wa.me/?text=${encodeURIComponent(`¡Te reto en Conquista el Territorio (Versus ×3)! ${window.location.origin}${window.location.pathname}?friend=${currentUser.uid}`)}`;
+      document.getElementById('p1Score').textContent = myRole === 'p1' ? c1 : c2;
+      document.getElementById('p2Score').textContent = myRole === 'p1' ? c2 : c1;
+    }
 
-      finishedHandled = false;
-      myLocalTaps = 0;
+    function handleCellTap(idx) {
+      if (!gameActive) return;
+      const now = Date.now();
+      if (now < frozenUntil) return;
+
+      const cfg = DIFFS[currentDiff];
+      const key = String(idx);
+      const cell = boardState[key] || { o: null, s: 0, t: 0 };
+
+      // 1) Si tocó una BOMBA
+      if (idx === bombIdx) {
+        bombIdx = -1;
+        frozenUntil = now + 1500;
+        const board = document.getElementById('board');
+        const banner = document.getElementById('freezeBanner');
+        board.classList.add('frozen');
+        banner.style.display = 'block';
+        setTimeout(() => {
+          board.classList.remove('frozen');
+          banner.style.display = 'none';
+        }, 1500);
+
+        // Pierde hasta 2 casillas propias
+        const updates = { bombIdx: -1 };
+        let removed = 0;
+        for (const k of Object.keys(boardState)) {
+          if (removed >= 2) break;
+          if (boardState[k] && boardState[k].o === myRole) {
+            boardState[k] = { o: null, s: 0, t: now };
+            updates[`board.${k}`] = boardState[k];
+            removed++;
+          }
+        }
+        renderBoard();
+        if (!isBotMode && roomRef) roomRef.update(updates).catch(() => {});
+        return;
+      }
+
+      // 2) Si tocó el RAYO DORADO (cruz 3x3)
+      if (idx === specialIdx) {
+        const size = cfg.size;
+        const r = Math.floor(idx / size);
+        const c = idx % size;
+        const targets = [[r,c],[r-1,c],[r+1,c],[r,c-1],[r,c+1]]
+          .filter(([nr, nc]) => nr >= 0 && nr < size && nc >= 0 && nc < size)
+          .map(([nr, nc]) => nr * size + nc);
+
+        specialIdx = -1;
+        const updates = { specialIdx: -1 };
+        targets.forEach(ti => {
+          const obj = { o: myRole, s: cfg.shields ? 1 : 0, t: now };
+          boardState[String(ti)] = obj;
+          updates[`board.${ti}`] = obj;
+        });
+        renderBoard();
+        if (!isBotMode && roomRef) {
+          const t0 = performance.now();
+          roomRef.update(updates).then(() => updatePingBadge(Math.round(performance.now() - t0))).catch(() => {});
+        }
+        return;
+      }
+
+      // 3) Verificar cooldown si está activo
+      if (cell.o && cell.o !== myRole && cfg.cooldownMs > 0 && (now - (cell.t || 0)) < cfg.cooldownMs) {
+        return;
+      }
+
+      // 4) Si tiene escudo enemigo, el primer toque solo rompe el escudo
+      let nextCell;
+      if (cell.o && cell.o !== myRole && cell.s > 0) {
+        nextCell = { o: cell.o, s: 0, t: now };
+      } else {
+        nextCell = { o: myRole, s: cfg.shields ? 1 : 0, t: now };
+      }
+
+      // Pintado OPTIMISTA inmediato (0 ms local)
+      boardState[key] = nextCell;
+      renderBoard();
+
+      // Actualización atómica SOLO de esa casilla (mínimo ping)
+      if (!isBotMode && roomRef) {
+        const t0 = performance.now();
+        roomRef.update({ [`board.${key}`]: nextCell })
+          .then(() => updatePingBadge(Math.round(performance.now() - t0)))
+          .catch(() => {});
+      }
+    }
+
+    function startTimers() {
+      if (tickTimer) clearInterval(tickTimer);
+      tickTimer = setInterval(() => {
+        const rem = Math.max(0, Math.ceil((endsAtMs - Date.now()) / 1000));
+        document.getElementById('timerDisplay').textContent = rem;
+        if (rem <= 0) finishGame();
+      }, 200);
+
+      if (specialTimer) clearInterval(specialTimer);
+      const cfg = DIFFS[currentDiff];
+      if (isBotMode || myRole === 'p1') {
+        specialTimer = setInterval(() => {
+          if (!gameActive) return;
+          const total = cfg.size * cfg.size;
+          const newBolt = Math.floor(Math.random() * total);
+          const newBomb = cfg.bombs ? Math.floor(Math.random() * total) : -1;
+          specialIdx = newBolt;
+          bombIdx = (cfg.bombs && newBomb !== newBolt) ? newBomb : -1;
+          renderBoard();
+          if (!isBotMode && roomRef) {
+            roomRef.update({ specialIdx, bombIdx }).catch(() => {});
+          }
+        }, 4200);
+      }
+    }
+
+    function finishGame() {
+      if (!gameActive) return;
+      gameActive = false;
+      clearInterval(tickTimer);
+      clearInterval(specialTimer);
+      clearInterval(botTimer);
+
+      let c1 = 0, c2 = 0;
+      Object.values(boardState).forEach(cell => {
+        if (cell && cell.o === 'p1') c1++;
+        if (cell && cell.o === 'p2') c2++;
+      });
+
+      const myScore = myRole === 'p1' ? c1 : c2;
+      const rivalScore = myRole === 'p1' ? c2 : c1;
+      const won = myScore > rivalScore;
+      const tie = myScore === rivalScore;
+
+      document.getElementById('gamePanel').style.display = 'none';
+      document.getElementById('resultPanel').style.display = 'block';
+      document.getElementById('resultEmoji').textContent = tie ? '🤝' : (won ? '🏆' : '😅');
+      document.getElementById('resultTitle').textContent = tie ? '¡Empate!' : (won ? '¡Ganaste la conquista!' : 'Buen intento');
+      document.getElementById('resultSub').textContent = `${myName}: ${myScore} — ${rivalName}: ${rivalScore} (${DIFFS[currentDiff].label})`;
+    }
+
+    function startBotMatch() {
+      isBotMode = true;
+      myRole = 'p1';
+      rivalName = 'Bot';
+      boardState = {};
+      specialIdx = -1;
+      bombIdx = -1;
+
+      const cfg = DIFFS[currentDiff];
+      document.getElementById('lobbyPanel').style.display = 'none';
+      document.getElementById('gamePanel').style.display = 'block';
+      document.getElementById('p1Name').textContent = myName;
+      document.getElementById('p2Name').textContent = rivalName;
+      document.getElementById('pingBadge').textContent = '● Local';
+
+      buildBoardDOM(cfg.size);
+      renderBoard();
+      gameActive = true;
+      endsAtMs = Date.now() + cfg.duration * 1000;
+      startTimers();
+
+      const botSpeed = currentDiff === 'dificil' ? 380 : (currentDiff === 'caos' ? 340 : 480);
+      if (botTimer) clearInterval(botTimer);
+      botTimer = setInterval(() => {
+        if (!gameActive) return;
+        const total = cfg.size * cfg.size;
+        const pick = Math.floor(Math.random() * total);
+        if (pick === bombIdx) return;
+        boardState[String(pick)] = { o: 'p2', s: cfg.shields ? 1 : 0, t: Date.now() };
+        renderBoard();
+      }, botSpeed);
+    }
+
+    async function startOnlineOrReady() {
+      if (!roomRef) {
+        startBotMatch();
+        return;
+      }
+      const cfg = DIFFS[currentDiff];
+      const now = Date.now();
+      await roomRef.set({
+        status: 'playing',
+        diff: currentDiff,
+        endsAtMs: now + cfg.duration * 1000,
+        board: {},
+        specialIdx: -1,
+        bombIdx: -1,
+        updatedAtMs: now
+      }, { merge: true }).catch(e => RPD.toast(`Error: ${e.code || e.message}`));
+    }
+
+    async function init() {
+      const user = await RPD.waitForAuth();
+      if (!user) {
+        document.getElementById('lobbySub').textContent = 'Entra desde Inicio (Google o Invitado) para jugar 1 vs 1.';
+        return;
+      }
+      myUid = user.uid;
+      myName = (RPD.profile && RPD.profile.displayName) || user.displayName || 'Jugador';
+
+      if (!friendUid) {
+        document.getElementById('lobbySub').textContent = 'Elige dificultad para jugar contra el Bot, o reta a un amigo desde Social.';
+        return;
+      }
+
+      isBotMode = false;
+      roomId = RPD.pairId(myUid, friendUid);
+      roomRef = RPD.db.collection('conquista_rooms').doc(roomId);
+      const sorted = [myUid, friendUid].sort();
+      myRole = sorted[0] === myUid ? 'p1' : 'p2';
+      document.getElementById('lobbySub').textContent = 'Conectado a sala 1 vs 1 en vivo.';
 
       if (unsubRoom) unsubRoom();
-      unsubRoom = roomRef.onSnapshot(doc => {
-        if (!doc.exists) return;
-        roomData = doc.data();
-        handleRoomUpdate(roomData);
+      unsubRoom = roomRef.onSnapshot(snap => {
+        if (!snap.exists) return;
+        const data = snap.data();
+        if (data.diff && DIFFS[data.diff]) currentDiff = data.diff;
+        boardState = data.board || {};
+        specialIdx = typeof data.specialIdx === 'number' ? data.specialIdx : -1;
+        bombIdx = typeof data.bombIdx === 'number' ? data.bombIdx : -1;
+
+        if (data.status === 'playing' && !gameActive) {
+          document.getElementById('lobbyPanel').style.display = 'none';
+          document.getElementById('gamePanel').style.display = 'block';
+          document.getElementById('p1Name').textContent = myName;
+          document.getElementById('p2Name').textContent = rivalName;
+          buildBoardDOM(DIFFS[currentDiff].size);
+          gameActive = true;
+          endsAtMs = data.endsAtMs || (Date.now() + DIFFS[currentDiff].duration * 1000);
+          startTimers();
+        }
+        renderBoard();
+      }, err => {
+        document.getElementById('lobbyStatus').textContent = `Error Firestore: ${err.code || err.message}`;
       });
     }
 
-    function handleRoomUpdate(data) {
-      if (data.status === 'waiting') {
-        document.getElementById('resultOverlay').style.display = 'none';
-        document.getElementById('gamePanel').style.display = 'none';
-        document.getElementById('waitingPanel').style.display = 'block';
-
-        const r1 = Boolean(data.ready && data.ready[data.p1.uid]);
-        const r2 = Boolean(data.ready && data.ready[data.p2.uid]);
-        const iAmReady = Boolean(data.ready && data.ready[currentUser.uid]);
-        document.getElementById('btnReady').textContent = iAmReady ? '⏳ Esperando al rival...' : '✅ Estoy listo';
-
-        document.getElementById('readyStatus').innerHTML = `
-          <div class="list-item"><span>🔵 ${data.p1.name}</span><span>${r1 ? '✅ Listo' : '⌛ Esperando'}</span></div>
-          <div class="list-item"><span>🩷 ${data.p2.name}</span><span>${r2 ? '✅ Listo' : '⌛ Esperando'}</span></div>
-        `;
-
-        if (r1 && r2 && isHost(roomId, currentUser.uid)) {
-          const now = Date.now();
-          const startAt = now + 2600;
-          roomRef.update({
-            status: 'countdown',
-            board: buildEmptyBoard(),
-            boltIndex: -1,
-            boltSpawned: false,
-            taps: { [data.p1.uid]: 0, [data.p2.uid]: 0 },
-            startedAtMs: startAt,
-            endsAtMs: startAt + DURATION_SEC * 1000,
-            resultSaved: false
-          });
-        }
-        return;
-      }
-
-      if (data.status === 'countdown') {
-        document.getElementById('waitingPanel').style.display = 'none';
-        document.getElementById('resultOverlay').style.display = 'none';
-        document.getElementById('gamePanel').style.display = 'block';
-        renderBoard(data.board, data.boltIndex, data);
-        if (!countdownRunning) {
-          countdownRunning = true;
-          runCountdown(() => {
-            countdownRunning = false;
-            if (isHost(roomId, currentUser.uid)) {
-              roomRef.update({ status: 'playing' });
-            }
-            startGameTimer();
-          });
-        }
-        return;
-      }
-
-      if (data.status === 'playing') {
-        document.getElementById('waitingPanel').style.display = 'none';
-        document.getElementById('gamePanel').style.display = 'block';
-        renderBoard(data.board, data.boltIndex, data);
-        if (!timerInterval) startGameTimer();
-        return;
-      }
-
-      if (data.status === 'finished') {
-        stopGameTimer();
-        document.getElementById('gamePanel').style.display = 'block';
-        renderBoard(data.board, -1, data);
-        if (!finishedHandled) {
-          finishedHandled = true;
-          showResultAndSave(data);
-        }
-      }
-    }
-
-    async function toggleReady() {
-      if (!roomRef || !roomData || roomData.status !== 'waiting') return;
-      const cur = Boolean(roomData.ready && roomData.ready[currentUser.uid]);
-      await roomRef.update({
-        [`ready.${currentUser.uid}`]: !cur
-      });
-    }
-
-    function runCountdown(cb) {
-      const ov = document.getElementById('countdownOverlay');
-      const el = document.getElementById('countdownNum');
-      let c = 3;
-      el.textContent = c;
-      ov.style.display = 'flex';
-      const iv = setInterval(() => {
-        c--;
-        if (c > 0) el.textContent = c;
-        else {
-          clearInterval(iv);
-          ov.style.display = 'none';
-          if (cb) cb();
-        }
-      }, 750);
-    }
-
-    function startGameTimer() {
-      stopGameTimer();
-      timerInterval = setInterval(() => {
-        if (!roomData || !roomData.endsAtMs) return;
-        const leftMs = roomData.endsAtMs - Date.now();
-        const leftSec = Math.max(0, Math.ceil(leftMs / 1000));
-        document.getElementById('hudTimer').textContent = `${leftSec}s`;
-
-        if (leftSec <= 15 && !roomData.boltSpawned && isHost(roomId, currentUser.uid) && roomData.status === 'playing') {
-          const randIdx = Math.floor(Math.random() * TOTAL);
-          roomRef.update({ boltIndex: randIdx, boltSpawned: true });
-        }
-
-        if (leftMs <= 0 && roomData.status === 'playing') {
-          stopGameTimer();
-          if (isHost(roomId, currentUser.uid)) {
-            roomRef.update({ status: 'finished' });
-          }
-        }
-      }, 250);
-    }
-
-    function stopGameTimer() {
-      if (timerInterval) {
-        clearInterval(timerInterval);
-        timerInterval = null;
-      }
-    }
-
-    function renderBoard(board, boltIdx, data) {
-      const wrap = document.getElementById('board');
-      const p1Count = board.filter(v => v === 1).length;
-      const p2Count = board.filter(v => v === 2).length;
-      const totalOwned = p1Count + p2Count;
-      const p1Pct = totalOwned > 0 ? Math.round((p1Count / totalOwned) * 100) : 50;
-      const p2Pct = 100 - p1Pct;
-
-      document.getElementById('domP1').style.width = `${p1Pct}%`;
-      document.getElementById('domP2').style.width = `${p2Pct}%`;
-      document.getElementById('p1Label').textContent = `🔵 ${data.p1.name.split(' ')[0]}: ${p1Count} (${p1Pct}%)`;
-      document.getElementById('p2Label').textContent = `🩷 ${data.p2.name.split(' ')[0]}: ${p2Count} (${p2Pct}%)`;
-
-      const myVal = myRole === 'p1' ? 1 : 2;
-      document.getElementById('hudMyCount').textContent = myVal === 1 ? p1Count : p2Count;
-      document.getElementById('hudMyTaps').textContent = myLocalTaps;
-
-      wrap.innerHTML = board.map((v, i) => {
-        const isBolt = i === boltIdx;
-        const cls = isBolt ? 'cell bolt' : (v === 1 ? 'cell p1' : (v === 2 ? 'cell p2' : 'cell'));
-        return `<div class="${cls}" onclick="tapCell(${i})">${isBolt ? '⚡' : ''}</div>`;
-      }).join('');
-    }
-
-    async function tapCell(idx) {
-      if (!roomData || roomData.status !== 'playing') return;
-      const myVal = myRole === 'p1' ? 1 : 2;
-      const newBoard = [...roomData.board];
-      let clearBolt = false;
-
-      if (idx === roomData.boltIndex) {
-        clearBolt = true;
-        const r = Math.floor(idx / SIZE);
-        const c = idx % SIZE;
-        for (let dr = -1; dr <= 1; dr++) {
-          for (let dc = -1; dc <= 1; dc++) {
-            const nr = r + dr, nc = c + dc;
-            if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE) {
-              newBoard[nr * SIZE + nc] = myVal;
-            }
-          }
-        }
-        RPD.toast('⚡ ¡Cruz conquistada!');
-      } else {
-        if (newBoard[idx] === myVal) return;
-        newBoard[idx] = myVal;
-      }
-
-      myLocalTaps++;
-      const updates = {
-        board: newBoard,
-        [`taps.${currentUser.uid}`]: firebase.firestore.FieldValue.increment(1)
-      };
-      if (clearBolt) updates.boltIndex = -1;
-      await roomRef.update(updates);
-    }
-
-    async function showResultAndSave(data) {
-      const p1Count = data.board.filter(v => v === 1).length;
-      const p2Count = data.board.filter(v => v === 2).length;
-      const t1 = (data.taps && data.taps[data.p1.uid]) || 0;
-      const t2 = (data.taps && data.taps[data.p2.uid]) || 0;
-      const validMatch = t1 >= MIN_TAPS_FOR_POINTS && t2 >= MIN_TAPS_FOR_POINTS;
-
-      const myVal = myRole === 'p1' ? 1 : 2;
-      const iWon = (myVal === 1 && p1Count > p2Count) || (myVal === 2 && p2Count > p1Count);
-      const isDraw = p1Count === p2Count;
-
-      document.getElementById('resEmoji').textContent = isDraw ? '🤝' : (iWon ? '🏆' : '💪');
-      document.getElementById('resTitle').textContent = isDraw ? '¡Empate!' : (iWon ? '¡Ganaste!' : 'Buen intento');
-      document.getElementById('resSub').textContent = `${data.p1.name} vs ${data.p2.name}`;
-      document.getElementById('resName1').textContent = data.p1.name.split(' ')[0];
-      document.getElementById('resName2').textContent = data.p2.name.split(' ')[0];
-      document.getElementById('resScore1').textContent = p1Count;
-      document.getElementById('resScore2').textContent = p2Count;
-
-      const p1Pts = !validMatch ? 0 : (p1Count === p2Count ? (40 + p1Count) * 3 : (p1Count > p2Count ? (50 + p1Count) * 3 : (20 + p1Count) * 3));
-      const p2Pts = !validMatch ? 0 : (p1Count === p2Count ? (40 + p2Count) * 3 : (p2Count > p1Count ? (50 + p2Count) * 3 : (20 + p2Count) * 3));
-      const myPts = myVal === 1 ? p1Pts : p2Pts;
-
-      document.getElementById('resPoints').textContent = validMatch
-        ? `+${myPts} pts para el ranking semanal (×3)`
-        : 'Sin puntos (mínimo 5 toques por jugador)';
-      document.getElementById('resultOverlay').style.display = 'flex';
-
-      if (isHost(roomId, currentUser.uid) && !data.resultSaved) {
-        await roomRef.update({ resultSaved: true });
-        if (validMatch) {
-          const weekId = RPD.getWeekId();
-          const playersRef = RPD.db.collection('ranking').doc(weekId).collection('players');
-          await playersRef.doc(data.p1.uid).set({
-            uid: data.p1.uid, displayName: data.p1.name, username: data.p1.username,
-            points: firebase.firestore.FieldValue.increment(p1Pts),
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-          }, { merge: true });
-          await playersRef.doc(data.p2.uid).set({
-            uid: data.p2.uid, displayName: data.p2.name, username: data.p2.username,
-            points: firebase.firestore.FieldValue.increment(p2Pts),
-            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-          }, { merge: true });
-        }
-
-        const chatId = makeRoomId(data.p1.uid, data.p2.uid);
-        await RPD.db.collection('chats').doc(chatId).collection('messages').add({
-          type: 'match_result',
-          game: 'conquista',
-          gameName: 'Conquista el Territorio',
-          senderUid: data.p1.uid,
-          p1Name: data.p1.name,
-          p1Score: p1Count,
-          p1Pts,
-          p2Name: data.p2.name,
-          p2Score: p2Count,
-          p2Pts,
-          text: `⚔️ Conquista el Territorio: ${data.p1.name.split(' ')[0]} ${p1Count} - ${p2Count} ${data.p2.name.split(' ')[0]}`,
-          createdAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
-      }
-    }
-
-    async function requestRematch() {
-      if (!roomRef || !roomData) return;
-      finishedHandled = false;
-      myLocalTaps = 0;
-      document.getElementById('resultOverlay').style.display = 'none';
-      await roomRef.update({
-        status: 'waiting',
-        ready: { [roomData.p1.uid]: false, [roomData.p2.uid]: false },
-        board: buildEmptyBoard(),
-        boltIndex: -1,
-        boltSpawned: false,
-        resultSaved: false
-      });
-    }
-
-    function leaveRoom() {
-      stopGameTimer();
-      if (unsubRoom) { unsubRoom(); unsubRoom = null; }
-      document.getElementById('waitingPanel').style.display = 'none';
-      document.getElementById('gamePanel').style.display = 'none';
-      document.getElementById('lobbyPanel').style.display = 'block';
-    }
-
-    (async () => {
-      currentUser = await RPD.waitForAuth();
-      if (currentUser && !RPD.profile) {
-        try {
-          const snap = await RPD.db.collection('profiles').doc(currentUser.uid).get();
-          if (snap.exists) RPD.profile = snap.data();
-        } catch (e) {}
-      }
-      renderFriendsPicker();
-
-      // Si venimos de una invitación (?friend=UID), entra DIRECTO a la sala
-      if (currentUser && initialFriendUid) {
-        let f = (RPD.profile && Array.isArray(RPD.profile.friends))
-          ? RPD.profile.friends.find(x => x.uid === initialFriendUid)
-          : null;
-
-        if (!f) {
-          try {
-            const pSnap = await RPD.db.collection('profiles').doc(initialFriendUid).get();
-            if (pSnap.exists) {
-              const pd = pSnap.data();
-              f = { uid: initialFriendUid, displayName: pd.displayName || 'Amigo', username: pd.username || 'amigo' };
-            }
-          } catch (e) {}
-        }
-
-        if (f) {
-          enterRoom(f.uid, f.displayName, f.username);
-        }
-      }
-    })();
+    init();
   </script>
 </body>
 </html>
