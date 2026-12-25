@@ -147,11 +147,11 @@
       box-shadow: 0 2px 6px rgba(255, 77, 109, 0.5);
     }
 
-    /* Bandeja deslizable de notificaciones */
+    /* Modales (Notificaciones y Selector de juego) */
     .notif-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.55);
+      background: rgba(0, 0, 0, 0.6);
       z-index: 90;
       display: none;
       align-items: flex-start;
@@ -166,13 +166,43 @@
     .notif-drawer {
       width: 100%;
       max-width: 500px;
-      max-height: 70vh;
+      max-height: 75vh;
       overflow-y: auto;
       background: #141428;
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 20px;
       padding: 14px;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .picker-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .picker-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 14px 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .picker-btn:active {
+      transform: scale(0.97);
+    }
+
+    .picker-btn .ico {
+      font-size: 1.5rem;
     }
 
     .panel {
@@ -353,6 +383,34 @@
       margin-bottom: 10px;
     }
 
+    .map-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(15, 15, 28, 0.9));
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 16px;
+      padding: 13px 14px;
+      margin-bottom: 14px;
+    }
+
+    .tiktok-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+      background: linear-gradient(135deg, rgba(255, 0, 80, 0.14), rgba(0, 242, 234, 0.1));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-top: 12px;
+    }
+
     .games-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -454,20 +512,6 @@
       border: 1px solid rgba(255, 255, 255, 0.1);
     }
 
-    .map-card {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      text-decoration: none;
-      color: inherit;
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(15, 15, 28, 0.88));
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 16px;
-      padding: 13px 14px;
-      margin-top: 12px;
-    }
-
     /* Navegación inferior fija */
     .bottom-nav {
       position: fixed;
@@ -557,6 +601,19 @@
     <!-- ==================== PESTAÑA 1: INICIO ==================== -->
     <div id="tab-home" class="tab-view active">
       <section class="panel">
+        <!-- Mapa de PRIMERO -->
+        <a class="map-card" href="mapa/">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div class="tile-icon" style="border-color:rgba(56,189,248,0.35);">🗺️</div>
+            <div>
+              <strong style="font-size:0.94rem;">Mapa de Momentos & Destinos</strong>
+              <div style="font-size:0.74rem;color:var(--muted,#94a3b8);">Destinos en Colombia, presupuesto, checklists y tarjetas.</div>
+            </div>
+          </div>
+          <span style="font-size:1.1rem;">→</span>
+        </a>
+
+        <!-- Juegos DESPUÉS -->
         <div class="section-title">
           <span>🎮 Experiencias y Juegos</span>
           <span class="badge badge-pink">Pareja ×3</span>
@@ -624,15 +681,16 @@
           </article>
         </div>
 
-        <a class="map-card" href="mapa/">
+        <!-- Link a TikTok @rinconparados -->
+        <a class="tiktok-card" href="https://www.tiktok.com/@rinconparados" target="_blank" rel="noopener noreferrer">
           <div style="display:flex;align-items:center;gap:10px;">
-            <div class="tile-icon" style="border-color:rgba(56,189,248,0.35);">🗺️</div>
+            <div class="tile-icon" style="border-color:rgba(255,255,255,0.2);">🎵</div>
             <div>
-              <strong style="font-size:0.92rem;">Mapa de Momentos & Destinos</strong>
-              <div style="font-size:0.74rem;color:var(--muted,#94a3b8);">Destinos en Colombia, presupuesto, checklists y tarjetas.</div>
+              <strong style="font-size:0.9rem;">Síguenos en TikTok</strong>
+              <div style="font-size:0.74rem;color:var(--muted,#94a3b8);">@rinconparados</div>
             </div>
           </div>
-          <span style="font-size:1.1rem;">→</span>
+          <span style="font-size:0.8rem;font-weight:700;color:#fff;">Ver →</span>
         </a>
       </section>
     </div>
@@ -737,7 +795,15 @@
           </div>
         </div>
 
-        <button class="btn btn-ghost" style="width:100%;margin-top:8px;" onclick="logoutUser()">Cerrar sesión</button>
+        <a class="tiktok-card" href="https://www.tiktok.com/@rinconparados" target="_blank" rel="noopener noreferrer" style="margin-bottom:10px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <span style="font-size:1.25rem;">🎵</span>
+            <strong style="font-size:0.85rem;">TikTok @rinconparados</strong>
+          </div>
+          <span style="font-size:0.78rem;color:var(--muted,#94a3b8);">Abrir →</span>
+        </a>
+
+        <button class="btn btn-ghost" style="width:100%;" onclick="logoutUser()">Cerrar sesión</button>
       </section>
 
       <section class="panel" id="profileLoggedOut" style="text-align:center;">
@@ -758,6 +824,34 @@
       </div>
       <div id="notifList">
         <div class="list-item" style="justify-content:center;color:var(--muted,#94a3b8);">No tienes notificaciones pendientes.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Selector de juego al tocar "Jugar ×3" desde Amigos -->
+  <div class="notif-backdrop" id="gamePickerBackdrop" onclick="if(event.target===this) closeGamePicker()">
+    <div class="notif-drawer">
+      <div class="section-title">
+        <span id="pickerTitle">🎮 Elige un juego (×3)</span>
+        <button class="btn-mini btn-reject" onclick="closeGamePicker()">Cerrar</button>
+      </div>
+      <div class="picker-grid">
+        <button class="picker-btn" onclick="confirmInviteGame('puente', 'El Puente')">
+          <span class="ico">🌉</span>
+          El Puente
+        </button>
+        <button class="picker-btn" onclick="confirmInviteGame('torre', 'Torre en Equilibrio')">
+          <span class="ico">🏗️</span>
+          Torre en Equilibrio
+        </button>
+        <button class="picker-btn" onclick="confirmInviteGame('trivia', 'Aventura de Trivia')">
+          <span class="ico">🧠</span>
+          Aventura de Trivia
+        </button>
+        <button class="picker-btn" onclick="confirmInviteGame('neon', 'Laberinto de Energía')">
+          <span class="ico">⚡</span>
+          Laberinto de Energía
+        </button>
       </div>
     </div>
   </div>
@@ -801,8 +895,15 @@
     let gameInvitesCache = [];
     let activePopupInviteId = null;
     let presenceTimer = null;
+    let selectedFriendForInvite = null;
 
-    // Captura ?add= apenas carga la página y lo guarda por si el usuario debe iniciar sesión primero
+    const GAME_NAMES = {
+      puente: 'El Puente',
+      torre: 'Torre en Equilibrio',
+      trivia: 'Aventura de Trivia',
+      neon: 'Laberinto de Energía'
+    };
+
     (function captureAddParam() {
       const addUser = new URLSearchParams(window.location.search).get('add');
       if (addUser) {
@@ -840,6 +941,23 @@
 
     function toggleNotifications() {
       document.getElementById('notifBackdrop').classList.toggle('open');
+    }
+
+    function openGamePicker(toUid, toName, toUsername) {
+      selectedFriendForInvite = { toUid, toName, toUsername };
+      document.getElementById('pickerTitle').textContent = `🎮 Invitar a @${toUsername} (×3)`;
+      document.getElementById('gamePickerBackdrop').classList.add('open');
+    }
+
+    function closeGamePicker() {
+      document.getElementById('gamePickerBackdrop').classList.remove('open');
+    }
+
+    async function confirmInviteGame(game, gameName) {
+      if (!selectedFriendForInvite) return;
+      const { toUid, toName, toUsername } = selectedFriendForInvite;
+      closeGamePicker();
+      await inviteFriendToGame(toUid, toName, toUsername, game, gameName);
     }
 
     function formatPoints(n) {
@@ -1161,9 +1279,10 @@
         });
     }
 
-    // Enviar invitación en vivo a un amigo y abrir la sala
-    async function inviteFriendToGame(toUid, toName, toUsername, game = 'puente') {
+    // Enviar invitación en vivo al juego seleccionado
+    async function inviteFriendToGame(toUid, toName, toUsername, game, gameName) {
       if (!RPD.currentUser || !RPD.profile) return;
+      const finalName = gameName || GAME_NAMES[game] || 'El Puente';
       try {
         await RPD.db.collection('game_invites').add({
           fromUid: RPD.currentUser.uid,
@@ -1173,7 +1292,7 @@
           toUsername,
           toName,
           game,
-          gameName: 'El Puente',
+          gameName: finalName,
           status: 'pending',
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
@@ -1183,7 +1302,6 @@
       window.location.href = `${game}/?mode=pair&friend=${toUid}`;
     }
 
-    // Escuchar invitaciones a partida en tiempo real
     function listenGameInvites(uid) {
       if (unsubInvites) unsubInvites();
       unsubInvites = RPD.db.collection('game_invites')
@@ -1207,9 +1325,11 @@
       const box = document.getElementById('invitePopup');
       const txt = document.getElementById('invitePopupText');
       const joinBtn = document.getElementById('inviteJoinBtn');
+      const targetGame = inv.game || 'puente';
+      const targetGameName = inv.gameName || GAME_NAMES[targetGame] || 'El Puente';
 
-      txt.innerHTML = `🎮 <strong>${inv.fromName}</strong> (@${inv.fromUsername}) te invita a jugar <strong>${inv.gameName || 'El Puente'}</strong> y ganar puntos ×3`;
-      joinBtn.onclick = () => acceptGameInvite(inv.id, inv.game || 'puente', inv.fromUid);
+      txt.innerHTML = `🎮 <strong>${inv.fromName}</strong> (@${inv.fromUsername}) te invita a jugar <strong>${targetGameName}</strong> y ganar puntos ×3`;
+      joinBtn.onclick = () => acceptGameInvite(inv.id, targetGame, inv.fromUid);
       box.classList.add('show');
     }
 
@@ -1248,18 +1368,22 @@
       badge.style.display = 'flex';
       badge.textContent = total;
 
-      const invHtml = gameInvitesCache.map(inv => `
-        <div class="list-item" style="border-color:rgba(255,77,109,0.45);">
-          <div>
-            <strong>🎮 ${inv.fromName}</strong>
-            <div style="font-size:0.72rem;color:#fda4af;">Te invitó a ${inv.gameName || 'El Puente'} (×3)</div>
+      const invHtml = gameInvitesCache.map(inv => {
+        const gKey = inv.game || 'puente';
+        const gName = inv.gameName || GAME_NAMES[gKey] || 'El Puente';
+        return `
+          <div class="list-item" style="border-color:rgba(255,77,109,0.45);">
+            <div>
+              <strong>🎮 ${inv.fromName}</strong>
+              <div style="font-size:0.72rem;color:#fda4af;">Te invitó a ${gName} (×3)</div>
+            </div>
+            <div style="display:flex;gap:5px;">
+              <button class="btn-mini btn-accept" onclick="acceptGameInvite('${inv.id}', '${gKey}', '${inv.fromUid}')">Unirse</button>
+              <button class="btn-mini btn-reject" onclick="rejectGameInvite('${inv.id}')">✕</button>
+            </div>
           </div>
-          <div style="display:flex;gap:5px;">
-            <button class="btn-mini btn-accept" onclick="acceptGameInvite('${inv.id}', '${inv.game || 'puente'}', '${inv.fromUid}')">Unirse</button>
-            <button class="btn-mini btn-reject" onclick="rejectGameInvite('${inv.id}')">✕</button>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
 
       const reqHtml = pendingCache.map(r => `
         <div class="list-item">
@@ -1319,7 +1443,7 @@
                 <span class="status-dot ${online ? 'online' : ''}"></span>${statusTxt}
               </div>
             </div>
-            <button class="btn-mini btn-play-friend" onclick="inviteFriendToGame('${f.uid}', '${f.displayName}', '${f.username}', 'puente')">🎮 Jugar ×3</button>
+            <button class="btn-mini btn-play-friend" onclick="openGamePicker('${f.uid}', '${f.displayName}', '${f.username}')">🎮 Jugar ×3</button>
           </div>
         `;
       }));
