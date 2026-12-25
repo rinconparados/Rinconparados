@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Torre en Equilibrio | Rincón Para Dos</title>
+  <link rel="stylesheet" href="../shared/theme.css" />
+  <style>
+    body { overflow: hidden; user-select: none; -webkit-user-select: none; }
+    .wrap { max-width: 520px; margin: 0 auto; padding: 10px 12px 16px; height: 100dvh; display: flex; flex-direction: column; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .mode-switch { display: flex; gap: 6px; margin-bottom: 8px; }
+    .mode-btn {
+      flex: 1; padding: 8px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--muted); font-weight: 700; font-size: 0.78rem; cursor: pointer;
+    }
+    .mode-btn.active { background: rgba(255,77,109,0.2); border-color: var(--accent); color: var(--accent-soft); }
+
+    .hud { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+    .hud-box { background: var(--panel); border: 1px solid var(--border); border-radius: 11px; padding: 6px; text-align: center; }
+    .hud-val { font-size: 1rem; font-weight: 800; color: var(--text); }
+    .hud-lbl { font-size: 0.65rem; color: var(--muted); }
+
+    .canvas-wrap {
+      flex: 1; position: relative; border-radius: 18px; overflow: hidden;
+      border: 1px solid var(--border); background: #0f0f1a; min-height: 300px;
+    }
+    canvas { display: block; width: 100%; height: 100%; touch-action: manipulation; }
+
+    .overlay {
+      position: absolute; inset: 0; background: rgba(10,10,20,0.68);
+      backdrop-filter: blur(4px); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center; padding: 20px; z-index: 10;
+    }
+    .overlay h2 { font-size: 1.5rem; margin-bottom: 6px; }
+    .overlay p { font-size: 0.84rem; color: var(--muted); margin-bottom: 14px; max-width: 280px; line-height: 1.4; }
+    .turn-pill {
+      position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+      background: rgba(15,15,26,0.82); border: 1px solid var(--border);
+      padding: 5px 12px; border-radius: 999px; font-size: 0.74rem; font-weight: 700;
+      z-index: 5; white-space: nowrap;
+    }
+    .panel {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; margin-bottom: 8px;
+    }
+    .list-item {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 12px; margin-bottom: 6px;
+      display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a href="../" class="btn btn-ghost" style="padding:6px 10px;font-size:0.76rem;">← Inicio</a>
+      <strong style="font-size:0.96rem;">🏗️ Torre en Equilibrio</strong>
+      <span class="badge badge-amber" id="multBadge">×1</span>
+    </header>
+
+    <div class="mode-switch">
+      <button class="mode-btn active" id="btnModeSolo" onclick="switchMode('solo')">👤 Solitario (×1)</button>
+      <button class="mode-btn" id="btnModePair" onclick="switchMode('pair')">🤝 Pareja (×3)</button>
+    </div>
+
+    <!-- Lobby para elegir pareja -->
+    <div class="panel" id="pairLobby" style="display:none;">
+      <strong style="font-size:0.88rem;">Turnos en tiempo real</strong>
+      <p style="font-size:0.76rem;color:var(--muted);margin:3px 0 8px;">Tú sueltas un bloque y tu pareja suelta el siguiente. ¡Si uno falla, la torre cae!</p>
+      <div id="friendsPicker"></div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <a class="btn btn-green" id="waInviteBtn" href="#" target="_blank" style="display:none;flex:1;font-size:0.78rem;">📲 Avisar por WhatsApp</a>
+        <button class="btn btn-ghost" id="leavePairBtn" onclick="leavePairRoom()" style="display:none;flex:1;font-size:0.78rem;">Cambiar amigo</button>
+      </div>
+    </div>
+
+    <div class="hud">
+      <div class="hud-box">
+        <div class="hud-val" id="hudFloors">0</div>
+        <div class="hud-lbl">Pisos</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-val" id="hudCombo">0</div>
+        <div class="hud-lbl">Perfectos</div>
+      </div>
+      <div class="hud-box">
+        <div class="hud-val" id="hudBest">0</div>
+        <div class="hud-lbl">Récord</div>
+      </div>
+    </div>
+
+    <div class="canvas-wrap" id="canvasWrap">
+      <div class="turn-pill" id="turnPill" style="display:none;">Tu turno</div>
+      <canvas id="gameCanvas"></canvas>
+
+      <div class="overlay" id="overlay">
+        <h2 id="ovTitle">Torre en Equilibrio</h2>
+        <p id="ovDesc">Toca la pantalla para soltar cada bloque exactamente encima del anterior. Si aciertas al centro haces combo <strong>¡Perfecto!</strong></p>
+        <button class="btn btn-primary" id="ovBtn" onclick="startGame()" style="min-width:180px;">▶️ Jugar ahora</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="../shared/firebase-core.js"></script>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const wrap = document.getElementById('canvasWrap');
+
+    let W = 360, H = 520;
+    function resize() {
+      const rect = wrap.getBoundingClientRect();
+      W = rect.width || 360;
+      H = rect.height || 520;
+      canvas.width = W * window.devicePixelRatio;
+      canvas.height = H * window.devicePixelRatio;
+      ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+
+    // Estado del juego
+    let mode = new URLSearchParams(window.location.search).get('mode') === 'pair' ? 'pair' : 'solo';
+    let blocks = [];
+    let debris = [];
+    let particles = [];
+    let stars = Array.from({ length: 45 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.8 + 0.4, s: Math.random() * 0.5 + 0.2 }));
+    let current = null;
+    let cameraY = 0;
+    let targetCamY = 0;
+    let playing = false;
+    let combo = 0;
+    let perfectCount = 0;
+    let rafId = null;
+    const BH = 26;
+    const PERFECT_TOL = 5;
+
+    // Estado Pareja
+    let activePairId = null;
+    let activeFriend = null;
+    let unsubPair = null;
+    let pairData = null;
+
+    let bestScore = parseInt(localStorage.getItem('rpd_torre_best') || '0', 10);
+    document.getElementById('hudBest').textContent = bestScore;
+
+    function blockColor(idx) {
+      const hue = (330 + idx * 14) % 360;
+      return { main: `hsl(${hue}, 82%, 62%)`, side: `hsl(${hue}, 70%, 42%)`, top: `hsl(${hue}, 90%, 76%)` };
+    }
+
+    function resetTower() {
+      resize();
+      const baseW = Math.min(200, W * 0.56);
+      blocks = [{ x: (W - baseW) / 2, y: H - 60, w: baseW, h: BH, idx: 0 }];
+      debris = [];
+      particles = [];
+      cameraY = 0;
+      targetCamY = 0;
+      combo = 0;
+      perfectCount = 0;
+      spawnNextBlock();
+      updateHud();
+    }
+
+    function spawnNextBlock() {
+      const prev = blocks[blocks.length - 1];
+      const idx = blocks.length;
+      const speed = Math.min(6.2, 2.35 + idx * 0.14);
+      const fromLeft = idx % 2 === 1;
+      current = {
+        x: fromLeft ? -prev.w * 0.4 : W - prev.w * 0.6,
+        y: prev.y - BH,
+        w: prev.w,
+        h: BH,
+        dir: fromLeft ? 1 : -1,
+        speed,
+        idx
+      };
+      targetCamY = Math.max(0, (idx - 5) * BH);
+    }
+
+    function updateHud() {
+      const floors = Math.max(0, blocks.length - 1);
+      document.getElementById('hudFloors').textContent = floors;
+      document.getElementById('hudCombo').textContent = perfectCount;
+      if (floors > bestScore) {
+        bestScore = floors;
+        localStorage.setItem('rpd_torre_best', String(bestScore));
+        document.getElementById('hudBest').textContent = bestScore;
+      }
+    }
+
+    function spawnParticles(x, y, w, color) {
+      for (let i = 0; i < 18; i++) {
+        particles.push({
+          x: x + Math.random() * w,
+          y,
+          vx: (Math.random() - 0.5) * 6,
+          vy: (Math.random() - 0.8) * 5,
+          life: 1,
+          size: Math.random() * 4 + 2,
+          color
+        });
+      }
+    }
+
+    function drawBackground() {
+      const floors = blocks.length - 1;
+      const t = Math.min(1, floors / 25);
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      if (t < 0.5) {
+        grad.addColorStop(0, '#141428');
+        grad.addColorStop(0.6, '#2b183d');
+        grad.addColorStop(1, '#4c1d3d');
+      } else {
+        grad.addColorStop(0, '#070812');
+        grad.addColorStop(0.6, '#0f172a');
+        grad.addColorStop(1, '#1e1b4b');
+      }
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Estrellas con parallax suave
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      for (const st of stars) {
+        const sy = ((st.y * H + cameraY * st.s * 0.25) % H + H) % H;
+        ctx.beginPath();
+        ctx.arc(st.x * W, sy, st.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawBlock(b) {
+      const c = blockColor(b.idx || 0);
+      const y = b.y + cameraY;
+      // Sombra lateral 3D
+      ctx.fillStyle = c.side;
+      ctx.fillRect(b.x, y + 4, b.w, b.h - 4);
+      // Cara frontal
+      ctx.fillStyle = c.main;
+      ctx.fillRect(b.x, y, b.w, b.h - 4);
+      // Brillo superior
+      ctx.fillStyle = c.top;
+      ctx.fillRect(b.x, y, b.w, 4);
+    }
+
+    function loop() {
+      drawBackground();
+      cameraY += (targetCamY - cameraY) * 0.1;
+
+      if (playing && current) {
+        const myTurn = mode === 'solo' || (pairData && pairData.turnUid === RPD.currentUser?.uid);
+        if (myTurn) {
+          current.x += current.dir * current.speed;
+          if (current.x <= 0) { current.x = 0; current.dir = 1; }
+          if (current.x + current.w >= W) { current.x = W - current.w; current.dir = -1; }
+        }
+      }
+
+      blocks.forEach(drawBlock);
+      if (playing && current && (mode === 'solo' || (pairData && pairData.turnUid === RPD.currentUser?.uid))) {
+        drawBlock(current);
+      }
+
+      // Pedazos recortados cayendo
+      for (let i = debris.length - 1; i >= 0; i--) {
+        const d = debris[i];
+        d.vy += 0.38;
+        d.y += d.vy;
+        d.x += d.vx;
+        d.rot += d.vr;
+        ctx.save();
+        ctx.translate(d.x + d.w / 2, d.y + cameraY + d.h / 2);
+        ctx.rotate(d.rot);
+        ctx.fillStyle = blockColor(d.idx).side;
+        ctx.fillRect(-d.w / 2, -d.h / 2, d.w, d.h);
+        ctx.restore();
+        if (d.y + cameraY > H + 120) debris.splice(i, 1);
+      }
+
+      // Partículas de combo
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.12;
+        p.life -= 0.03;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y + cameraY, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      rafId = requestAnimationFrame(loop);
+    }
+
+    async function dropBlock() {
+      if (!playing || !current) return;
+      if (mode === 'pair' && (!pairData || pairData.turnUid !== RPD.currentUser?.uid)) return;
+
+      const prev = blocks[blocks.length - 1];
+      const diff = current.x - prev.x;
+      const absDiff = Math.abs(diff);
+
+      // ¿Falló completamente?
+      if (absDiff >= prev.w) {
+        debris.push({ x: current.x, y: current.y, w: current.w, h: BH, vx: current.dir * 2, vy: 1, rot: 0, vr: 0.08, idx: current.idx });
+        current = null;
+        await endGame();
+        return;
+      }
+
+      let newX = current.x;
+      let newW = prev.w - absDiff;
+
+      if (absDiff <= PERFECT_TOL) {
+        // ¡PERFECTO!
+        newX = prev.x;
+        newW = prev.w;
+        combo++;
+        perfectCount++;
+        spawnParticles(newX, current.y, newW, '#fbbf24');
+        RPD.toast(combo >= 2 ? `🔥 ¡PERFECTO ×${combo}!` : '✨ ¡PERFECTO!');
+      } else {
+        combo = 0;
+        if (diff > 0) {
+          debris.push({ x: prev.x + prev.w, y: current.y, w: diff, h: BH, vx: 1.5, vy: 0.5, rot: 0, vr: 0.06, idx: current.idx });
+        } else {
+          newX = prev.x;
+          debris.push({ x: current.x, y: current.y, w: Math.abs(diff), h: BH, vx: -1.5, vy: 0.5, rot: 0, vr: -0.06, idx: current.idx });
+        }
+      }
+
+      const placed = { x: newX, y: current.y, w: newW, h: BH, idx: current.idx };
+      blocks.push(placed);
+      updateHud();
+
+      if (mode === 'pair' && activePairId && pairData) {
+        const uids = pairData.uids || [];
+        const nextTurn = uids.find(u => u !== RPD.currentUser.uid) || uids[0];
+        await RPD.db.collection('pairs_torre').doc(activePairId).update({
+          blocks: blocks.slice(-12),
+          turnUid: nextTurn,
+          floors: blocks.length - 1,
+          status: 'playing',
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      }
+
+      spawnNextBlock();
+    }
+
+    function calcEarnedPoints(floors, isPair) {
+      if (floors < 3) return 0;
+      const base = floors >= 5 ? 60 + (floors - 5) * 15 : floors * 10;
+      const bonus = perfectCount * 10;
+      return (base + bonus) * (isPair ? 3 : 1);
+    }
+
+    async function recordScore(pts, floors, isPair) {
+      if (pts <= 0 || !RPD.currentUser || !RPD.profile) return;
+      const weekId = RPD.getWeekId();
+      const playersRef = RPD.db.collection('ranking').doc(weekId).collection('players');
+
+      const updateOne = async (uid, displayName, username) => {
+        await playersRef.doc(uid).set({
+          uid, displayName, username,
+          points: firebase.firestore.FieldValue.increment(pts),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+      };
+
+      await updateOne(RPD.currentUser.uid, RPD.profile.displayName, RPD.profile.username);
+      if (isPair && activeFriend) {
+        await updateOne(activeFriend.uid, activeFriend.displayName, activeFriend.username);
+      }
+
+      await RPD.db.collection('match_logs').add({
+        game: 'torre',
+        uid1: RPD.currentUser.uid,
+        uid2: isPair && activeFriend ? activeFriend.uid : null,
+        mode: isPair ? 'pair' : 'solo',
+        level: floors,
+        points: pts,
+        weekId,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      const field = isPair ? 'stats.pairPoints' : 'stats.soloPoints';
+      await RPD.db.collection('profiles').doc(RPD.currentUser.uid).update({
+        [field]: firebase.firestore.FieldValue.increment(pts),
+        'stats.gamesPlayed': firebase.firestore.FieldValue.increment(1)
+      }).catch(() => {});
+    }
+
+    async function endGame() {
+      playing = false;
+      const floors = Math.max(0, blocks.length - 1);
+      const isPair = mode === 'pair';
+      const pts = calcEarnedPoints(floors, isPair);
+
+      if (isPair && activePairId) {
+        await RPD.db.collection('pairs_torre').doc(activePairId).update({
+          status: 'gameover',
+          lastFloors: floors,
+          lastPoints: pts,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }).catch(() => {});
+      }
+
+      await recordScore(pts, floors, isPair);
+
+      document.getElementById('ovTitle').textContent = `¡Torre de ${floors} pisos!`;
+      document.getElementById('ovDesc').innerHTML = pts > 0
+        ? `Sumaste <strong>+${pts} pts</strong> (${isPair ? '×3 Pareja' : '×1 Solo'}) al Ranking Semanal.`
+        : `Construye al menos 3 pisos para sumar puntos al Ranking.`;
+      document.getElementById('ovBtn').textContent = '🔄 Jugar otra vez';
+      document.getElementById('overlay').style.display = 'flex';
+      document.getElementById('turnPill').style.display = 'none';
+    }
+
+    function startGame() {
+      if (mode === 'pair' && activePairId) {
+        const baseW = Math.min(200, W * 0.56);
+        const firstBlock = [{ x: (W - baseW) / 2, y: H - 60, w: baseW, h: BH, idx: 0 }];
+        RPD.db.collection('pairs_torre').doc(activePairId).set({
+          uids: [RPD.currentUser.uid, activeFriend.uid].sort(),
+          blocks: firstBlock,
+          turnUid: RPD.currentUser.uid,
+          floors: 0,
+          status: 'playing',
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      }
+      resetTower();
+      playing = true;
+      document.getElementById('overlay').style.display = 'none';
+    }
+
+    canvas.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      dropBlock();
+    });
+
+    // ======= MODO PAREJA =======
+    function switchMode(newMode) {
+      mode = newMode;
+      playing = false;
+      if (unsubPair) { unsubPair(); unsubPair = null; }
+      activePairId = null;
+      document.getElementById('btnModeSolo').classList.toggle('active', mode === 'solo');
+      document.getElementById('btnModePair').classList.toggle('active', mode === 'pair');
+      document.getElementById('multBadge').textContent = mode === 'pair' ? '×3' : '×1';
+      document.getElementById('pairLobby').style.display = mode === 'pair' ? 'block' : 'none';
+      document.getElementById('turnPill').style.display = 'none';
+      document.getElementById('overlay').style.display = 'flex';
+      document.getElementById('ovTitle').textContent = 'Torre en Equilibrio';
+      document.getElementById('ovBtn').textContent = '▶️ Jugar ahora';
+      if (mode === 'pair') renderFriendsPicker();
+      resetTower();
+    }
+
+    function renderFriendsPicker() {
+      const wrap = document.getElementById('friendsPicker');
+      if (!RPD.currentUser || !RPD.profile) {
+        wrap.innerHTML = `<div class="list-item"><span>Inicia sesión con Google en el Inicio.</span><a class="badge badge-pink" href="../">Ir</a></div>`;
+        return;
+      }
+      const friends = RPD.profile.friends || [];
+      if (!friends.length) {
+        wrap.innerHTML = `<div class="list-item"><span>Agrega un amigo por @usuario en el Inicio.</span><a class="badge badge-blue" href="../">Ir</a></div>`;
+        return;
+      }
+      wrap.innerHTML = friends.map(f => `
+        <div class="list-item">
+          <div><strong>${f.displayName}</strong> <span style="color:var(--muted)">@${f.username}</span></div>
+          <button class="badge badge-pink" style="border:none;cursor:pointer;" onclick="openPairRoom('${f.uid}', '${f.displayName}', '${f.username}')">Jugar</button>
+        </div>
+      `).join('');
+    }
+
+    function openPairRoom(uid, displayName, username) {
+      activeFriend = { uid, displayName, username };
+      activePairId = RPD.pairId(RPD.currentUser.uid, uid);
+      document.getElementById('friendsPicker').style.display = 'none';
+      document.getElementById('leavePairBtn').style.display = 'inline-flex';
+      const wa = document.getElementById('waInviteBtn');
+      wa.style.display = 'inline-flex';
+      const url = `${window.location.origin}${window.location.pathname}?mode=pair`;
+      wa.href = `https://wa.me/?text=${encodeURIComponent(`¡Juguemos Torre en Equilibrio (×3 puntos)! ${url}`)}`;
+
+      if (unsubPair) unsubPair();
+      unsubPair = RPD.db.collection('pairs_torre').doc(activePairId).onSnapshot(doc => {
+        if (!doc.exists) return;
+        pairData = doc.data();
+        if (pairData.status === 'playing' && Array.isArray(pairData.blocks)) {
+          blocks = pairData.blocks;
+          playing = true;
+          document.getElementById('overlay').style.display = 'none';
+          const isMyTurn = pairData.turnUid === RPD.currentUser.uid;
+          const pill = document.getElementById('turnPill');
+          pill.style.display = 'block';
+          pill.textContent = isMyTurn ? '🟢 Tu turno: ¡suelta el bloque!' : `⏳ Turno de ${activeFriend.displayName}`;
+          updateHud();
+          if (isMyTurn) spawnNextBlock();
+        }
+      });
+    }
+
+    function leavePairRoom() {
+      if (unsubPair) { unsubPair(); unsubPair = null; }
+      activePairId = null;
+      document.getElementById('friendsPicker').style.display = 'block';
+      document.getElementById('leavePairBtn').style.display = 'none';
+      document.getElementById('waInviteBtn').style.display = 'none';
+      document.getElementById('turnPill').style.display = 'none';
+    }
+
+    resize();
+    resetTower();
+    loop();
+    RPD.auth.onAuthStateChanged(async user => {
+      RPD.currentUser = user;
+      if (user) await RPD.ensureProfile(user);
+      if (mode === 'pair') renderFriendsPicker();
+    });
+  </script>
+</body>
+</html>
