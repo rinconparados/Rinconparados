@@ -9,7 +9,11 @@
     :root {
       --bg: #0f0f1a;
       --panel: #1a1a2e;
+      --card: #22223b;
       --accent: #ff4d6d;
+      --accent-soft: #ff8fa3;
+      --green: #4ade80;
+      --blue: #60a5fa;
       --text: #f8f9fa;
       --muted: #a0a0b8;
     }
@@ -24,44 +28,97 @@
     }
     header {
       background: var(--panel);
-      padding: 12px 14px;
+      padding: 10px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       border-bottom: 1px solid rgba(255,255,255,0.08);
       z-index: 1000;
     }
-    .back {
+    .btn-top {
       color: var(--text);
       text-decoration: none;
-      font-size: 0.9rem;
+      font-size: 0.82rem;
       background: rgba(255,255,255,0.08);
+      border: none;
       padding: 6px 10px;
       border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
     }
-    .title { font-weight: 700; font-size: 0.95rem; }
-    .counter {
+    .btn-share {
       background: rgba(255, 77, 109, 0.2);
-      color: #ff8fa3;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 0.8rem;
+      color: var(--accent-soft);
       font-weight: 600;
     }
+    .title { font-weight: 700; font-size: 0.92rem; text-align: center; flex: 1; }
+
+    /* Barra de estadísticas */
+    .stats-bar {
+      background: var(--panel);
+      padding: 8px 12px 10px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 999;
+    }
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+    }
+    .level-badge {
+      background: rgba(74, 222, 128, 0.15);
+      color: var(--green);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .progress-bg {
+      width: 100%;
+      height: 7px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #ff8fa3);
+      transition: width 0.3s ease;
+    }
+
     #map { flex: 1; width: 100%; z-index: 1; }
+
     .hint {
-      background: rgba(26, 26, 46, 0.92);
+      background: rgba(26, 26, 46, 0.95);
       color: var(--text);
       text-align: center;
       padding: 8px 12px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       border-top: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
+    .mode-pill {
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: rgba(255,255,255,0.06);
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    /* Modales */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.65);
+      background: rgba(0,0,0,0.7);
       z-index: 2000;
       align-items: flex-end;
       justify-content: center;
@@ -71,21 +128,57 @@
       background: var(--panel);
       width: 100%;
       max-width: 480px;
+      max-height: 90dvh;
+      overflow-y: auto;
       border-radius: 20px 20px 0 0;
-      padding: 20px 16px 26px;
-      border-top: 1px solid rgba(255,255,255,0.1);
+      padding: 18px 16px 26px;
+      border-top: 1px solid rgba(255,255,255,0.12);
     }
-    .modal h3 { margin-bottom: 12px; font-size: 1.1rem; }
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+    .modal h3 { margin-bottom: 12px; font-size: 1.05rem; }
+    .toggle-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .toggle-btn {
+      flex: 1;
+      padding: 9px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: var(--bg);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .toggle-btn.active-visited {
+      background: rgba(255, 77, 109, 0.2);
+      border-color: var(--accent);
+      color: var(--accent-soft);
+    }
+    .toggle-btn.active-planned {
+      background: rgba(96, 165, 250, 0.2);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
     .field input, .field textarea, .field select {
       width: 100%;
       background: var(--bg);
       color: var(--text);
       border: 1px solid rgba(255,255,255,0.12);
       border-radius: 10px;
-      padding: 10px;
-      font-size: 0.95rem;
+      padding: 9px 10px;
+      font-size: 0.9rem;
+    }
+    .preview-img {
+      width: 100%;
+      max-height: 150px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-top: 6px;
+      display: none;
     }
     .actions { display: flex; gap: 10px; margin-top: 14px; }
     .btn {
@@ -94,7 +187,7 @@
       border: none;
       border-radius: 12px;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       cursor: pointer;
     }
     .btn-save { background: var(--accent); color: white; }
@@ -109,30 +202,105 @@
       font-size: 0.75rem;
       cursor: pointer;
     }
+    .popup-img {
+      width: 100%;
+      max-height: 120px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin: 6px 0;
+    }
+    .toast {
+      position: fixed;
+      bottom: 58px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #22c55e;
+      color: #052e16;
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 8px 16px;
+      border-radius: 999px;
+      z-index: 3000;
+      display: none;
+    }
   </style>
 </head>
 <body>
   <header>
-    <a href="../" class="back">← Menú</a>
+    <a href="../" class="btn-top">← Menú</a>
     <span class="title">Mapa de Momentos</span>
-    <span class="counter" id="counter">0 lugares</span>
+    <button class="btn-top btn-share" onclick="shareMap()">🔗 Compartir</button>
   </header>
 
-  <div id="map"></div>
-  <div class="hint">Toca cualquier punto del mapa para agregar un recuerdo 📍</div>
+  <div class="stats-bar">
+    <div class="stats-row">
+      <span id="statsText"><strong>0 / 50</strong> ciudades (0%) · 0 planes</span>
+      <span class="level-badge" id="levelBadge">Turista Local</span>
+    </div>
+    <div class="progress-bg">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
 
+  <div id="map"></div>
+
+  <div class="hint">
+    <span>Toca el mapa para agregar un recuerdo 📍</span>
+    <span class="mode-pill">Modo Invitado</span>
+  </div>
+
+  <div class="toast" id="toast">¡Enlace copiado!</div>
+
+  <!-- Modal Nuevo Recuerdo / Viaje -->
   <div class="modal-backdrop" id="modal">
     <div class="modal">
-      <h3>Nuevo recuerdo en el mapa</h3>
-      <div class="field">
-        <label>Nombre del lugar</label>
-        <input type="text" id="placeName" placeholder="Ej: Playa de San Andrés, Café del parque..." />
+      <h3>Nuevo lugar en el mapa</h3>
+
+      <div class="toggle-group">
+        <button type="button" class="toggle-btn active-visited" id="btnVisited" onclick="setStatus('visited')">✅ Ya fuimos</button>
+        <button type="button" class="toggle-btn" id="btnPlanned" onclick="setStatus('planned')">✈️ Próximo viaje</button>
       </div>
+
       <div class="field">
-        <label>Fecha del momento</label>
+        <label>Ciudad o destino de Colombia (para el porcentaje)</label>
+        <input list="ciudadesList" id="placeCity" placeholder="Ej: Cartagena, Medellín, San Andrés..." />
+        <datalist id="ciudadesList">
+          <option value="Bogotá"></option><option value="Medellín"></option><option value="Cali"></option>
+          <option value="Barranquilla"></option><option value="Cartagena"></option><option value="Santa Marta"></option>
+          <option value="San Andrés"></option><option value="Bucaramanga"></option><option value="Pereira"></option>
+          <option value="Manizales"></option><option value="Armenia"></option><option value="Salento"></option>
+          <option value="Filandia"></option><option value="Guatapé"></option><option value="Villa de Leyva"></option>
+          <option value="Barichara"></option><option value="San Gil"></option><option value="Popayán"></option>
+          <option value="Pasto"></option><option value="Ipiales"></option><option value="Cúcuta"></option>
+          <option value="Ibagué"></option><option value="Neiva"></option><option value="Desierto de la Tatacoa"></option>
+          <option value="Villavicencio"></option><option value="Leticia"></option><option value="Montería"></option>
+          <option value="Valledupar"></option><option value="Riohacha"></option><option value="Cabo de la Vela"></option>
+          <option value="Sincelejo"></option><option value="Tunja"></option><option value="Yopal"></option>
+          <option value="Mocoa"></option><option value="Quibdó"></option><option value="Buenaventura"></option>
+          <option value="Buga"></option><option value="Palmira"></option><option value="Jamundí"></option>
+          <option value="Tuluá"></option><option value="Lago Calima"></option><option value="Jardín"></option>
+          <option value="Jericó"></option><option value="Santa Fe de Antioquia"></option><option value="Mompox"></option>
+          <option value="Palomino"></option><option value="Tayrona"></option><option value="Río Claro"></option>
+          <option value="Paipa"></option><option value="Girardot"></option>
+        </datalist>
+      </div>
+
+      <div class="field">
+        <label>Nombre exacto del lugar</label>
+        <input type="text" id="placeName" placeholder="Ej: Mirador, Playa Spratt Bight, Restaurante..." />
+      </div>
+
+      <div class="field">
+        <label id="dateLabel">Fecha del momento</label>
         <input type="date" id="placeDate" />
       </div>
-      <div class="field">
+
+      <div class="field" id="budgetField" style="display:none;">
+        <label>Presupuesto estimado (COP)</label>
+        <input type="text" id="placeBudget" placeholder="Ej: $500.000" />
+      </div>
+
+      <div class="field" id="emojiField">
         <label>Categoría</label>
         <select id="placeEmoji">
           <option value="❤️">❤️ Momento especial</option>
@@ -142,23 +310,54 @@
           <option value="🎉">🎉 Celebración</option>
         </select>
       </div>
+
       <div class="field">
-        <label>Una nota corta</label>
-        <textarea id="placeNote" rows="2" placeholder="¿Qué hace inolvidable este lugar?"></textarea>
+        <label>Foto (opcional — se comprime automático)</label>
+        <input type="file" id="placePhoto" accept="image/*" onchange="handlePhoto(event)" />
+        <img id="photoPreview" class="preview-img" alt="Vista previa" />
       </div>
+
+      <div class="field">
+        <label>Nota corta</label>
+        <textarea id="placeNote" rows="2" placeholder="¿Qué hace inolvidable este lugar o qué planean hacer?"></textarea>
+      </div>
+
       <div class="actions">
         <button class="btn btn-cancel" onclick="closeModal()">Cancelar</button>
-        <button class="btn btn-save" onclick="saveMemory()">Guardar recuerdo</button>
+        <button class="btn btn-save" onclick="saveMemory()">Guardar</button>
       </div>
     </div>
   </div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    const STORAGE_KEY = 'rinconparados_mapa_v1';
-    let memories = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    const STORAGE_KEY = 'rinconparados_mapa_v2';
+    const TOTAL_CIUDADES = 50;
+    let memories = [];
     let pendingCoords = null;
+    let currentStatus = 'visited';
+    let compressedPhoto = null;
     const markersLayer = L.layerGroup();
+
+    // Cargar desde URL compartida si existe, o desde localStorage
+    function loadMemories() {
+      const params = new URLSearchParams(window.location.search);
+      const shared = params.get('data');
+      if (shared) {
+        try {
+          const decoded = JSON.parse(decodeURIComponent(escape(atob(shared))));
+          if (Array.isArray(decoded)) {
+            memories = decoded;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(memories));
+            showToast('¡Mapa compartido cargado!');
+            // Limpiar URL para que quede bonita
+            window.history.replaceState({}, document.title, window.location.pathname);
+            return;
+          }
+        } catch (e) { console.warn('Enlace inválido'); }
+      }
+      memories = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    }
 
     const map = L.map('map').setView([4.5709, -74.2973], 6);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -166,38 +365,100 @@
     }).addTo(map);
     markersLayer.addTo(map);
 
-    function updateCounter() {
-      const n = memories.length;
-      document.getElementById('counter').textContent = n === 1 ? '1 lugar' : `${n} lugares`;
+    function getLevel(pct) {
+      if (pct >= 60) return 'Leyenda Viajera 🏆';
+      if (pct >= 30) return 'Ruteros Pro 🏍️';
+      if (pct >= 12) return 'Exploradores 🧭';
+      if (pct > 0) return 'Primeros Pasos ❤️';
+      return 'Turista Local';
+    }
+
+    function updateStats() {
+      const visited = memories.filter(m => (m.status || 'visited') === 'visited');
+      const planned = memories.filter(m => m.status === 'planned').length;
+      const uniqueCities = new Set(
+        visited.map(m => (m.city || m.name || '').trim().toLowerCase()).filter(Boolean)
+      ).size;
+
+      const pct = Math.min(100, Math.round((uniqueCities / TOTAL_CIUDADES) * 100));
+      document.getElementById('statsText').innerHTML =
+        `<strong>${uniqueCities} / ${TOTAL_CIUDADES}</strong> ciudades (${pct}%) · ${planned} planeados`;
+      document.getElementById('progressFill').style.width = `${pct}%`;
+      document.getElementById('levelBadge').textContent = getLevel(pct);
     }
 
     function renderMarkers() {
       markersLayer.clearLayers();
       memories.forEach(m => {
+        const isPlanned = m.status === 'planned';
+        const displayEmoji = isPlanned ? '✈️' : (m.emoji || '❤️');
         const icon = L.divIcon({
-          html: `<div style="font-size:26px;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.5))">${m.emoji}</div>`,
+          html: `<div style="font-size:26px;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.6))">${displayEmoji}</div>`,
           className: '',
           iconSize: [28, 28],
           iconAnchor: [14, 24]
         });
         const marker = L.marker([m.lat, m.lng], { icon }).addTo(markersLayer);
         marker.bindPopup(`
-          <div style="min-width:150px">
-            <strong>${m.emoji} ${m.name}</strong><br/>
-            <small style="color:#666">${m.date || 'Sin fecha'}</small>
-            ${m.note ? `<p style="margin:6px 0 4px;font-size:13px">${m.note}</p>` : ''}
+          <div style="min-width:165px;max-width:210px">
+            <strong>${displayEmoji} ${m.name}</strong><br/>
+            <small style="color:#555">${m.city ? m.city + ' · ' : ''}${m.date || 'Sin fecha'}</small>
+            ${isPlanned ? `<div style="margin-top:3px;font-size:11px;color:#2563eb;font-weight:700">Próximo viaje ${m.budget ? '('+m.budget+')' : ''}</div>` : ''}
+            ${m.photo ? `<img src="${m.photo}" class="popup-img" />` : ''}
+            ${m.note ? `<p style="margin:6px 0 4px;font-size:12.5px">${m.note}</p>` : ''}
             <button class="popup-btn" onclick="deleteMemory(${m.id})">Eliminar</button>
           </div>
         `);
       });
-      updateCounter();
+      updateStats();
+    }
+
+    function setStatus(status) {
+      currentStatus = status;
+      const isPlanned = status === 'planned';
+      document.getElementById('btnVisited').className = 'toggle-btn' + (!isPlanned ? ' active-visited' : '');
+      document.getElementById('btnPlanned').className = 'toggle-btn' + (isPlanned ? ' active-planned' : '');
+      document.getElementById('budgetField').style.display = isPlanned ? 'block' : 'none';
+      document.getElementById('emojiField').style.display = isPlanned ? 'none' : 'block';
+      document.getElementById('dateLabel').textContent = isPlanned ? 'Fecha tentativa del viaje' : 'Fecha del momento';
+    }
+
+    // Compresor automático de fotos (máx 420px, JPEG 60%)
+    function handlePhoto(e) {
+      const file = e.target.files[0];
+      if (!file) { compressedPhoto = null; return; }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const MAX = 420;
+          let w = img.width, h = img.height;
+          if (w > MAX) { h = Math.round(h * (MAX / w)); w = MAX; }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          compressedPhoto = canvas.toDataURL('image/jpeg', 0.6);
+          const preview = document.getElementById('photoPreview');
+          preview.src = compressedPhoto;
+          preview.style.display = 'block';
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
     }
 
     map.on('click', (e) => {
       pendingCoords = e.latlng;
+      compressedPhoto = null;
+      document.getElementById('placeCity').value = '';
       document.getElementById('placeName').value = '';
       document.getElementById('placeDate').value = new Date().toISOString().split('T')[0];
+      document.getElementById('placeBudget').value = '';
       document.getElementById('placeNote').value = '';
+      document.getElementById('placePhoto').value = '';
+      document.getElementById('photoPreview').style.display = 'none';
+      setStatus('visited');
       document.getElementById('modal').classList.add('open');
     });
 
@@ -208,19 +469,28 @@
 
     function saveMemory() {
       const name = document.getElementById('placeName').value.trim();
+      const city = document.getElementById('placeCity').value.trim();
       if (!name || !pendingCoords) return;
 
       memories.push({
         id: Date.now(),
-        lat: pendingCoords.lat,
-        lng: pendingCoords.lng,
+        lat: Number(pendingCoords.lat.toFixed(5)),
+        lng: Number(pendingCoords.lng.toFixed(5)),
+        status: currentStatus,
+        city,
         name,
         date: document.getElementById('placeDate').value,
+        budget: document.getElementById('placeBudget').value.trim(),
         emoji: document.getElementById('placeEmoji').value,
+        photo: compressedPhoto,
         note: document.getElementById('placeNote').value.trim()
       });
 
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(memories));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(memories));
+      } catch (err) {
+        alert('Límite de espacio local alcanzado. Prueba borrando alguna foto antigua.');
+      }
       renderMarkers();
       closeModal();
     }
@@ -231,6 +501,26 @@
       renderMarkers();
     }
 
+    function shareMap() {
+      // Exporta los pines sin la foto base64 para que el enlace de WhatsApp no sea gigante
+      const lightweight = memories.map(({ photo, ...rest }) => rest);
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(lightweight))));
+      const url = `${window.location.origin}${window.location.pathname}?data=${encoded}`;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).then(() => showToast('¡Enlace copiado para WhatsApp!'));
+      } else {
+        prompt('Copia este enlace y envíaselo a tu pareja:', url);
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 2600);
+    }
+
+    loadMemories();
     renderMarkers();
   </script>
 </body>
