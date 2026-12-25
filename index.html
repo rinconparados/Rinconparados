@@ -212,6 +212,29 @@
       background: linear-gradient(135deg, rgba(14,165,233,0.16), rgba(255,77,109,0.16));
       border: 1px solid rgba(56,189,248,0.35); text-align: center; border-radius: 14px;
     }
+    .chat-bubble.trip-card {
+      align-self: center; max-width: 96%; width: 100%; text-align: left;
+      background: linear-gradient(145deg, rgba(168,85,247,0.18), rgba(15,15,28,0.96));
+      border: 1px solid rgba(168,85,247,0.5); border-radius: 16px; padding: 12px 14px;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.35);
+    }
+    .trip-card-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.68rem; font-weight: 800; color: #e9d5ff; letter-spacing: 0.4px;
+      margin-bottom: 6px; text-transform: uppercase;
+    }
+    .trip-card-title { font-size: 1rem; font-weight: 900; color: #fff; margin-bottom: 2px; }
+    .trip-card-city { font-size: 0.76rem; color: #fda4af; font-weight: 700; margin-bottom: 8px; }
+    .trip-card-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      background: rgba(0,0,0,0.3); border-radius: 10px; padding: 8px 10px;
+      font-size: 0.74rem; color: #e2e8f0; margin-bottom: 10px;
+    }
+    .trip-card-budget {
+      grid-column: 1 / -1; border-top: 1px solid rgba(255,255,255,0.1);
+      padding-top: 6px; margin-top: 2px; display: flex; justify-content: space-between;
+      align-items: center; font-weight: 800; color: #4ade80; font-size: 0.84rem;
+    }
     .quick-chips { display: flex; gap: 6px; overflow-x: auto; padding: 6px 0; scrollbar-width: none; }
     .quick-chips::-webkit-scrollbar { display: none; }
     .chip-btn {
@@ -919,9 +942,11 @@
 
             const prev = chatSummaries[f.uid];
             chatSummaries[f.uid] = {
-              lastText: latest.type === 'game_invite'
-                ? `🎮 Invitación: ${latest.gameName || latest.game}`
-                : (latest.type === 'match_result' ? `🏆 ${latest.text || 'Resultado'}` : (latest.text || '')),
+              lastText: latest.type === 'trip_invite'
+                ? `🎟️ Viaje: ${(latest.invite && latest.invite.title) || 'Invitación de viaje'}`
+                : (latest.type === 'game_invite'
+                  ? `🎮 Invitación: ${latest.gameName || latest.game}`
+                  : (latest.type === 'match_result' ? `🏆 ${latest.text || 'Resultado'}` : (latest.text || ''))),
               lastAtMs: latestMs,
               lastSenderUid: latest.senderUid,
               unread: Boolean(isFromOther && !isChatOpen && latestMs > lastReadMs)
@@ -993,6 +1018,34 @@
           renderQuickChips(hasMatch);
 
           wrap.innerHTML = docs.map(m => {
+            if (m.type === 'trip_invite') {
+              const inv = m.invite || {};
+              const isMe = m.senderUid === RPD.currentUser.uid;
+              return `
+                <div class="chat-bubble trip-card">
+                  <div class="trip-card-head">
+                    <span>🎟️ Invitación de viaje</span>
+                    <span>${inv.from || ''} → ${inv.to || ''}</span>
+                  </div>
+                  <div class="trip-card-title">${(inv.title || 'Próximo viaje').replace(/</g, '&lt;')}</div>
+                  ${inv.city ? `<div class="trip-card-city">📍 ${inv.city.replace(/</g, '&lt;')}</div>` : ''}
+                  <div class="trip-card-grid">
+                    <div>🗓️ <strong>${inv.days || 'Por definir'}</strong></div>
+                    <div>👥 <strong>${inv.people || 2} personas</strong></div>
+                    ${inv.budget ? `
+                      <div class="trip-card-budget">
+                        <span>💰 Total: ${inv.budget}</span>
+                        ${inv.perPerson ? `<span style="color:#e9d5ff;font-size:0.72rem;">~${inv.perPerson} c/u</span>` : ''}
+                      </div>
+                    ` : ''}
+                  </div>
+                  <div style="display:flex;gap:6px;">
+                    <a href="mapa/" class="btn-mini btn-accept" style="flex:1;justify-content:center;text-decoration:none;">🗺️ Ver en el Mapa</a>
+                    ${isMe ? '' : `<button class="btn-mini btn-play-friend" style="flex:1;justify-content:center;" onclick="sendQuickChat('🔥 ¡De una, me apunto al viaje!')">✅ ¡Me apunto!</button>`}
+                  </div>
+                </div>
+              `;
+            }
             if (m.type === 'game_invite') {
               const isMe = m.senderUid === RPD.currentUser.uid;
               return `
