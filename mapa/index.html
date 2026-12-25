@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El Mapa de Nuestros Momentos | Rincón Para Dos</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root {
+      --bg: #0f0f1a;
+      --panel: #1a1a2e;
+      --accent: #ff4d6d;
+      --text: #f8f9fa;
+      --muted: #a0a0b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      background: var(--panel);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      z-index: 1000;
+    }
+    .back {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.9rem;
+      background: rgba(255,255,255,0.08);
+      padding: 6px 10px;
+      border-radius: 10px;
+    }
+    .title { font-weight: 700; font-size: 0.95rem; }
+    .counter {
+      background: rgba(255, 77, 109, 0.2);
+      color: #ff8fa3;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    #map { flex: 1; width: 100%; z-index: 1; }
+    .hint {
+      background: rgba(26, 26, 46, 0.92);
+      color: var(--text);
+      text-align: center;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      z-index: 2000;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--panel);
+      width: 100%;
+      max-width: 480px;
+      border-radius: 20px 20px 0 0;
+      padding: 20px 16px 26px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    .modal h3 { margin-bottom: 12px; font-size: 1.1rem; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.95rem;
+    }
+    .actions { display: flex; gap: 10px; margin-top: 14px; }
+    .btn {
+      flex: 1;
+      padding: 11px;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .btn-save { background: var(--accent); color: white; }
+    .btn-cancel { background: rgba(255,255,255,0.1); color: var(--text); }
+    .popup-btn {
+      margin-top: 6px;
+      background: #dc2626;
+      color: white;
+      border: none;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="../" class="back">← Menú</a>
+    <span class="title">Mapa de Momentos</span>
+    <span class="counter" id="counter">0 lugares</span>
+  </header>
+
+  <div id="map"></div>
+  <div class="hint">Toca cualquier punto del mapa para agregar un recuerdo 📍</div>
+
+  <div class="modal-backdrop" id="modal">
+    <div class="modal">
+      <h3>Nuevo recuerdo en el mapa</h3>
+      <div class="field">
+        <label>Nombre del lugar</label>
+        <input type="text" id="placeName" placeholder="Ej: Playa de San Andrés, Café del parque..." />
+      </div>
+      <div class="field">
+        <label>Fecha del momento</label>
+        <input type="date" id="placeDate" />
+      </div>
+      <div class="field">
+        <label>Categoría</label>
+        <select id="placeEmoji">
+          <option value="❤️">❤️ Momento especial</option>
+          <option value="🏖️">🏖️ Playa / Viaje</option>
+          <option value="🍽️">🍽️ Comida favorita</option>
+          <option value="🏍️">🏍️ Rodada / Paseo</option>
+          <option value="🎉">🎉 Celebración</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Una nota corta</label>
+        <textarea id="placeNote" rows="2" placeholder="¿Qué hace inolvidable este lugar?"></textarea>
+      </div>
+      <div class="actions">
+        <button class="btn btn-cancel" onclick="closeModal()">Cancelar</button>
+        <button class="btn btn-save" onclick="saveMemory()">Guardar recuerdo</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const STORAGE_KEY = 'rinconparados_mapa_v1';
+    let memories = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let pendingCoords = null;
+    const markersLayer = L.layerGroup();
+
+    const map = L.map('map').setView([4.5709, -74.2973], 6);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap'
+    }).addTo(map);
+    markersLayer.addTo(map);
+
+    function updateCounter() {
+      const n = memories.length;
+      document.getElementById('counter').textContent = n === 1 ? '1 lugar' : `${n} lugares`;
+    }
+
+    function renderMarkers() {
+      markersLayer.clearLayers();
+      memories.forEach(m => {
+        const icon = L.divIcon({
+          html: `<div style="font-size:26px;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.5))">${m.emoji}</div>`,
+          className: '',
+          iconSize: [28, 28],
+          iconAnchor: [14, 24]
+        });
+        const marker = L.marker([m.lat, m.lng], { icon }).addTo(markersLayer);
+        marker.bindPopup(`
+          <div style="min-width:150px">
+            <strong>${m.emoji} ${m.name}</strong><br/>
+            <small style="color:#666">${m.date || 'Sin fecha'}</small>
+            ${m.note ? `<p style="margin:6px 0 4px;font-size:13px">${m.note}</p>` : ''}
+            <button class="popup-btn" onclick="deleteMemory(${m.id})">Eliminar</button>
+          </div>
+        `);
+      });
+      updateCounter();
+    }
+
+    map.on('click', (e) => {
+      pendingCoords = e.latlng;
+      document.getElementById('placeName').value = '';
+      document.getElementById('placeDate').value = new Date().toISOString().split('T')[0];
+      document.getElementById('placeNote').value = '';
+      document.getElementById('modal').classList.add('open');
+    });
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('open');
+      pendingCoords = null;
+    }
+
+    function saveMemory() {
+      const name = document.getElementById('placeName').value.trim();
+      if (!name || !pendingCoords) return;
+
+      memories.push({
+        id: Date.now(),
+        lat: pendingCoords.lat,
+        lng: pendingCoords.lng,
+        name,
+        date: document.getElementById('placeDate').value,
+        emoji: document.getElementById('placeEmoji').value,
+        note: document.getElementById('placeNote').value.trim()
+      });
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(memories));
+      renderMarkers();
+      closeModal();
+    }
+
+    function deleteMemory(id) {
+      memories = memories.filter(m => m.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(memories));
+      renderMarkers();
+    }
+
+    renderMarkers();
+  </script>
+</body>
+</html>
