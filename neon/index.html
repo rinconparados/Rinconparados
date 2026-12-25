@@ -69,6 +69,16 @@
       border-radius: 12px; padding: 10px 12px; margin-bottom: 6px;
       display: flex; justify-content: space-between; align-items: center; font-size: 0.84rem;
     }
+
+    .countdown-overlay {
+      position: fixed; inset: 0; background: rgba(10,10,20,0.72);
+      backdrop-filter: blur(4px); display: none; flex-direction: column;
+      align-items: center; justify-content: center; z-index: 999;
+    }
+    .countdown-num {
+      font-size: 5rem; font-weight: 900; color: #38bdf8;
+      text-shadow: 0 0 28px rgba(56, 189, 248, 0.75); line-height: 1;
+    }
   </style>
 </head>
 <body>
@@ -86,7 +96,7 @@
 
     <div class="panel" id="pairLobby" style="display:none;">
       <strong style="font-size:0.88rem;">Modo Cooperativo</strong>
-      <p style="font-size:0.76rem;color:var(--muted);margin:3px 0 8px;">Conecta los circuitos junto a tu pareja para sumar <strong>puntos ×3</strong>.</p>
+      <p style="font-size:0.76rem;color:var(--muted);margin:3px 0 8px;">Conecta los circuitos junto a tu pareja para sumar <strong>puntos ×3</strong>. Tu tablero se guarda 15 min.</p>
       <div id="friendsPicker"></div>
       <div style="display:flex;gap:8px;margin-top:8px;">
         <a class="btn btn-green" id="waInviteBtn" href="#" target="_blank" style="display:none;flex:1;font-size:0.78rem;">📲 Avisar por WhatsApp</a>
@@ -118,6 +128,10 @@
     </div>
   </div>
 
+  <div class="countdown-overlay" id="countdownOverlay">
+    <div class="countdown-num" id="countdownNum">3</div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -126,16 +140,18 @@
   <script src="../shared/firebase-core.js"></script>
 
   <script>
-    // Conexiones base (rotación 0): [top, right, bottom, left]
     const SHAPES = {
-      straight: [1, 0, 1, 0], // │
-      corner:   [1, 1, 0, 0], // └
-      tee:      [1, 1, 1, 0], // ├
-      cross:    [1, 1, 1, 1]  // ┼
+      straight: [1, 0, 1, 0],
+      corner:   [1, 1, 0, 0],
+      tee:      [1, 1, 1, 0],
+      cross:    [1, 1, 1, 1]
     };
 
-    const SIZE = 4; // 4x4
-    let mode = new URLSearchParams(window.location.search).get('mode') === 'pair' ? 'pair' : 'solo';
+    const SIZE = 4;
+    const urlParams = new URLSearchParams(window.location.search);
+    let mode = urlParams.get('mode') === 'pair' ? 'pair' : 'solo';
+    const initialFriendUid = urlParams.get('friend') || '';
+
     let level = parseInt(localStorage.getItem('rpd_neon_lvl') || '1', 10);
     let moves = 0;
     let sessionScore = 0;
@@ -150,8 +166,39 @@
       return out;
     }
 
+    function runCountdown(callback) {
+      const ov = document.getElementById('countdownOverlay');
+      const numEl = document.getElementById('countdownNum');
+      let count = 3;
+      numEl.textContent = count;
+      ov.style.display = 'flex';
+      const t = setInterval(() => {
+        count--;
+        if (count > 0) {
+          numEl.textContent = count;
+        } else {
+          clearInterval(t);
+          ov.style.display = 'none';
+          if (callback) callback();
+        }
+      }, 650);
+    }
+
+    async function syncActiveMatch() {
+      if (mode !== 'pair' || !activeFriend) return;
+      await RPD.saveMatchState({
+        game: 'neon',
+        gameName: 'Laberinto de Energía',
+        friendUid: activeFriend.uid,
+        friendName: activeFriend.displayName,
+        friendUsername: activeFriend.username,
+        score: sessionScore,
+        label: `Nivel ${level} · ${moves} toques`,
+        state: { level, moves, grid, sessionScore }
+      });
+    }
+
     function generatePath() {
-      // Camino garantizado de (0,0) a (3,3)
       let r = 0, c = 0;
       const path = [[0, 0]];
       const visited = new Set(['0,0']);
@@ -176,8 +223,8 @@
 
       for (let i = 0; i < path.length; i++) {
         const [r, c] = path[i];
-        if (i === 0) needed[r][c][3] = 1; // entrada izquierda en (0,0)
-        if (i === path.length - 1) needed[r][c][1] = 1; // salida derecha en (3,3)
+        if (i === 0) needed[r][c][3] = 1;
+        if (i === path.length - 1) needed[r][c][1] = 1;
         if (i > 0) {
           const [pr, pc] = path[i - 1];
           if (pr < r) needed[r][c][0] = 1;
@@ -209,7 +256,6 @@
           } else if (count === 4) {
             type = 'cross';
           }
-          // Desordenar rotación inicial
           const rot = Math.floor(Math.random() * 4);
           cells.push({ r, c, type, rot, powered: false });
         }
@@ -221,8 +267,9 @@
       grid.forEach(t => { t.powered = false; });
       const getTile = (r, c) => (r >= 0 && r < SIZE && c >= 0 && c < SIZE) ? grid[r * SIZE + c] : null;
       const start = getTile(0, 0);
+      if (!start) return false;
       const startMask = rotateMask(SHAPES[start.type], start.rot);
-      if (!startMask[3]) return false; // Debe estar abierta a la izquierda
+      if (!startMask[3]) return false;
 
       const queue = [start];
       start.powered = true;
@@ -286,11 +333,13 @@
       solved = false;
       grid = buildLevelGrid();
       if (computePower()) {
-        // Evitar que salga ya resuelto
         grid[0].rot = (grid[0].rot + 1) % 4;
         computePower();
       }
       renderBoard();
+      if (mode === 'pair' && activeFriend) {
+        syncActiveMatch();
+      }
     }
 
     async function tapTile(idx) {
@@ -314,11 +363,15 @@
         }, 1100);
       } else {
         renderBoard();
+        if (mode === 'pair' && activeFriend) {
+          syncActiveMatch();
+        }
       }
     }
 
     async function recordScore(pts) {
-      if (!RPD.currentUser || !RPD.profile) return;
+      const user = await RPD.waitForAuth();
+      if (!user || !RPD.profile) return;
       const weekId = RPD.getWeekId();
       const playersRef = RPD.db.collection('ranking').doc(weekId).collection('players');
       const updateOne = async (uid, displayName, username) => {
@@ -328,13 +381,13 @@
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         }, { merge: true });
       };
-      await updateOne(RPD.currentUser.uid, RPD.profile.displayName, RPD.profile.username);
+      await updateOne(user.uid, RPD.profile.displayName, RPD.profile.username);
       if (mode === 'pair' && activeFriend) {
         await updateOne(activeFriend.uid, activeFriend.displayName, activeFriend.username);
       }
       await RPD.db.collection('match_logs').add({
         game: 'neon',
-        uid1: RPD.currentUser.uid,
+        uid1: user.uid,
         uid2: mode === 'pair' && activeFriend ? activeFriend.uid : null,
         mode,
         level,
@@ -343,24 +396,26 @@
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
       const field = mode === 'pair' ? 'stats.pairPoints' : 'stats.soloPoints';
-      await RPD.db.collection('profiles').doc(RPD.currentUser.uid).update({
+      await RPD.db.collection('profiles').doc(user.uid).update({
         [field]: firebase.firestore.FieldValue.increment(pts),
         'stats.gamesPlayed': firebase.firestore.FieldValue.increment(1)
       }).catch(() => {});
     }
 
-    function switchMode(newMode) {
+    async function switchMode(newMode) {
       mode = newMode;
       document.getElementById('btnModeSolo').classList.toggle('active', mode === 'solo');
       document.getElementById('btnModePair').classList.toggle('active', mode === 'pair');
       document.getElementById('multBadge').textContent = mode === 'pair' ? '×3' : '×1';
       document.getElementById('pairLobby').style.display = mode === 'pair' ? 'block' : 'none';
-      if (mode === 'pair') renderFriendsPicker();
+      if (mode === 'pair') await renderFriendsPicker();
     }
 
-    function renderFriendsPicker() {
+    async function renderFriendsPicker() {
       const wrap = document.getElementById('friendsPicker');
-      if (!RPD.currentUser || !RPD.profile) {
+      wrap.innerHTML = `<div class="list-item"><span>Verificando sesión...</span></div>`;
+      const user = await RPD.waitForAuth();
+      if (!user || !RPD.profile) {
         wrap.innerHTML = `<div class="list-item"><span>Inicia sesión con Google en el Inicio.</span><a class="badge badge-pink" href="../">Ir</a></div>`;
         return;
       }
@@ -377,14 +432,31 @@
       `).join('');
     }
 
-    function selectFriend(uid, displayName, username) {
+    async function selectFriend(uid, displayName, username) {
+      const user = await RPD.waitForAuth();
+      if (!user) { RPD.toast('Primero debes iniciar sesión'); return; }
+
       activeFriend = { uid, displayName, username };
       document.getElementById('friendsPicker').style.display = 'none';
       document.getElementById('leavePairBtn').style.display = 'inline-flex';
       const wa = document.getElementById('waInviteBtn');
       wa.style.display = 'inline-flex';
-      wa.href = `https://wa.me/?text=${encodeURIComponent(`¡Juguemos Laberinto de Energía (×3 puntos)! ${window.location.origin}${window.location.pathname}?mode=pair`)}`;
-      RPD.toast(`Jugando con @${username} (×3)`);
+      wa.href = `https://wa.me/?text=${encodeURIComponent(`¡Juguemos Laberinto de Energía (×3 puntos)! ${window.location.origin}${window.location.pathname}?mode=pair&friend=${user.uid}`)}`;
+
+      const saved = await RPD.loadMatchState('neon', uid);
+      if (saved && saved.state && Array.isArray(saved.state.grid) && saved.state.grid.length === SIZE * SIZE) {
+        level = Number(saved.state.level || level);
+        moves = Number(saved.state.moves || 0);
+        sessionScore = Number(saved.state.sessionScore || 0);
+        grid = saved.state.grid;
+        solved = false;
+        computePower();
+        RPD.toast('Tablero en curso restaurado');
+        runCountdown(() => renderBoard());
+      } else {
+        RPD.toast(`Jugando con @${username} (×3)`);
+        runCountdown(() => loadLevel(level));
+      }
     }
 
     function leavePairRoom() {
@@ -395,11 +467,20 @@
     }
 
     loadLevel(level);
-    RPD.auth.onAuthStateChanged(async user => {
-      RPD.currentUser = user;
-      if (user) await RPD.ensureProfile(user);
-      if (mode === 'pair') renderFriendsPicker();
-    });
+    (async () => {
+      const user = await RPD.waitForAuth();
+      document.getElementById('btnModeSolo').classList.toggle('active', mode === 'solo');
+      document.getElementById('btnModePair').classList.toggle('active', mode === 'pair');
+      document.getElementById('multBadge').textContent = mode === 'pair' ? '×3' : '×1';
+      document.getElementById('pairLobby').style.display = mode === 'pair' ? 'block' : 'none';
+      if (mode === 'pair') {
+        await renderFriendsPicker();
+        if (user && initialFriendUid && RPD.profile && Array.isArray(RPD.profile.friends)) {
+          const f = RPD.profile.friends.find(x => x.uid === initialFriendUid);
+          if (f) selectFriend(f.uid, f.displayName, f.username);
+        }
+      }
+    })();
   </script>
 </body>
 </html>
