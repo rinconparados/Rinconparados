@@ -108,7 +108,9 @@
       <p style="font-size:0.76rem;color:var(--muted);margin:4px 0 10px;">
         Pelea por las <strong>36 casillas</strong> en 30 segundos. El resultado se guarda directo en el chat de los dos.
       </p>
-      <div id="friendsPicker"></div>
+      <div id="friendsPicker">
+        <div class="list-item"><span>Cargando amigos...</span></div>
+      </div>
     </div>
 
     <!-- Sala de espera / Listo -->
@@ -227,7 +229,7 @@
     }
 
     function buildEmptyBoard() {
-      return Array(TOTAL).fill(0); // 0 = vacío, 1 = p1, 2 = p2
+      return Array(TOTAL).fill(0);
     }
 
     function renderFriendsPicker() {
@@ -244,13 +246,15 @@
       wrap.innerHTML = friends.map(f => `
         <div class="list-item">
           <div><strong>${f.displayName}</strong> <span style="color:var(--muted);">@${f.username}</span></div>
-          <button class="badge badge-blue" style="border:none;cursor:pointer;" onclick="enterRoom('${f.uid}', '${f.displayName}', '${f.username}')">Retar</button>
+          <button class="badge badge-blue" style="border:none;cursor:pointer;" onclick="enterRoom('${f.uid}', '${f.displayName.replace(/'/g, "\\'")}', '${f.username}')">Retar</button>
         </div>
       `).join('');
     }
 
     async function enterRoom(friendUid, friendName, friendUsername) {
-      if (!currentUser || !RPD.profile) return;
+      if (!currentUser || !RPD.profile) {
+        return RPD.toast('Inicia sesión primero en el Inicio.');
+      }
       activeFriend = { uid: friendUid, displayName: friendName, username: friendUsername };
       roomId = makeRoomId(currentUser.uid, friendUid);
       const sorted = [currentUser.uid, friendUid].sort();
@@ -258,30 +262,35 @@
       myRole = currentUser.uid === p1Uid ? 'p1' : 'p2';
 
       roomRef = RPD.db.collection('conquista_rooms').doc(roomId);
-      const snap = await roomRef.get();
-      if (!snap.exists || snap.data().status === 'finished') {
-        const p1Obj = myRole === 'p1'
-          ? { uid: currentUser.uid, name: RPD.profile.displayName, username: RPD.profile.username }
-          : { uid: friendUid, name: friendName, username: friendUsername };
-        const p2Obj = myRole === 'p2'
-          ? { uid: currentUser.uid, name: RPD.profile.displayName, username: RPD.profile.username }
-          : { uid: friendUid, name: friendName, username: friendUsername };
+      try {
+        const snap = await roomRef.get();
+        if (!snap.exists || snap.data().status === 'finished') {
+          const p1Obj = myRole === 'p1'
+            ? { uid: currentUser.uid, name: RPD.profile.displayName || RPD.profile.username, username: RPD.profile.username || 'jugador' }
+            : { uid: friendUid, name: friendName || 'Amigo', username: friendUsername || 'amigo' };
+          const p2Obj = myRole === 'p2'
+            ? { uid: currentUser.uid, name: RPD.profile.displayName || RPD.profile.username, username: RPD.profile.username || 'jugador' }
+            : { uid: friendUid, name: friendName || 'Amigo', username: friendUsername || 'amigo' };
 
-        await roomRef.set({
-          participants: sorted,
-          p1: p1Obj,
-          p2: p2Obj,
-          ready: { [sorted[0]]: false, [sorted[1]]: false },
-          status: 'waiting',
-          board: buildEmptyBoard(),
-          boltIndex: -1,
-          boltSpawned: false,
-          taps: { [sorted[0]]: 0, [sorted[1]]: 0 },
-          startedAtMs: 0,
-          endsAtMs: 0,
-          resultSaved: false,
-          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
+          await roomRef.set({
+            participants: sorted,
+            p1: p1Obj,
+            p2: p2Obj,
+            ready: { [sorted[0]]: false, [sorted[1]]: false },
+            status: 'waiting',
+            board: buildEmptyBoard(),
+            boltIndex: -1,
+            boltSpawned: false,
+            taps: { [sorted[0]]: 0, [sorted[1]]: 0 },
+            startedAtMs: 0,
+            endsAtMs: 0,
+            resultSaved: false,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        }
+      } catch (e) {
+        console.error('Error entrando a sala:', e);
+        return RPD.toast('Error al conectar con la sala.');
       }
 
       document.getElementById('lobbyPanel').style.display = 'none';
@@ -303,7 +312,6 @@
     }
 
     function handleRoomUpdate(data) {
-      // Actualizar estado de sala de espera
       if (data.status === 'waiting') {
         document.getElementById('resultOverlay').style.display = 'none';
         document.getElementById('gamePanel').style.display = 'none';
@@ -321,7 +329,7 @@
 
         if (r1 && r2 && isHost(roomId, currentUser.uid)) {
           const now = Date.now();
-          const startAt = now + 2600; // espacio para conteo 3-2-1
+          const startAt = now + 2600;
           roomRef.update({
             status: 'countdown',
             board: buildEmptyBoard(),
@@ -406,7 +414,6 @@
         const leftSec = Math.max(0, Math.ceil(leftMs / 1000));
         document.getElementById('hudTimer').textContent = `${leftSec}s`;
 
-        // A los 15 segundos, el host lanza el rayo dorado
         if (leftSec <= 15 && !roomData.boltSpawned && isHost(roomId, currentUser.uid) && roomData.status === 'playing') {
           const randIdx = Math.floor(Math.random() * TOTAL);
           roomRef.update({ boltIndex: randIdx, boltSpawned: true });
@@ -459,7 +466,6 @@
       let clearBolt = false;
 
       if (idx === roomData.boltIndex) {
-        // Cruz 3x3
         clearBolt = true;
         const r = Math.floor(idx / SIZE);
         const c = idx % SIZE;
@@ -505,7 +511,6 @@
       document.getElementById('resScore1').textContent = p1Count;
       document.getElementById('resScore2').textContent = p2Count;
 
-      // Calcular puntos ×3
       const p1Pts = !validMatch ? 0 : (p1Count === p2Count ? (40 + p1Count) * 3 : (p1Count > p2Count ? (50 + p1Count) * 3 : (20 + p1Count) * 3));
       const p2Pts = !validMatch ? 0 : (p1Count === p2Count ? (40 + p2Count) * 3 : (p2Count > p1Count ? (50 + p2Count) * 3 : (20 + p2Count) * 3));
       const myPts = myVal === 1 ? p1Pts : p2Pts;
@@ -515,7 +520,6 @@
         : 'Sin puntos (mínimo 5 toques por jugador)';
       document.getElementById('resultOverlay').style.display = 'flex';
 
-      // El host guarda ranking + historial en el chat una sola vez
       if (isHost(roomId, currentUser.uid) && !data.resultSaved) {
         await roomRef.update({ resultSaved: true });
         if (validMatch) {
@@ -533,7 +537,6 @@
           }, { merge: true });
         }
 
-        // Guardar tarjeta de resultado en el Chat compartido
         const chatId = makeRoomId(data.p1.uid, data.p2.uid);
         await RPD.db.collection('chats').doc(chatId).collection('messages').add({
           type: 'match_result',
@@ -577,10 +580,33 @@
 
     (async () => {
       currentUser = await RPD.waitForAuth();
+      if (currentUser && !RPD.profile) {
+        try {
+          const snap = await RPD.db.collection('profiles').doc(currentUser.uid).get();
+          if (snap.exists) RPD.profile = snap.data();
+        } catch (e) {}
+      }
       renderFriendsPicker();
-      if (currentUser && initialFriendUid && RPD.profile && Array.isArray(RPD.profile.friends)) {
-        const f = RPD.profile.friends.find(x => x.uid === initialFriendUid);
-        if (f) enterRoom(f.uid, f.displayName, f.username);
+
+      // Si venimos de una invitación (?friend=UID), entra DIRECTO a la sala
+      if (currentUser && initialFriendUid) {
+        let f = (RPD.profile && Array.isArray(RPD.profile.friends))
+          ? RPD.profile.friends.find(x => x.uid === initialFriendUid)
+          : null;
+
+        if (!f) {
+          try {
+            const pSnap = await RPD.db.collection('profiles').doc(initialFriendUid).get();
+            if (pSnap.exists) {
+              const pd = pSnap.data();
+              f = { uid: initialFriendUid, displayName: pd.displayName || 'Amigo', username: pd.username || 'amigo' };
+            }
+          } catch (e) {}
+        }
+
+        if (f) {
+          enterRoom(f.uid, f.displayName, f.username);
+        }
       }
     })();
   </script>
